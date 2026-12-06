@@ -1,0 +1,96 @@
+/* Staff controls remain usable with touch, zoom, and the on-screen keyboard. */
+.staff-app .content-source{grid-column:1/-1;min-width:0;margin:0 0 4px;padding:16px;border:1px solid #dbe5e6;border-radius:12px;background:#f5f9fa}
+.staff-app .content-source legend{padding:0 6px;font-size:13px;font-weight:700;color:var(--navy)}
+.staff-app .source-options{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.staff-app .source-options button{flex:1 1 130px;padding:10px 12px;border:1px solid #dbe5e6;border-radius:8px;background:white;color:var(--navy);font-size:12px;font-weight:700}
+.staff-app .source-options button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:white}
+.staff-app .content-source p{font-size:12px;line-height:1.7}
+.staff-app{min-height:100dvh}
+.staff-app :is(button,.upload){min-height:44px;touch-action:manipulation}
+.staff-app :is(input,textarea){font-size:16px;min-height:44px}
+.staff-app :is(.workspace,.content,.library,.row-main>div,.fields,.preview-card>div){min-width:0}
+.staff-app :is(.row-main strong,.row-main small,.editor-head h2,.preview-card h3,.preview-card p,.alert){overflow-wrap:anywhere}
+.staff-app .close{width:44px;height:44px;flex:none}
+.staff-app dialog.editor{height:100dvh;max-height:100dvh}
+.staff-app .editor-head,.staff-app .editor-footer{flex:none}
+.staff-app .editor-head>div{min-width:0}
+.staff-app .editor-body{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.staff-app .editor-footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.staff-app .upload{max-width:100%;display:flex;align-items:center}
+.staff-app .login-card{box-shadow:0 16px 50px rgb(27 47 107 / .05)}
+@media(max-width:960px){
+ .staff-app .sidebar{position:static;inset:auto;width:100%;padding:12px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+ .staff-app .sidebar>div:first-child{display:contents}
+ .staff-app .sidebar .logo{grid-column:1;grid-row:1;width:128px;max-width:100%;height:44px;object-fit:contain;margin:0}
+ .staff-app .studio-label{display:none}
+ .staff-app .sidebar nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .staff-app .sidebar nav button{justify-content:center;min-height:44px;font-size:13px;padding:10px 12px}
+ .staff-app .side-bottom{display:flex;grid-column:2;grid-row:1;padding:0}
+ .staff-app .side-bottom>a{display:none}
+ .staff-app .side-bottom button{padding:8px 12px;font-size:13px;white-space:nowrap}
+ .staff-app .workspace{margin-left:0}
+ .staff-app .topbar{height:auto;min-height:56px;padding:12px 20px;gap:16px;flex-wrap:wrap}
+ .staff-app .topbar span{display:none}
+ .staff-app .topbar a{display:flex;align-items:center;min-height:44px}
+ .staff-app .content{padding:28px 20px 48px}
+ .staff-app .library-head{flex-wrap:wrap;gap:16px}
+ .staff-app .library-head input{width:min(100%,280px);flex:1 1 200px}
+ .staff-app .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .staff-app .stats>div{padding:16px;display:block;min-width:0}
+ .staff-app .stats strong,.staff-app .stats span{display:block}
+ .staff-app .stats span{font-size:11px;margin-top:4px}
+}
+@media(max-width:600px){
+ .staff-app .sidebar{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+ .staff-app .topbar{padding:6px 16px;min-height:56px}
+ .staff-app .content{padding:24px 16px 40px}
+ .staff-app .page-heading{display:flex;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+ .staff-app .page-heading>div{flex:1 1 220px;min-width:0}
+ .staff-app .page-heading h1{font-size:28px}
+ .staff-app .page-heading .primary{margin-top:0}
+ .staff-app .stats{gap:8px;margin-bottom:20px}
+ .staff-app .stats>div{padding:12px}
+ .staff-app .stats strong{font-size:23px}
+ .staff-app .library{padding:16px;border-radius:16px}
+ .staff-app .library-head{display:flex;flex-direction:column;align-items:stretch}
+ .staff-app .library-head input{width:100%;flex:none}
+ .staff-app .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:16px}
+ .staff-app .filters button{font-size:12px;padding:8px}
+ .staff-app .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:16px}
+ .staff-app .row-main{grid-column:1/-1;min-width:0;width:100%;gap:12px}
+ .staff-app .row-main>div:last-child{flex:1;min-width:0}
+ .staff-app .row-main strong{font-size:14px;line-height:1.5}
+ .staff-app .thumb{width:60px;height:56px}
+ .staff-app .status{justify-self:start;max-width:100%;font-size:11px}
+ .staff-app .row-actions{margin:0;justify-self:end;gap:6px}
+ .staff-app .row-actions button{min-width:44px;padding:8px 10px;font-size:12px}
+ .staff-app dialog.editor{width:100%;height:100dvh;border-radius:0}
+ .staff-app .editor-head{padding:16px;padding-top:max(16px,env(safe-area-inset-top));gap:12px}
+ .staff-app .editor-head h2{font-size:20px;line-height:1.4}
+ .staff-app .editor-body{padding:24px 16px}
+ .staff-app .fields{grid-template-columns:minmax(0,1fr);gap:20px}
+ .staff-app .field.wide{grid-column:auto}
+ .staff-app .field{font-size:13px}
+ .staff-app .field input,.staff-app .field textarea{padding:12px;font-size:16px}
+ .staff-app .field small{line-height:1.5}
+ .staff-app .section-title{gap:16px}
+ .staff-app .section-title>div{min-width:0}
+ .staff-app .preview-card{grid-template-columns:minmax(0,1fr)}
+ .staff-app .preview-image{height:180px;min-height:0;overflow:hidden}
+ .staff-app .preview-image img{max-height:180px}
+ .staff-app .video-preview video,.staff-app .video-preview iframe{max-height:none;width:100%;max-width:100%;aspect-ratio:9/16}
+ .staff-app .danger-zone{display:block}
+ .staff-app .danger-zone>div:last-child{margin-top:16px;flex-wrap:wrap}
+ .staff-app .editor-footer{display:grid;grid-template-columns:minmax(0,1fr);padding:12px 16px max(12px,env(safe-area-inset-bottom));gap:8px}
+ .staff-app .editor-footer>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;grid-row:1}
+ .staff-app .editor-footer>button{grid-row:2}
+ .staff-app .editor-footer button{font-size:12px;min-width:0;min-height:46px;padding:10px 8px;white-space:normal}
+ .staff-app.login-wrap{padding:20px 16px;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .staff-app .login-card{padding:28px 24px;width:100%;max-width:440px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .staff-app .editor-head{padding-block:10px}
+ .staff-app .editor-footer{display:flex;padding-block:8px}
+ .staff-app .editor-footer>div{display:flex}
+ .staff-app .editor-head h2{font-size:17px;margin-block:4px}
+}

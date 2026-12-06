@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "project": {
+    "name": "jumbo-travel-prototypes",
+    "productType": null,
+    "stack": [
+      "react",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/styles/design-three.css"
+    ],
+    "components": [
+      "src/components/ui"
+    ],
+    "assets": [
+      "public/brand"
+    ],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light",
+    "colors": {
+      "navy": "#1b2f6b",
+      "accent": "#c74322",
+      "surface": "#eef6f7",
+      "text": "#3a4a5c",
+      "muted": "#586b7e"
+    },
+    "typography": {
+      "family": "Manrope, Arial, sans-serif"
+    },
+    "spacing": {},
+    "radius": {
+      "card": "20px",
+      "button": "8px",
+      "filter": "40px"
+    },
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [
+      "Eyebrow",
+      "Icon"
+    ],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [
+    {
+      "decision": "The staff content panel follows the Jumbo Travel frontend identity: Manrope, navy navigation, orange primary actions, pale surfaces, rounded cards and controls.",
+      "source": "User requested the same frontend design for agency staff content editing."
+    },
+    {
+      "decision": "Design 5 inherits Design 4 and isolates phone/tablet layout changes; Design 4 remains the comparison baseline. Staff editors use full-height mobile dialogs, 44px touch targets and 16px inputs.",
+      "source": "User requested mobile responsiveness for the website and staff panel."
+    },
+    {
+      "decision": "Staff content editing uses a compact summary, explicit Live/Draft/Unpublished edits labels, upload-first media controls, grouped package basics, and collapsed optional details and previews. Preserve revision checks and private drafts.",
+      "source": "User requested an intuitive, simpler staff UI with corrected spacing."
+    },
+    {
+      "decision": "Staff package editing opens with an always-visible live card preview. Main card text and cover image are directly editable; category, description and extra details follow below. Live edits remain private until saved or published.",
+      "source": "User requested editing the preview with changes visible immediately."
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-06T07:27:24.490Z",
+  "navigationExploration": {
+    "status": "Awaiting user comparison",
+    "options": {
+      "1": "Full-width frosted glass",
+      "2": "Floating rounded panel",
+      "3": "Split glass capsules",
+      "4": "Generous floating pill",
+      "5": "Compact floating pill with orange call action"
+    },
+    "recommendation": 5,
+    "reason": "Compact proportions and clear call action; preserves space for the travel imagery."
+  }
+}

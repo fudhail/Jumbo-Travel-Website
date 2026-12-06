@@ -1,0 +1,39 @@
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
+const developmentOrigins = ["http://localhost:5173", "http://127.0.0.1:5173"];
+
+export function getConfig(options = {}) {
+  const dataDir = resolve(options.dataDir ?? process.env.DATA_DIR ?? resolve(projectRoot, "backend/data"));
+  const origins = options.origins ?? (process.env.PUBLIC_ORIGIN ? [process.env.PUBLIC_ORIGIN] : developmentOrigins);
+  const port = Number(options.port ?? process.env.PORT ?? 3001);
+  const host = options.host ?? process.env.HOST ?? "127.0.0.1";
+
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error("PORT must be an integer from 0 to 65535.");
+  }
+
+  const allowedOrigins = new Set(origins.map((value) => {
+    const parsed = new URL(value);
+    if (!["http:", "https:"].includes(parsed.protocol) || parsed.origin !== value) {
+      throw new Error("PUBLIC_ORIGIN must be an exact HTTP or HTTPS origin without a path or trailing slash.");
+    }
+    return parsed.origin;
+  }));
+  if (options.requireProductionOrigin && process.env.NODE_ENV === "production"
+      && (!process.env.PUBLIC_ORIGIN || !process.env.PUBLIC_ORIGIN.startsWith("https://"))) {
+    throw new Error("Set PUBLIC_ORIGIN to the HTTPS origin before starting in production.");
+  }
+
+  return {
+    dataDir,
+    dbPath: options.dbPath ?? resolve(dataDir, "content.sqlite"),
+    mediaDir: resolve(options.mediaDir ?? resolve(dataDir, "media")),
+    distDir: resolve(options.distDir ?? resolve(projectRoot, "dist")),
+    passwordHash: options.passwordHash ?? process.env.ADMIN_PASSWORD_HASH,
+    allowedOrigins,
+    port,
+    host,
+  };
+}

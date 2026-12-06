@@ -1,0 +1,95 @@
+﻿/* Navigation exploration: each design keeps its page styling. */
+.jumbo-app .site-header{position:sticky;top:0;z-index:40;height:88px;background:rgb(255 255 255 / .82);border:1px solid rgb(255 255 255 / .8);box-shadow:0 8px 28px rgb(27 47 107 / .07);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);overflow:visible}
+.jumbo-app .header-inner{gap:20px}
+.jumbo-app .logo{width:190px;height:64px;max-width:calc(100% - 64px)}
+.jumbo-app .logo img{mix-blend-mode:normal}
+.jumbo-app .navigation{gap:22px}
+.jumbo-app .navigation a{min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.jumbo-app .site-header a:focus-visible,.jumbo-app .menu-button:focus-visible{outline:2px solid #C8441F;outline-offset:5px;border-radius:8px}
+.jumbo-app section[id]{scroll-margin-top:112px}
+/* 1: Full-width frosted glass. */
+.jumbo-app.design-1 .site-header{border-inline:0;border-top:0}
+/* 2: Floating rounded glass panel. */
+.jumbo-app.design-2 .site-header{width:min(1440px,94%);margin:14px auto;top:14px;border-radius:20px}
+/* 3: Separate logo, link capsule, and call chip. */
+.jumbo-app.design-3 .site-header{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;top:12px;margin:12px auto;width:min(1440px,94%)}
+.jumbo-app.design-3 .header-inner{width:100%}
+.jumbo-app.design-3 .navigation,.jumbo-app.design-3 .header-phone{background:rgb(255 255 255 / .88);border:1px solid rgb(27 47 107 / .09);box-shadow:0 6px 24px rgb(27 47 107 / .06);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:100px;padding:8px 22px}
+.jumbo-app.design-3 .header-phone{padding:14px 22px}
+/* 4: Generous floating pill. */
+.jumbo-app.design-4 .site-header{width:min(1480px,94%);margin:16px auto;top:16px;border-radius:100px;height:98px;background:rgb(255 255 255 / .76)}
+/* 5: Compact pill, quieter links, prominent phone action. Recommended. */
+.jumbo-app.design-5 .site-header{width:min(1280px,94%);margin:12px auto;top:12px;border-radius:100px;height:82px;background:rgb(255 255 255 / .86)}
+.jumbo-app.design-5 .logo{width:172px;height:58px}
+.jumbo-app.design-5 .navigation{gap:18px;font-size:12px}
+.jumbo-app.design-5 .header-phone{background:#C8441F;color:#fff;border-radius:100px;padding:12px 20px;line-height:1.4}
+.jumbo-app.design-5 .header-phone small{color:rgb(255 255 255 / .9);font-size:8px}
+.jumbo-app:is(.design-2,.design-4,.design-5) .header-inner{width:calc(100% - 48px);max-width:none}
+@media(min-width:901px) and (max-width:1150px){
+ .jumbo-app .logo{width:155px;height:58px}
+ .jumbo-app .header-inner{gap:12px}
+ .jumbo-app .navigation,.jumbo-app.design-5 .navigation{gap:12px;font-size:11px}
+ .jumbo-app.design-3 .navigation{padding-inline:14px}
+ .jumbo-app.design-3 .header-phone,.jumbo-app.design-5 .header-phone{padding:10px 14px}
+ .jumbo-app .header-phone{font-size:11px}
+}
+@media(max-width:900px){
+ .jumbo-app .site-header,.jumbo-app.design-4 .site-header,.jumbo-app.design-5 .site-header{height:80px}
+ .jumbo-app .navigation{display:none;gap:4px;padding:14px 20px;max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;background:rgb(255 255 255 / .97);border:1px solid rgb(27 47 107 / .08);border-radius:20px;box-shadow:0 12px 30px rgb(27 47 107 / .12);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+ .jumbo-app .navigation.open{display:flex}
+ .jumbo-app .navigation a,.jumbo-app.design-5 .navigation a{width:100%;min-height:44px;font-size:14px;padding:0 10px}
+ .jumbo-app:is(.design-2,.design-3,.design-4,.design-5) .navigation{top:calc(100% + 8px);left:0;right:0;border-radius:22px;padding:14px 20px}
+ .jumbo-app.design-3 .menu-button{background:rgb(255 255 255 / .94);border:1px solid rgb(27 47 107 / .08);box-shadow:0 4px 16px rgb(27 47 107 / .08)}
+ .jumbo-app.design-3 .navigation{border-radius:22px}
+ .jumbo-app.design-5{--sticky-offset:104px}
+}
+@media(max-width:600px){
+ .jumbo-app .logo,.jumbo-app.design-5 .logo{width:170px;height:58px}
+ .jumbo-app .site-header,.jumbo-app.design-4 .site-header,.jumbo-app.design-5 .site-header{height:76px}
+ .jumbo-app:is(.design-2,.design-4,.design-5) .header-inner{width:calc(100% - 28px)}
+ .jumbo-app.design-2 .site-header{border-radius:22px;top:8px;margin-block:10px}
+ .jumbo-app.design-3 .site-header{top:8px;margin-block:10px}
+ .jumbo-app.design-4 .site-header,.jumbo-app.design-5 .site-header{top:8px;margin-block:10px}
+ .jumbo-app .header-phone{display:none}
+ .jumbo-app section[id]{scroll-margin-top:104px}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .jumbo-app .site-header,.jumbo-app.design-3 .navigation,.jumbo-app.design-3 .header-phone{background:#f8fafc}
+ .jumbo-app.design-3 .site-header{background:transparent}
+}
+@media(prefers-reduced-transparency:reduce){.jumbo-app .site-header,.jumbo-app.design-3 .navigation,.jumbo-app.design-3 .header-phone{background:#fff}.jumbo-app.design-3 .site-header{background:transparent}}
+/* Fixed frame: only its glass surface morphs, so links and page never jump. */
+.jumbo-app{--nav-morph-duration:180ms;--nav-morph-ease:cubic-bezier(.23,1,.32,1)}
+.jumbo-app .header-reserve{height:88px}
+.jumbo-app .site-header{--float-gap:12px;--glass-inset:max(3vw,calc((100vw - 1440px)/2));--glass-radius:20px;position:fixed!important;inset:0 0 auto!important;width:100%!important;height:88px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:translateY(var(--utility-offset,0px));transition:transform var(--nav-morph-duration) var(--nav-morph-ease);isolation:isolate}
+.jumbo-app .site-header:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgb(255 255 255 / .88);border:1px solid rgb(255 255 255 / .85);box-shadow:inset 0 -1px rgb(27 47 107 / .08);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);clip-path:inset(0 0 round 0);transition:clip-path var(--nav-morph-duration) var(--nav-morph-ease),opacity var(--nav-morph-duration) ease}
+.jumbo-app .site-header.is-floating{transform:translateY(var(--float-gap))}
+.jumbo-app .site-header.is-floating:before{clip-path:inset(0 var(--glass-inset) round var(--glass-radius))}
+.jumbo-app .site-header .header-inner{width:min(1388px,calc(94% - 48px));max-width:none}
+.jumbo-app.design-1 .site-header{--glass-inset:2vw;--glass-radius:16px;--float-gap:8px}
+.jumbo-app.design-2 .site-header{--float-gap:14px}
+.jumbo-app.design-3 .site-header{--glass-radius:100px}
+.jumbo-app.design-3 .site-header.is-floating:before{opacity:0}
+.jumbo-app.design-3 .site-header:not(.is-floating) :is(.navigation,.header-phone){background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.jumbo-app.design-4 .site-header{--glass-inset:max(3vw,calc((100vw - 1480px)/2));--glass-radius:100px;--float-gap:16px}
+.jumbo-app.design-4 .site-header .header-inner{width:min(1428px,calc(94% - 48px))}
+.jumbo-app.design-5 .site-header{--glass-inset:max(3vw,calc((100vw - 1280px)/2));--glass-radius:100px}
+.jumbo-app.design-5 .site-header .header-inner{width:min(1228px,calc(94% - 48px))}
+@media(max-width:900px){
+ .jumbo-app .header-reserve,.jumbo-app .site-header{height:80px!important}
+ .jumbo-app .site-header .header-inner{width:calc(94% - 32px)}
+ .jumbo-app .site-header .navigation{left:3%;right:3%}
+}
+@media(max-width:600px){
+ .jumbo-app .header-reserve,.jumbo-app .site-header{height:76px!important}
+ .jumbo-app .site-header{--float-gap:8px}
+ .jumbo-app .site-header .header-inner{width:calc(94% - 28px)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.jumbo-app .site-header:before{background:#f8fafc}}
+@media(prefers-reduced-transparency:reduce){.jumbo-app .site-header:before{background:#fff}}
+@media(prefers-reduced-motion:reduce){.jumbo-app .site-header,.jumbo-app .site-header:before{transition:none}}
+/* At the top, keep the navigation surface plain and unframed. */
+.jumbo-app .site-header:not(.is-floating):before{background:#fff;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* Follow the departing utility bar directly, without a trailing scroll animation. */
+.jumbo-app .site-header:not(.is-floating){transition:none}
