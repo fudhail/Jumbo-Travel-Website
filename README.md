@@ -9,7 +9,7 @@ Use a maintained Node.js 22.x release, version 22.17 or newer. Windows and Linux
 ```powershell
 npm.cmd ci
 npm.cmd run backend:setup
-npm.cmd run dev
+npm.cmd run start
 ```
 
 Use `npm` instead of `npm.cmd` outside Windows. Setup uses a hidden password prompt; do not commit credentials.
@@ -18,7 +18,7 @@ Use `npm` instead of `npm.cmd` outside Windows. Setup uses a hidden password pro
 - Staff panel: http://localhost:5173/backend/
 - API: http://127.0.0.1:3001/api/content
 
-`npm run dev` runs both Node and Vite. `npm run dev:frontend` and `npm run backend` run them separately. Keep port 5173 available: authentication requires the exact origin.
+`npm run start` runs both Node and Vite. `npm run dev` is an equivalent local-development command. `npm run dev:frontend` and `npm run backend` run them separately. Keep port 5173 available: authentication requires the exact origin.
 
 ## Validation
 
@@ -35,7 +35,7 @@ The production check builds both entry points, runs utility and API integration 
 
 See [the production checklist](docs/PRODUCTION_CHECKLIST.md) and [backend deployment instructions](backend/README.md). The local application checks do not certify Jumbo's server configuration.
 
-Build from the application root with `npm ci` and `npm run build`, then use `npm start` behind an HTTPS reverse proxy. Deploy the runtime source modules as well as `dist/`: the backend imports seed data and validation utilities from `src/`. Do not deploy only the frontend build. Exclude `delete/`, `.npm-cache/`, development credentials and test data from the release. Never copy environment files, databases or backup archives into `dist/`.
+Build from the application root with `npm ci` and `npm run build`, then use `npm run start:production` behind an HTTPS reverse proxy. Deploy the runtime source modules as well as `dist/`: the backend imports seed data and validation utilities from `src/`. Do not deploy only the frontend build. Exclude `delete/`, `.npm-cache/`, development credentials and test data from the release. Never copy environment files, databases or backup archives into `dist/`.
 
 Keep `DATA_DIR` on persistent writable storage. Back up the database and media together before replacing a release. Production startup requires an exact HTTPS `PUBLIC_ORIGIN`, a valid configured staff credential, and built public and staff entry pages.
 
