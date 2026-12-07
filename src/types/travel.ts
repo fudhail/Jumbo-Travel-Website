@@ -34,3 +34,12 @@ export type Enquiry = {
   children: string;
   message: string;
 };
+
+export type TravelDestination = {
+  id: string;
+  name: string;
+  country: string;
+  image: string;
+  description: string;
+  packageId: string;
+};

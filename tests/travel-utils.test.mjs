@@ -18,7 +18,7 @@ describe("createEmail", () => {
     });
     const parsed = new URL(email.url);
     assert.equal(parsed.protocol, "mailto:");
-    assert.equal(parsed.pathname, "hello@jumbotravels.com");
+    assert.equal(parsed.pathname, "fudhailmrahman@gmail.com");
     assert.deepEqual([...parsed.searchParams.keys()], ["subject", "body"]);
     assert.equal(parsed.searchParams.get("subject"), "Package enquiry: Türkiye & Greece Cruise");
     assert.equal(parsed.searchParams.get("body"), email.body);
@@ -56,13 +56,13 @@ describe("getInstagramEmbed", () => {
 
 
 describe("createWhatsApp", () => {
-  it("keeps the agency recipient and encodes the complete enquiry as one text parameter", () => {
+  it("keeps the configured test recipient and encodes the complete enquiry as one text parameter", () => {
     const item = { ...seedPackages[0], title: "Family & Islands\r\nCruise" };
     const values = { name: "  Sam  ", email: "sam@example.com", phone: "", departure: "2027-02-10", adults: "2", children: "1", message: "Budget 100% flexible &phone=other" };
     const url = new URL(createWhatsApp(item, values));
     assert.equal(url.origin, "https://api.whatsapp.com");
     assert.equal(url.pathname, "/send");
-    assert.equal(url.searchParams.get("phone"), "96598978079");
+    assert.equal(url.searchParams.get("phone"), "919539170177");
     assert.deepEqual([...url.searchParams.keys()], ["phone", "text"]);
     assert.equal(url.searchParams.get("text"), createEmail(item, values).body);
     assert.ok(url.searchParams.get("text").includes("Package: Family & Islands Cruise"));

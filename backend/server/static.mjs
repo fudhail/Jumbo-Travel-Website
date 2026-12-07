@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
+import { experiences, experienceSlug } from "../../src/data/experiences.ts";
 import { HttpError } from "./http.mjs";
 
 const types = new Map(Object.entries({
@@ -48,7 +49,7 @@ export async function serveStatic(request, response, path, distDir) {
   }
 
   let file = path.slice(1);
-  if (path === "/") file = "index.html";
+  if (path === "/" || experiences.some(item => path === `/holidays/${experienceSlug(item.category)}`)) file = "index.html";
   if (path === "/backend/") file = "backend/index.html";
   if (file.split("/").some((segment) => segment.startsWith("."))) throw new HttpError(404, "Page was not found.");
 

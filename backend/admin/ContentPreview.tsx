@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { TravelFilm, TravelPackage } from "../../src/types/travel";
-import { getInstagramEmbed } from "../../src/utils/instagram";
 import { getVideoSource } from "../../src/utils/videoSource";
 import { Arrow } from "../../src/components/ui/Icon";
-import { InstagramEmbed } from "../../src/components/ui/InstagramEmbed";
+import { UploadedStory } from "../../src/components/sections/UploadedStory";
 import { ImageIcon } from "./AdminIcons";
 import { preparePackageDraft } from "./packageDraft";
 
@@ -59,7 +58,6 @@ export function ContentPreview({ item, locked, uploading, errors, onChange, onUp
   const packageItem = "destination" in item;
   const image = packageItem ? item.image : item.poster;
   const safeImage = /^(https:\/\/|\/media\/)/i.test(image || "");
-  const embed = !packageItem && getVideoSource(item) === "instagram" ? getInstagramEmbed(item.instagramUrl) : null;
   const uploaded = !packageItem && getVideoSource(item) === "upload" && /^(https:\/\/|\/media\/)/i.test(item.src || "");
   const inclusions = packageItem ? item.inclusions || [] : [];
   const preparedPackage = packageItem ? preparePackageDraft(item) : null;
@@ -246,12 +244,10 @@ export function ContentPreview({ item, locked, uploading, errors, onChange, onUp
           </article>
         )
       ) : (
-        <div className={`live-story-card${embed ? " instagram-story" : uploaded ? " uploaded-story" : ""}`}>
-          {embed ? (
-            <InstagramEmbed url={item.instagramUrl || ""} title="Instagram story preview" />
-          ) : uploaded ? (
+        <div className={`live-story-card${uploaded ? " uploaded-story" : ""}`}>
+          {uploaded ? (
             <>
-              <video controls playsInline preload="metadata" src={item.src} poster={safeImage ? image : undefined} />
+              <UploadedStory key={item.src} film={item} />
               <div className="live-story-shade" />
               <div className="live-story-overlay">
                 <small>{item.location || "Destination"}</small>
@@ -273,7 +269,7 @@ export function ContentPreview({ item, locked, uploading, errors, onChange, onUp
             <div className="empty-cover story-empty">
               <ImageIcon />
               <strong>Your story appears here</strong>
-              <span>Add a reel link, MP4 video, or portrait image on the left.</span>
+              <span>Upload an MP4 video or portrait image on the left.</span>
             </div>
           )}
         </div>

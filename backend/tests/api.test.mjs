@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
+import { seedPackages } from "../../src/data/packages.ts";
 import { parsePublishedContent } from "../../src/services/packages.ts";
 import { setAdminPassword } from "../server/auth.mjs";
 import { createApplication } from "../server/index.mjs";
@@ -164,7 +165,7 @@ test("drafts, publication, ordering, and deletion persist independently", async 
   const published = async () => parsePublishedContent((await api("/api/content")).value);
   const mutate = (path, method, body, status) => api(`/api/admin/${path}`, { method, body, status, cookie });
   const seeded = await published();
-  assert.equal(seeded.packages.length, 6);
+  assert.equal(seeded.packages.length, seedPackages.length);
   assert.equal(seeded.videos.length, 3);
   assert.ok((await admin()).packages.every(({ status }) => status === "published"));
 
@@ -214,7 +215,7 @@ test("drafts, publication, ordering, and deletion persist independently", async 
     }
   }
   await reopen();
-  assert.deepEqual(await published(), { packages: [], videos: [] });
+  assert.deepEqual(await published(), { packages: [], videos: [], destinations: [] });
   assert.deepEqual(await admin(), { packages: [], videos: [] });
 });
 

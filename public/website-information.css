@@ -1,1 +1,178 @@
-:root{font-family:Manrope,Arial,sans-serif;--navy:#1c3479;--teal:#045174;--orange:#c74322;--line:#dbe5ef;color:var(--navy);background:#f4f8fc;line-height:1.75}*{box-sizing:border-box}body{margin:0}.information-header{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px}.information-header img{width:170px;height:58px;object-fit:contain}main{max-width:1100px;margin:auto;padding:24px 24px 64px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.2;margin:0 0 24px}main>p{max-width:720px;margin-bottom:32px}h2{margin:0 0 16px;font-size:22px;letter-spacing:-.025em}p{color:#3a4a5c}a{color:var(--teal);text-underline-offset:4px;overflow-wrap:anywhere}a:focus-visible{outline:3px solid var(--orange);outline-offset:4px}.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:100px;background:white;font-size:13px;font-weight:700;text-decoration:none}.information-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.information-card{min-width:0;padding:28px;border:1px solid var(--line);border-radius:20px;background:#fff}.information-card p:last-child{margin-bottom:0}@media(max-width:700px){.information-grid{grid-template-columns:minmax(0,1fr)}.information-header,main{padding-inline:20px}.information-header img{width:145px}.back{font-size:12px;padding-inline:12px}.information-card{padding:24px}}
+:root {
+  --navy: #1c3479;
+  --teal: #045174;
+  --orange: #c74322;
+  --surface: #f4f8fc;
+  --card: #ffffff;
+  --line: #dbe6ef;
+  --text: #3a4a5c;
+  --muted: #556b80;
+  font-family: Manrope, Arial, sans-serif;
+  color: var(--navy);
+  background: var(--surface);
+  line-height: 1.7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding-bottom: 56px;
+}
+
+.info-shell {
+  width: min(960px, 92%);
+  margin-inline: auto;
+}
+
+.info-header {
+  background: rgb(255 255 255 / .92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.info-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 76px;
+}
+
+.info-logo img {
+  display: block;
+  width: 152px;
+  height: auto;
+  object-fit: contain;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #c8d7e4;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back:hover {
+  border-color: var(--navy);
+  background: var(--surface);
+}
+
+.info-hero {
+  padding: 44px 0 28px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  color: var(--teal);
+}
+
+.eyebrow > span {
+  width: 20px;
+  height: 2.5px;
+  background: var(--orange);
+  border-radius: 2px;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+  margin: 14px 0 12px;
+}
+
+.lead {
+  max-width: 640px;
+  font-size: 15px;
+  color: var(--text);
+  margin: 0;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 26px 28px;
+  box-shadow: 0 2px 12px rgb(28 52 121 / .04);
+}
+
+.card-index {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: var(--orange);
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 20px;
+  letter-spacing: -.03em;
+  margin: 0 0 10px;
+}
+
+p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.policy-links {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+a {
+  color: var(--teal);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+a:focus-visible {
+  outline: 2.5px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .info-hero {
+    padding: 30px 0 22px;
+  }
+
+  .info-card {
+    padding: 22px 20px;
+    border-radius: 16px;
+  }
+}

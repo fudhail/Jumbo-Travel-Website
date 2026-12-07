@@ -7,6 +7,8 @@ import { films } from "../../src/data/films.ts";
 import { createAuth, hashPassword } from "./auth.mjs";
 import { getConfig } from "./config.mjs";
 import { cleanDraft, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
+import { cleanDestination, seedDestinations } from "./destinations.mjs";
+import { cleanEnquiry, cleanEnquiryUpdate, createEnquiryRateLimiter, enquiryId, enquiryQuery, enquiryRetryAfter } from "./enquiries.mjs";
 import { HttpError, json, readJson, requestPath, requireOrigin } from "./http.mjs";
 import { saveMedia, serveMedia } from "./media.mjs";
 import { serveStatic } from "./static.mjs";
@@ -26,6 +28,7 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
   "form-action 'self' mailto:",
 ].join("; ");
+const enquiryBodyLimit = 8 * 1024;
 
 function allowMethod(response, method, supported) {
   if (supported.includes(method)) return;
@@ -33,12 +36,13 @@ function allowMethod(response, method, supported) {
   throw new HttpError(405, "This request method is not allowed.");
 }
 
-function validatePublication(kind, entry, mediaDir) {
+function validatePublication(kind, entry, mediaDir, distDir) {
   const { id, ...fields } = entry;
-  const draft = cleanDraft(kind, fields, id, true);
-  const assets = kind === "packages" ? [draft.image] : [draft.poster, draft.src];
+  const draft = kind === "destinations" ? cleanDestination(fields, id, true) : cleanDraft(kind, fields, id, true);
+  const assets = kind === "videos" ? [draft.poster, draft.src] : [draft.image];
   for (const url of assets) {
-    if (url?.startsWith("/media/") && !existsSync(join(mediaDir, url.slice(7)))) {
+    const bundled = films.some(film => url === film.src || url === film.poster);
+    if (url?.startsWith("/media/") && !existsSync(join(bundled ? join(distDir, "media") : mediaDir, url.slice(7)))) {
       throw new HttpError(400, "An uploaded media file is missing. Upload it again before publishing.");
     }
   }
@@ -60,6 +64,18 @@ async function admin(request, response, path, auth, store, config) {
   }
 
   auth.requireSession(request);
+  if (path === "/api/admin/enquiries") {
+    allowMethod(response, method, ["GET"]);
+    return json(response, 200, store.listEnquiries(enquiryQuery(request.url)));
+  }
+  const enquiryRoute = /^\/api\/admin\/enquiries\/([^/]+)$/.exec(path);
+  if (enquiryRoute) {
+    allowMethod(response, method, ["PATCH"]);
+    const [, id] = enquiryRoute;
+    if (!enquiryId.test(id)) throw new HttpError(404, "Enquiry was not found.");
+    const update = cleanEnquiryUpdate(await readJson(request));
+    return json(response, 200, { enquiry: store.updateEnquiry(id.toLowerCase(), update) });
+  }
   if (path === "/api/admin/content") {
     allowMethod(response, method, ["GET"]);
     return json(response, 200, store.listAdmin());
@@ -69,20 +85,26 @@ async function admin(request, response, path, auth, store, config) {
     return json(response, 200, { url: await saveMedia(request, config.mediaDir) });
   }
 
-  const route = /^\/api\/admin\/(packages|videos)(?:\/([^/]+)(?:\/(publish|unpublish))?)?$/.exec(path);
+  const route = /^\/api\/admin\/(packages|videos|destinations)(?:\/([^/]+)(?:\/(publish|unpublish))?)?$/.exec(path);
   if (!route) throw new HttpError(404, "API route was not found.");
   const [, kind, id, action] = route;
+  const destination = kind === "destinations";
   if (!id) {
-    allowMethod(response, method, ["POST"]);
+    allowMethod(response, method, destination ? ["GET", "POST"] : ["POST"]);
+    if (method === "GET") return json(response, 200, { destinations: store.listDestinationsAdmin() });
     const { draft } = await readJson(request);
     const newId = randomUUID();
-    store.create(kind, newId, cleanDraft(kind, draft, newId));
+    if (destination) store.createDestination(newId, cleanDestination(draft, newId));
+    else store.create(kind, newId, cleanDraft(kind, draft, newId));
     return json(response, 200, { ok: true, id: newId });
   }
   if (id === "order" && !action) {
     allowMethod(response, method, ["PUT"]);
     const { ids, expectedIds } = await readJson(request);
-    store.reorder(kind, requireOrder(ids), expectedIds === undefined ? undefined : requireOrder(expectedIds));
+    const order = requireOrder(ids);
+    const expected = expectedIds === undefined ? undefined : requireOrder(expectedIds);
+    if (destination) store.reorderDestinations(order, expected);
+    else store.reorder(kind, order, expected);
     return json(response, 200, { ok: true });
   }
   if (!entryId.test(id)) throw new HttpError(404, "Content item was not found.");
@@ -90,7 +112,13 @@ async function admin(request, response, path, auth, store, config) {
   allowMethod(response, method, action ? ["POST"] : ["PUT", "DELETE"]);
   const body = await readJson(request);
   const revision = requireRevision(body.revision);
-  if (action === "publish") store.publish(kind, id, revision, (entry) => validatePublication(kind, entry, config.mediaDir));
+  const validate = (entry) => validatePublication(kind, entry, config.mediaDir, config.distDir);
+  if (destination) {
+    if (action === "publish") store.publishDestination(id, revision, validate);
+    else if (action === "unpublish") store.unpublishDestination(id, revision);
+    else if (method === "DELETE") store.removeDestination(id, revision);
+    else store.saveDestination(id, cleanDestination(body.draft, id), revision);
+  } else if (action === "publish") store.publish(kind, id, revision, validate);
   else if (action === "unpublish") store.unpublish(kind, id, revision);
   else if (method === "DELETE") store.remove(kind, id, revision);
   else store.save(kind, id, cleanDraft(kind, body.draft, id), revision);
@@ -110,10 +138,12 @@ export function createApplication(options = {}) {
     }
   }
   const store = openStore(config.dbPath);
+  const acceptEnquiry = createEnquiryRateLimiter();
   let auth;
   try {
     auth = createAuth(store, config.passwordHash, { requirePassword: config.production });
     seedContent(store);
+    seedDestinations(store);
   } catch (error) {
     store.close();
     throw error;
@@ -128,14 +158,24 @@ export function createApplication(options = {}) {
       response.setHeader("Strict-Transport-Security", "max-age=31536000");
       response.setHeader("X-Frame-Options", "DENY");
     }
+    let path;
     try {
-      const path = requestPath(request);
+      path = requestPath(request);
       if (path === "/backend" || path.startsWith("/backend/") || path === "/api" || path.startsWith("/api/")) {
         response.setHeader("X-Robots-Tag", "noindex");
       }
       if (path === "/api/content") {
         allowMethod(response, request.method, ["GET"]);
         return json(response, 200, store.listPublic());
+      }
+      if (path === "/api/enquiries") {
+        allowMethod(response, request.method, ["POST"]);
+        requireOrigin(request, config.allowedOrigins);
+        const enquiry = cleanEnquiry(await readJson(request, enquiryBodyLimit));
+        const { created, id, reference } = store.submitEnquiry(enquiry, () => {
+          acceptEnquiry(request.socket.remoteAddress, enquiry.email);
+        });
+        return json(response, created ? 201 : 200, { id, reference });
       }
       if (path.startsWith("/api/admin/")) return await admin(request, response, path, auth, store, config);
       if (path === "/api" || path.startsWith("/api/")) throw new HttpError(404, "API route was not found.");
@@ -153,7 +193,14 @@ export function createApplication(options = {}) {
       }
       request.resume();
       if (error instanceof HttpError) {
+        if (error.status === 429 && path === "/api/enquiries") {
+          response.setHeader("Retry-After", enquiryRetryAfter);
+        }
         json(response, error.status, { error: error.message });
+      } else if (["ENOSPC", "EDQUOT"].includes(error.code)) {
+        json(response, 507, { error: "Server storage is full. Ask your administrator to free space or expand the storage disk, then retry." });
+      } else if (["EACCES", "EROFS"].includes(error.code)) {
+        json(response, 503, { error: "Server storage is not writable. Ask your administrator to check DATA_DIR and the storage disk, then retry." });
       } else {
         console.error(error);
         json(response, 500, { error: "The server could not complete the request." });

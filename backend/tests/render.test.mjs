@@ -77,6 +77,16 @@ test("npm start's launcher serves the built frontend, staff and API on one Rende
   });
   assert.equal(login.status, 200);
   assert(login.headers.get("set-cookie")?.includes("Secure"));
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+  const admin = await (await fetch(`http://127.0.0.1:${port}/api/admin/content`, { headers: { Cookie: cookie } })).json();
+  for (const entry of admin.videos) {
+    const published = await fetch(`http://127.0.0.1:${port}/api/admin/videos/${entry.id}/publish`, {
+      method: "POST",
+      headers: { Cookie: cookie, Origin: "https://jumbo-test.onrender.com", "Content-Type": "application/json" },
+      body: JSON.stringify({ revision: entry.revision }),
+    });
+    assert.equal(published.status, 200, await published.text());
+  }
   assert(!output.includes("Temporary-render-test-password-123"));
   assert(!output.includes("VITE"));
 });

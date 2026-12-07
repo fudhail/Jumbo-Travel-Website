@@ -28,13 +28,12 @@ export function checkBodyLength(request, limit) {
   }
 }
 
-export async function readJson(request) {
+export async function readJson(request, limit = 128 * 1024) {
   const contentType = request.headers["content-type"]?.split(";")[0].trim().toLowerCase();
   if (contentType !== "application/json") {
     throw new HttpError(415, "Use application/json for this request.");
   }
 
-  const limit = 128 * 1024;
   checkBodyLength(request, limit);
   const chunks = [];
   let size = 0;

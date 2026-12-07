@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { TravelFilm, TravelPackage } from '../../src/types/travel';
 import { VideoFields } from './VideoFields';
+import { EnquiryInbox } from './EnquiryInbox';
+import { DestinationManager } from './DestinationManager';
 import { EditorField } from './EditorField';
 import type { FieldOptions } from './EditorField';
 import { PackageFields } from './PackageFields';
@@ -24,6 +26,7 @@ import {
   InstagramIcon,
   ListIcon,
   LogOutIcon,
+  MoreIcon,
   OrderArrow,
   PackageIcon,
   PlusIcon,
@@ -32,6 +35,7 @@ import {
   VideoIcon,
 } from './AdminIcons';
 import './studio.css';
+import { useConfirmation } from '../../src/components/ui/useConfirmation';
 import { getVideoSource } from '../../src/utils/videoSource';
 import type { VideoSource } from '../../src/utils/videoSource';
 
@@ -79,7 +83,7 @@ function focusField(key: string) {
 const blank = (kind: Kind): Content =>
   kind === 'packages'
     ? { id: '', title: '', destination: '', category: '', duration: '', image: '', badge: '', price: '', description: '', inclusions: [], variants: '', context: '' }
-    : { sourceType: 'instagram', id: '', title: '', location: '', subtitle: '', poster: '', src: '', instagramUrl: '', captions: '' };
+    : { sourceType: 'upload', id: '', title: '', location: '', subtitle: '', poster: '', src: '', instagramUrl: '', captions: '' };
 
 async function request(path: string, options: RequestInit = {}) {
   const response = await fetch('/api/admin' + path, { credentials: 'same-origin', ...options });
@@ -103,12 +107,19 @@ const json = (method: string, body: unknown): RequestInit => ({
 });
 
 function App() {
+  const { confirm, confirmationDialog } = useConfirmation();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [library, setLibrary] = useState<Library>(empty);
   const [kind, setKind] = useState<Kind>('packages');
+  const [inbox, setInbox] = useState(false);
+  const [destinations, setDestinations] = useState(false);
+  const [destinationDirty, setDestinationDirty] = useState(false);
+  const [destinationBusy, setDestinationBusy] = useState(false);
+  const [enquiryDirty, setEnquiryDirty] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState<Content | null>(null);
@@ -178,19 +189,37 @@ function App() {
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty) {
+      if (dirty || enquiryDirty || destinationDirty) {
         e.preventDefault();
         e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, enquiryDirty, destinationDirty]);
 
-  const leave = () => !pendingRef.current && !locked && (!dirty || window.confirm('Discard your unsaved changes?'));
+  useEffect(() => {
+    if (!openMenuId) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Element && !event.target.closest('.card-menu-wrap')) {
+        setOpenMenuId(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenuId(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openMenuId]);
 
-  const select = (entry: Entry | null) => {
-    if (!leave()) return;
+  const leave = async () => !pendingRef.current && !locked && !destinationBusy && (!(dirty || enquiryDirty || destinationDirty) || await confirm({ title: 'Discard unsaved changes?', message: 'Your latest edits have not been saved. Discard them to continue, or keep editing.', confirmLabel: 'Discard changes', cancelLabel: 'Keep editing' }));
+
+  const select = async (entry: Entry | null) => {
+    if (!(await leave())) return;
     setSelected(entry?.id ?? 'new');
     setEditRevision(entry?.revision ?? null);
     setForm(entry ? structuredClone(entry.draft) : blank(kind));
@@ -201,8 +230,9 @@ function App() {
     setNotice('');
   };
 
-  const duplicateEntry = (entry: Entry) => {
-    if (!leave()) return;
+  const duplicateEntry = async (entry: Entry) => {
+    if (!(await leave())) return;
+    setOpenMenuId(null);
     setSelected('new');
     setEditRevision(null);
     setForm({ ...structuredClone(entry.draft), id: '', title: (entry.draft.title || 'Untitled') + ' (copy)' });
@@ -213,8 +243,34 @@ function App() {
     setNotice('Copy ready to edit. Save as a draft or publish when ready.');
   };
 
-  const switchKind = (next: Kind) => {
-    if (next === kind || !leave()) return;
+  const deleteEntry = async (entry: Entry) => {
+    if (locked || pendingRef.current) return;
+    setOpenMenuId(null);
+    if (!(await confirm({ title: "Delete this item?", message: `Delete "${entry.draft.title || 'this item'}" permanently? It will be removed from the website and studio. This cannot be undone.`, confirmLabel: "Delete permanently" }))) return;
+    void action(async () => {
+      await request('/' + kind + '/' + encodeURIComponent(entry.id), json('DELETE', { revision: entry.revision }));
+      setLibrary((old) => ({ ...old, [kind]: old[kind].filter((item) => item.id !== entry.id) }));
+      if (selected === entry.id) {
+        setForm(null);
+        setSelected(null);
+        setDirty(false);
+        setEditRevision(null);
+      }
+      try {
+        await refresh();
+        setNotice('Item deleted.');
+      } catch {
+        setNotice('Item deleted, but the list could not refresh. Reload to see the latest content.');
+      }
+    });
+  };
+
+  const switchKind = async (next: Kind) => {
+    if ((!inbox && !destinations && next === kind) || !(await leave())) return;
+    setInbox(false);
+    setDestinations(false);
+    setDestinationDirty(false);
+    setEnquiryDirty(false);
     setKind(next);
     setSelected(null);
     setForm(null);
@@ -226,8 +282,8 @@ function App() {
     setNotice('');
   };
 
-  const close = () => {
-    if (!leave()) return;
+  const close = async () => {
+    if (!(await leave())) return;
     setSelected(null);
     setForm(null);
     setDirty(false);
@@ -378,14 +434,10 @@ function App() {
       setNotice(publish ? 'Published to the live website.' : 'Draft saved privately.');
     });
 
-  const transition = (verb: 'unpublish' | 'delete') => {
+  const transition = async (verb: 'unpublish' | 'delete') => {
     if (!current || editRevision === null || locked || pendingRef.current) return;
     if (
-      !window.confirm(
-        verb === 'delete'
-          ? 'Delete this item permanently? This cannot be undone.'
-          : 'Remove this item from the live website? Your draft will remain.',
-      )
+      !(await confirm({ title: verb === 'delete' ? 'Delete this item?' : 'Unpublish this item?', message: verb === 'delete' ? `Delete "${current.draft.title}" permanently? This cannot be undone.` : `Remove "${current.draft.title}" from the live website? Its saved draft will remain.`, confirmLabel: verb === 'delete' ? 'Delete permanently' : 'Unpublish' }))
     ) {
       return;
     }
@@ -421,8 +473,26 @@ function App() {
     });
   };
 
-  const duplicate = () => {
-    if (!form || !leave()) return;
+  const changeCardPublication = async (entry: Entry, publish: boolean) => {
+    if (locked || pendingRef.current) return;
+    if (!publish && !(await confirm({ title: "Unpublish this item?", message: `Remove "${entry.draft.title}" from the live website? Its saved draft will remain.`, confirmLabel: "Unpublish" }))) return;
+    void action(async () => {
+      try {
+        await request('/' + kind + '/' + encodeURIComponent(entry.id) + (publish ? '/publish' : '/unpublish'),
+          json('POST', { revision: entry.revision }));
+      } catch (error) {
+        throw new Error(`${publish ? 'Could not publish' : 'Could not unpublish'} "${entry.draft.title}": ${error instanceof Error ? error.message : 'Please try again.'}${publish ? ' Open Edit to review the required fields.' : ''}`);
+      }
+      setLibrary(old => ({ ...old, [kind]: old[kind].map(item => item.id === entry.id
+        ? { ...item, status: publish ? 'published' : 'draft', revision: item.revision + 1 } : item) }));
+      const message = publish ? 'Published to the website.' : 'Unpublished. Draft kept.';
+      try { await refresh(); setNotice(message); }
+      catch { setNotice(message + ' List refresh failed; reload to see the latest content.'); }
+    });
+  };
+
+  const duplicate = async () => {
+    if (!form || !(await leave())) return;
     setForm({ ...structuredClone(form), id: '', title: (form.title || 'Untitled') + ' (copy)' });
     setSelected('new');
     setEditRevision(null);
@@ -505,6 +575,16 @@ function App() {
     return (
       <div className="staff-app login-wrap">
         <form className="login-card" onSubmit={login}>
+          <input
+            type="text"
+            name="username"
+            autoComplete="username"
+            defaultValue="staff"
+            className="sr-only"
+            readOnly
+            tabIndex={-1}
+            aria-hidden="true"
+          />
           <div className="login-brand">
             <img src={LOGO} alt="Jumbo Travel" />
             <span className="studio-pill">Content Studio</span>
@@ -602,8 +682,8 @@ function App() {
             {(['packages', 'videos'] as Kind[]).map((k) => (
               <button
                 key={k}
-                className={kind === k ? 'nav-active' : ''}
-                aria-current={kind === k ? 'page' : undefined}
+                className={!inbox && !destinations && kind === k ? 'nav-active' : ''}
+                aria-current={!inbox && !destinations && kind === k ? 'page' : undefined}
                 onClick={() => switchKind(k)}
               >
                 <span className="nav-icon">{k === 'packages' ? <PackageIcon /> : <FilmIcon />}</span>
@@ -611,6 +691,14 @@ function App() {
                 <small>{library[k].length}</small>
               </button>
             ))}
+            <button className={inbox ? 'nav-active' : ''} aria-current={inbox ? 'page' : undefined} onClick={async () => {
+              if (inbox || !(await leave())) return;
+              setForm(null); setSelected(null); setDirty(false); setDestinations(false); setDestinationDirty(false); setInbox(true);
+            }}><span className="nav-icon"><ListIcon /></span><span className="nav-text">Enquiries</span></button>
+            <button className={destinations ? 'nav-active' : ''} aria-current={destinations ? 'page' : undefined} onClick={async () => {
+              if (destinations || !(await leave())) return;
+              setForm(null); setSelected(null); setDirty(false); setInbox(false); setEnquiryDirty(false); setDestinations(true);
+            }}><span className="nav-icon"><GlobeIcon /></span><span className="nav-text">Destinations</span></button>
           </nav>
         </div>
 
@@ -627,11 +715,14 @@ function App() {
           <button
             disabled={locked}
             className="side-signout"
-            onClick={() => {
-              if (!leave()) return;
+            onClick={async () => {
+              if (!(await leave())) return;
               void action(async () => {
                 await request('/logout', json('POST', {}));
                 setAuthenticated(false);
+                setEnquiryDirty(false);
+                setDestinationDirty(false);
+                setDestinations(false);
                 setForm(null);
                 setSelected(null);
                 setDirty(false);
@@ -649,9 +740,9 @@ function App() {
           <div className="topbar-breadcrumb">
             <span className="topbar-brand">JUMBO TRAVEL</span>
             <span className="topbar-sep" aria-hidden="true">/</span>
-            <strong>{labels[kind]}</strong>
+            <strong>{inbox ? 'Enquiries' : destinations ? 'Destinations' : labels[kind]}</strong>
             <span className="topbar-summary">
-              {liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}
+              {!inbox && !destinations && <>{liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}</>}
             </span>
           </div>
           <div className="topbar-actions">
@@ -662,7 +753,7 @@ function App() {
           </div>
         </header>
 
-        <div className="content">
+        {inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} /> : <div className="content">
           <div className="page-heading">
             <div>
               <div className="eyebrow">
@@ -673,7 +764,7 @@ function App() {
               <p>
                 {kind === 'packages'
                   ? 'Create, arrange, and publish the holiday packages shown on your homepage.'
-                  : 'Curate Instagram reels, uploaded MP4 loops, and portrait photo stories.'}
+                  : 'Manage uploaded videos and photo stories.'}
               </p>
             </div>
             <button className="primary add-cta" disabled={locked} onClick={() => select(null)}>
@@ -695,43 +786,9 @@ function App() {
             </div>
           )}
 
-          <div className="stats" aria-label="Content summary">
-            <button
-              type="button"
-              className={`stat-card ${filter === 'all' ? 'is-selected' : ''}`}
-              onClick={() => setFilter('all')}
-            >
-              <span className="stat-label">Total {kind === 'packages' ? 'packages' : 'stories'}</span>
-              <strong>{list.length}</strong>
-            </button>
-            <button
-              type="button"
-              className={`stat-card ${filter === 'published' ? 'is-selected' : ''}`}
-              onClick={() => setFilter('published')}
-            >
-              <span className="stat-label">
-                <span className="dot dot-live" />
-                Live on website
-              </span>
-              <strong>{liveCount}</strong>
-            </button>
-            <button
-              type="button"
-              className={`stat-card ${filter === 'modified' ? 'is-selected' : ''}`}
-              onClick={() => setFilter(modifiedCount > 0 ? 'modified' : 'draft')}
-            >
-              <span className="stat-label">
-                <span className="dot dot-pending" />
-                Unpublished changes
-              </span>
-              <strong>{pendingCount}</strong>
-            </button>
-          </div>
-
           <section className="library" aria-label={kind === 'packages' ? 'Package listings' : 'Travel stories'}>
             <div className="library-head">
               <div>
-                <h2>{kind === 'packages' ? 'Your packages' : 'Your stories'}</h2>
                 <p>
                   {canArrange
                     ? 'Use the up and down controls to adjust display order on the live site.'
@@ -847,9 +904,150 @@ function App() {
                   const videoMode = !isPkg ? getVideoSource(item.draft as TravelFilm) : null;
                   const pkg = isPkg ? (item.draft as TravelPackage) : null;
                   const film = !isPkg ? (item.draft as TravelFilm) : null;
+                  const menuOpen = openMenuId === item.id;
+                  const titleLabel = item.draft.title || 'Untitled';
+
+                  const optionsMenu = (
+                    <div className="card-menu-wrap">
+                      <button
+                        type="button"
+                        className={`icon-btn menu-trigger ${menuOpen ? 'is-open' : ''}`}
+                        disabled={locked}
+                        aria-haspopup="menu"
+                        aria-expanded={menuOpen}
+                        aria-label={'Options for ' + titleLabel}
+                        title="More options"
+                        onClick={() => setOpenMenuId(menuOpen ? null : item.id)}
+                      >
+                        <MoreIcon />
+                      </button>
+                      {menuOpen && (
+                        <div className="options-menu" role="menu" aria-label={'Actions for ' + titleLabel}>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            disabled={locked}
+                            onClick={() => duplicateEntry(item)}
+                          >
+                            <CopyIcon />
+                            <span>Duplicate</span>
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="menu-danger"
+                            disabled={locked}
+                            onClick={() => deleteEntry(item)}
+                          >
+                            <TrashIcon />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+
+                  if (viewMode === 'grid') {
+                    return (
+                      <article className={`grid-card ${menuOpen ? 'has-open-menu' : ''}`} key={item.id}>
+                        <div className="grid-card-media">
+                          <button className="grid-card-thumb-btn" disabled={locked} onClick={() => select(item)} aria-label={'Edit ' + titleLabel}>
+                            <div className="thumb">
+                              {safeImage(image) ? (
+                                <img src={image} alt="" loading="lazy" />
+                              ) : (
+                                <span className="thumb-fallback">
+                                  {videoMode === 'instagram' ? <InstagramIcon /> : videoMode === 'upload' ? <VideoIcon /> : <ImageIcon />}
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                          <span className={'status overlay-status ' + item.status}>
+                            <span className="status-dot" />
+                            {statusNames[item.status]}
+                          </span>
+                          {videoMode && (
+                            <span className="media-pill">
+                              {videoMode === 'instagram' ? 'Reel' : videoMode === 'upload' ? 'MP4' : 'Photo'}
+                            </span>
+                          )}
+                          {canArrange && (
+                            <div className="order-controls overlay-order" role="group" aria-label={'Order ' + titleLabel}>
+                              <button
+                                disabled={locked || index === 0}
+                                title="Move earlier"
+                                aria-label={'Move ' + titleLabel + ' up'}
+                                onClick={() => {
+                                  void reorder(item, -1);
+                                }}
+                              >
+                                <OrderArrow up />
+                              </button>
+                              <button
+                                disabled={locked || index === list.length - 1}
+                                title="Move later"
+                                aria-label={'Move ' + titleLabel + ' down'}
+                                onClick={() => {
+                                  void reorder(item, 1);
+                                }}
+                              >
+                                <OrderArrow />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <button type="button" className="grid-card-body" disabled={locked} onClick={() => select(item)}>
+                          <div className="grid-card-topmeta">
+                            {pkg ? (
+                              <>
+                                {pkg.category && <span className="meta-chip">{pkg.category}</span>}
+                                {pkg.price && <span className="meta-price">{pkg.price}</span>}
+                              </>
+                            ) : (
+                              <span className="meta-chip">{film?.location || 'Story'}</span>
+                            )}
+                          </div>
+                          <strong>{titleLabel}</strong>
+                          <small className="row-meta">
+                            {pkg ? (
+                              <>
+                                <span>{pkg.destination || 'No destination'}</span>
+                                {pkg.duration && <span>· {pkg.duration}</span>}
+                              </>
+                            ) : (
+                              <span>{film?.subtitle || 'No caption yet'}</span>
+                            )}
+                          </small>
+                        </button>
+
+                        <div className="grid-card-footer">
+                          <div className="card-primary-actions">
+                            <button type="button" className="action-btn edit" disabled={locked} onClick={() => select(item)}>
+                              <EditIcon />
+                              <span>Edit</span>
+                            </button>
+                            {item.status !== 'published' && (
+                              <button
+                                type="button"
+                                className="action-btn publish-action"
+                                disabled={locked}
+                                onClick={() => changeCardPublication(item, true)}
+                              >
+                                <EyeIcon />
+                                <span>{item.status === 'modified' ? 'Publish changes' : 'Publish'}</span>
+                              </button>
+                            )}
+                            {item.status !== 'draft' && <button type="button" className="action-btn" disabled={locked} onClick={() => changeCardPublication(item, false)}><EyeOffIcon /><span>Unpublish</span></button>}
+                          </div>
+                          {optionsMenu}
+                        </div>
+                      </article>
+                    );
+                  }
 
                   return (
-                    <div className={viewMode === 'grid' ? 'grid-card' : 'row'} key={item.id}>
+                    <div className={`row ${menuOpen ? 'has-open-menu' : ''}`} key={item.id}>
                       <button className="row-main" disabled={locked} onClick={() => select(item)}>
                         <div className="thumb">
                           {safeImage(image) ? (
@@ -867,7 +1065,7 @@ function App() {
                         </div>
                         <div className="row-copy">
                           <div className="row-title-line">
-                            <strong>{item.draft.title || 'Untitled'}</strong>
+                            <strong>{titleLabel}</strong>
                           </div>
                           <small className="row-meta">
                             {pkg ? (
@@ -894,26 +1092,38 @@ function App() {
                         </span>
 
                         <div className="row-actions">
-                          <button className="edit" disabled={locked} onClick={() => select(item)}>
+                          {item.status !== 'published' && (
+                            <button
+                              type="button"
+                              className="action-btn publish-action"
+                              disabled={locked}
+                              onClick={() => changeCardPublication(item, true)}
+                            >
+                              <EyeIcon />
+                              <span>{item.status === 'modified' ? 'Publish changes' : 'Publish'}</span>
+                            </button>
+                          )}
+                          {item.status !== 'draft' && (
+                            <button
+                              type="button"
+                              className="action-btn unpublish-action"
+                              disabled={locked}
+                              onClick={() => changeCardPublication(item, false)}
+                            >
+                              <EyeOffIcon />
+                              <span>Unpublish</span>
+                            </button>
+                          )}
+                          <button type="button" className="action-btn edit" disabled={locked} onClick={() => select(item)}>
                             <EditIcon />
                             <span>Edit</span>
                           </button>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            disabled={locked}
-                            title="Duplicate"
-                            aria-label={'Duplicate ' + (item.draft.title || 'item')}
-                            onClick={() => duplicateEntry(item)}
-                          >
-                            <CopyIcon />
-                          </button>
                           {canArrange && (
-                            <div className="order-controls" role="group" aria-label={'Order ' + (item.draft.title || 'item')}>
+                            <div className="order-controls" role="group" aria-label={'Order ' + titleLabel}>
                               <button
                                 disabled={locked || index === 0}
                                 title="Move up"
-                                aria-label={'Move ' + (item.draft.title || 'item') + ' up'}
+                                aria-label={'Move ' + titleLabel + ' up'}
                                 onClick={() => {
                                   void reorder(item, -1);
                                 }}
@@ -923,7 +1133,7 @@ function App() {
                               <button
                                 disabled={locked || index === list.length - 1}
                                 title="Move down"
-                                aria-label={'Move ' + (item.draft.title || 'item') + ' down'}
+                                aria-label={'Move ' + titleLabel + ' down'}
                                 onClick={() => {
                                   void reorder(item, 1);
                                 }}
@@ -932,6 +1142,7 @@ function App() {
                               </button>
                             </div>
                           )}
+                          {optionsMenu}
                         </div>
                       </div>
                     </div>
@@ -940,9 +1151,10 @@ function App() {
               </div>
             )}
           </section>
-        </div>
+        </div>}
       </main>
 
+      {confirmationDialog}
       {form && (
         <dialog
           ref={dialogRef}

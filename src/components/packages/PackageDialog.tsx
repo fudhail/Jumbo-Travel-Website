@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useConfirmation } from "../ui/useConfirmation";
 import { CloseIcon } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
 import type { TravelPackage } from "../../types/travel";
@@ -11,6 +12,10 @@ export function PackageDialog({
   item: TravelPackage | null;
   onClose: () => void;
 }) {
+  const { confirm, confirmationDialog } = useConfirmation();
+  const [dirty, setDirty] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  useEffect(() => { setDirty(false); }, [item?.id]);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -19,16 +24,21 @@ export function PackageDialog({
     }
   }, [item]);
 
-  function close() {
+  async function close() {
+    if (submitting) return;
+    if (dirty && !(await confirm({ title: "Close your enquiry?", message: "The details you entered have not been saved here. Keep editing, or discard them and close this enquiry.", confirmLabel: "Discard and close", cancelLabel: "Keep editing" }))) return;
     dialog.current?.close();
   }
 
   return (
+    <>
     <dialog
       ref={dialog}
       className="enquiry-dialog"
       aria-labelledby="enquiry-title"
       onClose={onClose}
+      onInput={() => setDirty(true)}
+      onCancel={event => { event.preventDefault(); void close(); }}
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -79,10 +89,12 @@ export function PackageDialog({
               details.
             </p>
 
-            <EnquiryForm key={item.id} item={item} />
+            <EnquiryForm key={item.id} item={item} onSubmittingChange={setSubmitting} onSubmitted={() => setDirty(false)} />
           </div>
         </div>
       )}
     </dialog>
+    {confirmationDialog}
+    </>
   );
 }

@@ -7,7 +7,7 @@ export function CruiseSpotlight({ explore }: { explore: (category: string) => vo
     <section className="spotlight shell">
       <div className="spotlight-image">
         <img src={images.cruise} alt="Cruise ships by the sea" loading="lazy" />
-        <span>JOURNEYS WORTH SHARING</span>
+        <span className="spotlight-pill">JOURNEYS WORTH SHARING</span>
       </div>
 
       <div className="spotlight-content">

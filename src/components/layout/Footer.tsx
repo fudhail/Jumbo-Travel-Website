@@ -22,8 +22,9 @@ export function Footer() {
 
           <div>
             <h4>Explore</h4>
+            <a href="/#faq">Frequently asked questions</a>
             {NAVIGATION.map(([label, href]) => (
-               <a key={href} href={href}>{label}</a>
+               <a key={href} href={`${window.location.pathname === "/" ? "" : "/"}${href}`}>{label}</a>
              ))}
           </div>
 

@@ -1,9 +1,12 @@
 import { Arrow } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
-import type { TravelPackage } from "../../types/travel";
-import { destinations } from "../../data/destinations";
+import type { TravelDestination, TravelPackage } from "../../types/travel";
+import { WHATSAPP } from "../../config/site";
 
-export function DestinationsSection({ onSelect }: { onSelect: (item: TravelPackage) => void }) {
+export function DestinationsSection({ destinations, packages, loading, loadError, onSelect }: {
+  destinations: TravelDestination[]; packages: TravelPackage[]; loading: boolean; loadError: string;
+  onSelect: (item: TravelPackage) => void;
+}) {
   return (
     <section className="destinations-section" id="destinations" aria-labelledby="destinations-heading" tabIndex={-1}>
       <div className="shell">
@@ -13,7 +16,7 @@ export function DestinationsSection({ onSelect }: { onSelect: (item: TravelPacka
             <h2 id="destinations-heading">
               Places you’ll love,
               <br />
-              <em>from Kuwait.</em>
+              <em>you go next?</em>
             </h2>
           </div>
           <p>
@@ -22,41 +25,23 @@ export function DestinationsSection({ onSelect }: { onSelect: (item: TravelPacka
           </p>
         </div>
 
-        <div className="destination-grid">
-          {destinations.map((destination) => (
-            <button
-              className="destination-card"
-              key={destination.name}
-              onClick={() =>
-                onSelect({
-                  id: `destination-${destination.name}`,
-                  title: destination.name,
-                  destination: destination.country,
-                  duration: "Tailored to you",
-                  category: "Tailor-made journeys",
-                  badge: "Plan your trip",
-                  image: destination.image,
-                  description:
-                    destination.description +
-                    " Let our team help you plan a journey that feels like yours.",
-                  context:
-                    "Speak to our team to plan your travel dates and itinerary.",
-                })
-              }
-            >
+        {loading ? <p role="status">Loading destinations...</p> : loadError ? <p role="status">Destinations are temporarily unavailable. <a className="text-link" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Ask our team</a></p> : <div className="destination-grid">
+          {destinations.map(destination => {
+            const linkedPackage = packages.find(item => item.id === destination.packageId);
+            if (!linkedPackage) return null;
+            return <button className="destination-card" key={destination.id} onClick={() => onSelect(linkedPackage)}>
               <img src={destination.image} alt="" loading="lazy" />
               <div className="destination-overlay" />
               <div className="destination-copy">
-                <span>{destination.country}</span>
+                <span className="destination-country">{destination.country}</span>
                 <strong>{destination.name}</strong>
-                <span className="destination-description">{destination.description}</span>
-                <span className="destination-link">
-                  Explore destination <Arrow />
-                </span>
+                <p className="destination-blurb">{destination.description}</p>
+                <span className="destination-link">Explore destination <Arrow /></span>
               </div>
-            </button>
-          ))}
-        </div>
+            </button>;
+          })}
+        </div>}
+        {!loading && !loadError && destinations.length === 0 && <p>Have a destination in mind? <a className="text-link" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Plan with our team</a></p>}
       </div>
     </section>
   );

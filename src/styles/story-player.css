@@ -1,0 +1,21 @@
+.story-player{position:absolute;inset:0;overflow:hidden;background:#102754;color:#fff}
+.story-player video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.story-reveal{position:absolute;z-index:4;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.story-player[data-controls="true"] .story-reveal{pointer-events:auto}
+.story-playback{position:absolute;z-index:6;top:10px;left:10px;right:10px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;opacity:0;pointer-events:none}
+.story-player[data-controls="true"] .story-playback{opacity:1;pointer-events:auto}
+.story-playback button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid rgb(255 255 255 / .4);border-radius:99px;background:rgb(10 24 53 / .82);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.story-playback button:focus-visible,.story-seek-label input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.story-clock,.story-duration{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:99px;background:rgb(10 24 53 / .82);color:#fff;font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}
+.story-seek-label{position:absolute;z-index:6;left:10px;right:10px;bottom:30px;height:44px;display:flex;align-items:center;opacity:0;pointer-events:none}
+.story-seek-label input{width:100%;height:44px;margin:0;accent-color:#fff;cursor:pointer;pointer-events:auto}
+.story-player[data-controls="true"] .story-seek-label{opacity:1;pointer-events:auto}
+.story-duration{position:absolute;z-index:3;right:12px;bottom:12px}
+.story-time-progress{position:absolute;z-index:3;left:0;right:0;bottom:0;width:100%;height:4px;border:0;appearance:none;background:rgb(255 255 255 / .32);pointer-events:none}
+.story-time-progress::-webkit-progress-bar{background:rgb(255 255 255 / .32)}
+.story-time-progress::-webkit-progress-value{background:#fff}
+.story-time-progress::-moz-progress-bar{background:#fff}
+.story-player[data-controls="true"] .story-duration{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.story-playback,.story-seek-label{transition:none}}
+
+.story-player[data-controls="false"] .story-seek-label input{pointer-events:none}

@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, WHATSAPP } from "../../config/site";
-import { CloseIcon, MenuIcon } from "../ui/Icon";
+import { CloseIcon, MenuIcon, PhoneIcon, SocialIcon } from "../ui/Icon";
 
 export function Header() {
+  const homePrefix = window.location.pathname === "/" ? "" : "/";
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
   const [floating, setFloating] = useState(false);
+  const [activeId, setActiveId] = useState<string>("");
   const utilityRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -17,17 +18,12 @@ export function Header() {
     const update = () => {
       frame = 0;
       const y = Math.max(0, window.scrollY);
-      // Switch just after the utility bar clears; a small dead band avoids flicker.
       const utilityHeight = utilityRef.current?.offsetHeight ?? 0;
       const next = y > utilityHeight + (compact ? 2 : 4);
       if (next !== compact) {
         compact = next;
         setFloating(compact);
       }
-      const marker = (headerRef.current?.getBoundingClientRect().bottom ?? 88) + 40;
-      const passed = NAVIGATION.map(([, href]) => ({ href, top: document.querySelector(href)?.getBoundingClientRect().top ?? Infinity }))
-        .filter(section => section.top <= marker).sort((a, b) => b.top - a.top);
-      setActiveSection(passed[0]?.href ?? "");
       const offset = Math.max(0, utilityHeight - y);
       headerRef.current?.style.setProperty("--utility-offset", `${offset}px`);
     };
@@ -40,6 +36,27 @@ export function Header() {
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const sections = NAVIGATION.map(([, href]) => document.getElementById(href.slice(1))).filter(
+      (element): element is HTMLElement => Boolean(element),
+    );
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target.id) setActiveId(visible.target.id);
+      },
+      { rootMargin: "-28% 0px -55% 0px", threshold: [0.1, 0.35] },
+    );
+
+    for (const section of sections) observer.observe(section);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -87,7 +104,7 @@ export function Header() {
         }}
       >
         <div className="shell header-inner">
-          <a className="logo" href="#top" aria-label="Jumbo Travel home">
+          <a className="logo" href={`${homePrefix}#top`} aria-label="Jumbo Travel home">
             <img src={LOGO} alt="Jumbo Travel" width={515} height={168} />
           </a>
 
@@ -97,26 +114,46 @@ export function Header() {
             className={menuOpen ? "navigation open" : "navigation"}
             aria-label="Main navigation"
           >
-            {NAVIGATION.map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
-              aria-current={activeSection === href ? "location" : undefined}
-                onClick={() => {
-                  setMenuOpen(false);
-                  document.getElementById(href.slice(1))?.focus({ preventScroll: true });
-                }}
-              >
-                {label}
-              </a>
-            ))}
-            <div className="mobile-menu-contact">
-            <a href={`tel:${PHONE}`}>Call our team</a>
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp our team</a>
-          </div>
-        </nav>
+            {NAVIGATION.map(([label, href]) => {
+              const id = href.slice(1);
+              const isActive = activeId === id;
+              return (
+                <a
+                  key={href}
+                  href={`${homePrefix}${href}`}
+                  className={isActive ? "is-active" : undefined}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setActiveId(id);
+                    document.getElementById(id)?.focus({ preventScroll: true });
+                  }}
+                >
+                  {label}
+                </a>
+              );
+            })}
 
-          <a className="header-phone" href={`tel:${PHONE}`} aria-label={`Call Jumbo Travel: ${PHONE_DISPLAY}`}>
+            <div className="mobile-nav-actions">
+              <a className="mobile-nav-call" href={`tel:${PHONE}`} onClick={() => setMenuOpen(false)}>
+                <PhoneIcon />
+                <span>Call {PHONE_DISPLAY}</span>
+              </a>
+              <a
+                className="mobile-nav-wa"
+                href={WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                <SocialIcon network="whatsapp" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </nav>
+
+          <a className="header-phone" href={`tel:${PHONE}`}>
+            <small>LET’S TALK TRAVEL</small>
             {PHONE_DISPLAY}
           </a>
 
@@ -141,5 +178,3 @@ export function Header() {
     </>
   );
 }
-
-

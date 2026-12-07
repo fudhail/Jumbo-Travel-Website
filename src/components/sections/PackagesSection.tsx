@@ -1,4 +1,3 @@
-import { LoadingCards } from "../ui/LoadingCards";
 import { Eyebrow } from "../ui/Eyebrow";
 import type { TravelPackage } from "../../types/travel";
 import { PackageSlider } from "../packages/PackageSlider";
@@ -43,11 +42,35 @@ export function PackagesSection({ category, setCategory, filtered, onSelect, loa
       </div>
 
       {loadError ? (
-        <div role="status"><p>{loadError}</p><button type="button" className="button teal" onClick={() => window.location.reload()}>Try again</button></div>
+        <div className="section-feedback" role="status">
+          <p>{loadError}</p>
+          <button type="button" className="button teal" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+        </div>
       ) : loading ? (
-        <LoadingCards kind="packages" />
+        <div className="skeleton-row" role="status" aria-label="Loading journeys">
+          <span className="sr-only">Loading journeys…</span>
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="package-skeleton" aria-hidden="true">
+              <div className="skeleton-media" />
+              <div className="skeleton-body">
+                <div className="skeleton-line short" />
+                <div className="skeleton-line title" />
+                <div className="skeleton-line medium" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : filtered.length === 0 ? (
-        <p role="status">No journeys are available in this category right now.</p>
+        <div className="section-feedback" role="status">
+          <p>No journeys are available in this category right now.</p>
+          {category !== "All" && (
+            <button type="button" className="button teal" onClick={() => setCategory("All")}>
+              Show all holidays
+            </button>
+          )}
+        </div>
       ) : (
         <PackageSlider
           key={category}

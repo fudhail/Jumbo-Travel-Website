@@ -25,3 +25,7 @@ export const experiences = [
     description: "More places to discover, one beautiful journey.",
   },
 ];
+
+export function experienceSlug(category: string) {
+  return category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}

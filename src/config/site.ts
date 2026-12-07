@@ -1,5 +1,7 @@
-export const EMAIL = "hello@jumbotravels.com";
-export const WHATSAPP = "https://api.whatsapp.com/send?phone=96598978079";
+// Temporary test recipients. Restore the agency contacts before public launch.
+// Agency email: hello@jumbotravels.com; agency WhatsApp: +96598978079.
+export const EMAIL = "fudhailmrahman@gmail.com";
+export const WHATSAPP = "https://api.whatsapp.com/send?phone=919539170177";
 export const PHONE = "+96522284697";
 export const INSTAGRAM = "https://www.instagram.com/jumbotravels/";
 

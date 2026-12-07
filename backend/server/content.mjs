@@ -42,7 +42,7 @@ const remoteExtensions = {
 export const mediaName = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp|mp4)$/;
 export const entryId = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
-function validateAsset(value, type, field) {
+export function validateAsset(value, type, field) {
   if (value.startsWith("/media/") && mediaName.test(value.slice(7)) && assets[type]?.test(value)) return;
   try {
     const parsed = new URL(value);
@@ -124,6 +124,7 @@ export function seedContent(store) {
     packages: seedPackages.map(({ id, ...fields }) => cleanDraft("packages", fields, id, true)),
     videos: films.map(({ id, ...fields }) => cleanDraft("videos", fields, id, true)),
   }));
+  store.seedAdditionalPackages(seedPackages.slice(6).map(({ id, ...fields }) => cleanDraft("packages", fields, id, true)));
   store.replaceDefaultVideos(legacyFilms.map(({ id, ...fields }) => cleanDraft("videos", fields, id, true)),
     films.map(({ id, ...fields }) => cleanDraft("videos", fields, id, true)));
 }

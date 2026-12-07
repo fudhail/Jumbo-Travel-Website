@@ -8,6 +8,9 @@ export function PackageCard({
   item: TravelPackage;
   onSelect: (item: TravelPackage) => void;
 }) {
+  const inclusions = (item.inclusions ?? []).filter(value => value.trim().toLowerCase() !== item.duration.trim().toLowerCase());
+  const extraCount = Math.max(0, inclusions.length - 2);
+
   return (
     <article className="package-card">
       <button
@@ -33,10 +36,10 @@ export function PackageCard({
         </h3>
 
         <ul className="chips">
-          {item.inclusions?.slice(0, 2).map((inclusion) => (
+          {inclusions.slice(0, 2).map((inclusion) => (
             <li key={inclusion}>{inclusion}</li>
           ))}
-          {(item.inclusions?.length ?? 0) > 2 && <li className="more-inclusions">+{item.inclusions!.length - 2} more</li>}
+          {extraCount > 0 && <li className="chip-more">+{extraCount} more</li>}
         </ul>
 
         <div className="package-bottom">

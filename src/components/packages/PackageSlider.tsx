@@ -11,28 +11,39 @@ export function PackageSlider({
   onSelect: (item: TravelPackage) => void;
 }) {
   const track = useRef<HTMLDivElement>(null);
-  const [canScroll, setCanScroll] = useState(false);
-  const [atStart, setAtStart] = useState(true);
-  const [atEnd, setAtEnd] = useState(true);
+  const [scrollState, setScrollState] = useState({
+    canScroll: false,
+    atStart: true,
+    atEnd: true,
+    progress: 0,
+  });
 
   useEffect(() => {
     const element = track.current;
     if (!element) return;
 
     const measure = () => {
-      const maximum = element.scrollWidth - element.clientWidth;
-      setCanScroll(maximum > 3);
-      setAtStart(element.scrollLeft <= 3);
-      setAtEnd(element.scrollLeft >= maximum - 3);
+      const maxScroll = Math.max(0, element.scrollWidth - element.clientWidth);
+      const canScroll = maxScroll > 3;
+      const left = element.scrollLeft;
+      setScrollState({
+        canScroll,
+        atStart: left <= 4,
+        atEnd: left >= maxScroll - 4,
+        progress: canScroll ? Math.min(1, Math.max(0, left / maxScroll)) : 0,
+      });
     };
-    element.addEventListener("scroll", measure, { passive: true });
 
     measure();
 
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+    element.addEventListener("scroll", measure, { passive: true });
 
-    return () => { observer.disconnect(); element.removeEventListener("scroll", measure); };
+    return () => {
+      observer.disconnect();
+      element.removeEventListener("scroll", measure);
+    };
   }, [items.length]);
 
   function move(direction: number) {
@@ -50,7 +61,10 @@ export function PackageSlider({
     const maximum = element.scrollWidth - element.clientWidth;
     if (maximum <= 0) return;
 
-    const next = Math.max(0, Math.min(maximum, element.scrollLeft + direction * step));
+    const next =
+      direction > 0
+        ? (scrollState.atEnd ? 0 : Math.min(maximum, element.scrollLeft + step))
+        : (scrollState.atStart ? maximum : Math.max(0, element.scrollLeft - step));
 
     element.scrollTo({
       left: next,
@@ -68,22 +82,27 @@ export function PackageSlider({
     >
       <div className="slider-toolbar">
         <span>{items.length} {items.length === 1 ? "journey" : "journeys"} to discover</span>
-        <div className="slider-buttons">
-          <button
-            aria-label="Previous packages"
-            disabled={atStart}
-            onClick={() => move(-1)}
-          >
-            <Arrow direction="left" />
-          </button>
-          <button
-            aria-label="Next packages"
-            disabled={atEnd}
-            onClick={() => move(1)}
-          >
-            <Arrow direction="right" />
-          </button>
-        </div>
+        {scrollState.canScroll && (
+          <div className="slider-controls">
+            <div className="slider-progress" aria-hidden="true">
+              <span style={{ transform: `scaleX(${Math.max(0.25, scrollState.progress)})` }} />
+            </div>
+            <div className="slider-buttons">
+              <button
+                aria-label={scrollState.atStart ? "Go to last packages" : "Previous packages"}
+                onClick={() => move(-1)}
+              >
+                <Arrow direction="left" />
+              </button>
+              <button
+                aria-label={scrollState.atEnd ? "Back to first packages" : "Next packages"}
+                onClick={() => move(1)}
+              >
+                <Arrow direction="right" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div
@@ -106,7 +125,7 @@ export function PackageSlider({
         ))}
       </div>
 
-      {canScroll && (
+      {scrollState.canScroll && (
         <p className="swipe-hint">
           Swipe to explore <Arrow direction="right" />
         </p>

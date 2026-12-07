@@ -1,4 +1,4 @@
-import { Arrow } from "../ui/Icon";
+import { Arrow, SocialIcon } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
 import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
 
@@ -18,12 +18,19 @@ export function ContactSection() {
         </p>
       </div>
       <div className="contact-actions">
-        <a className="button white" href={`tel:${PHONE}`}>
-          Call {PHONE_DISPLAY} <Arrow />
-        </a>
-        <a className="button contact-whatsapp" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-          Chat on WhatsApp <Arrow />
-        </a>
+        <div className="contact-buttons">
+          <a className="button white" href={`tel:${PHONE}`}>
+            Call {PHONE_DISPLAY} <Arrow />
+          </a>
+          <a
+            className="button contact-wa"
+            href={WHATSAPP}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <SocialIcon network="whatsapp" /> WhatsApp us
+          </a>
+        </div>
         <a className="contact-email" href={`mailto:${EMAIL}`}>
           {EMAIL} <Arrow />
         </a>

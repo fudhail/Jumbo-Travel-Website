@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { parsePublishedContent } from "../src/services/packages.ts";
 import { seedPackages } from "../src/data/packages.ts";
 import { films } from "../src/data/films.ts";
+import { destinations } from "../src/data/destinations.ts";
 
 const validPackage = {
   id: "georgia", title: "Georgia Winter Escape", destination: "Georgia",
@@ -22,12 +23,12 @@ const validFilm = {
 
 test("published content accepts API media and official Instagram links", () => {
   assert.deepEqual(parsePublishedContent({ packages: [validPackage], videos: [validFilm] }), {
-    packages: [validPackage], videos: [validFilm],
+    packages: [validPackage], videos: [validFilm], destinations: [],
   });
 });
 
 test("published content accepts empty snapshots and rejects unsafe URLs", () => {
-  assert.deepEqual(parsePublishedContent({ packages: [], videos: [] }), { packages: [], videos: [] });
+  assert.deepEqual(parsePublishedContent({ packages: [], videos: [], destinations: [] }), { packages: [], videos: [], destinations: [] });
   assert.throws(() => parsePublishedContent({
     packages: [{ ...validPackage, image: "javascript:alert(1)" }], videos: [],
   }));
@@ -40,11 +41,18 @@ test("published content accepts empty snapshots and rejects unsafe URLs", () => 
   assert.throws(() => parsePublishedContent({
     packages: [{ ...validPackage, image: "/media/not-a-uuid.jpg" }], videos: [],
   }));
+  assert.throws(() => parsePublishedContent({
+    packages: [], videos: [], destinations: [{ ...destinations[0], image: "javascript:alert(1)" }],
+  }));
+  assert.throws(() => parsePublishedContent({
+    packages: [], videos: [], destinations: [{ ...destinations[0], packageId: 1 }],
+  }));
 });
 
 test("published API accepts the backend's current seed snapshots", () => {
-  assert.deepEqual(parsePublishedContent({ packages: seedPackages, videos: films }), {
+  assert.deepEqual(parsePublishedContent({ packages: seedPackages, videos: films, destinations }), {
     packages: seedPackages,
     videos: films,
+    destinations,
   });
 });

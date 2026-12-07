@@ -1,5 +1,7 @@
+import { experiences, experienceSlug } from "../data/experiences";
+import { HolidayCollection } from "../components/packages/HolidayCollection";
 import { useEffect, useState } from "react";
-import type { TravelFilm, TravelPackage } from "../types/travel";
+import type { TravelDestination, TravelFilm, TravelPackage } from "../types/travel";
 import { loadContent } from "../services/packages";
 import { categories as categoryOrder } from "../data/packages";
 import { PackageDialog } from "../components/packages/PackageDialog";
@@ -13,10 +15,12 @@ import { VideoSection } from "../components/sections/VideoSection";
 import { ExperiencesSection } from "../components/sections/ExperiencesSection";
 import { CruiseSpotlight } from "../components/sections/CruiseSpotlight";
 import { AboutSection } from "../components/sections/AboutSection";
+import { FaqSection } from "../components/sections/FaqSection";
 import { ContactSection } from "../components/sections/ContactSection";
 
 export default function App() {
   const [packages, setPackages] = useState<TravelPackage[]>([]);
+  const [destinations, setDestinations] = useState<TravelDestination[]>([]);
   const [videos, setVideos] = useState<TravelFilm[]>([]);
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<TravelPackage | null>(null);
@@ -30,6 +34,7 @@ export default function App() {
       .then((content) => {
         setPackages(content.packages);
         setVideos(content.videos);
+        setDestinations(content.destinations);
       })
       .catch(() => {
         if (!controller.signal.aborted) setLoadError("Travel content is temporarily unavailable.");
@@ -42,6 +47,8 @@ export default function App() {
       controller.abort();
     };
   }, []);
+
+  const collection = experiences.find(item => window.location.pathname === `/holidays/${experienceSlug(item.category)}`);
 
   const filtered =
     category === "All"
@@ -70,6 +77,7 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Header />
       <main id="main" tabIndex={-1}>
+        {collection ? <HolidayCollection experience={collection} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero />
         <BrandProof />
         <PackagesSection
@@ -81,12 +89,14 @@ export default function App() {
           loading={contentLoading}
           categories={packageCategories}
         />
-        <DestinationsSection onSelect={setSelected} />
+        <DestinationsSection destinations={destinations} packages={packages} loading={contentLoading} loadError={loadError} onSelect={setSelected} />
         <VideoSection films={videos} loading={contentLoading} loadError={loadError} />
-        <ExperiencesSection explore={explore} />
+        <ExperiencesSection />
         <CruiseSpotlight explore={explore} />
         <AboutSection />
+        <FaqSection />
         <ContactSection />
+        </>}
       </main>
       <Footer />
       <PackageDialog item={selected} onClose={() => setSelected(null)} />

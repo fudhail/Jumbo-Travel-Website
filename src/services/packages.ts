@@ -1,10 +1,11 @@
-import type { TravelFilm, TravelPackage } from "../types/travel";
+import type { TravelDestination, TravelFilm, TravelPackage } from "../types/travel";
 import { getVideoSource, isVideoSource } from "../utils/videoSource.ts";
 import { getInstagramEmbed } from "../utils/instagram.ts";
 
 export type PublishedContent = {
   packages: TravelPackage[];
   videos: TravelFilm[];
+  destinations: TravelDestination[];
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -70,12 +71,18 @@ function validFilm(value: unknown): value is TravelFilm {
   return true;
 }
 
+function validDestination(value: unknown): value is TravelDestination {
+  return isRecord(value) && ["id", "name", "country", "description", "packageId"].every(key => isText(value[key])) &&
+    isSafeMediaUrl(value.image, /\.(?:jpg|png|webp)$/i);
+}
+
 export function parsePublishedContent(value: unknown): PublishedContent {
   if (!isRecord(value) || !Array.isArray(value.packages) || !Array.isArray(value.videos) ||
-      !value.packages.every(validPackage) || !value.videos.every(validFilm)) {
+      !value.packages.every(validPackage) || !value.videos.every(validFilm) ||
+      (value.destinations !== undefined && (!Array.isArray(value.destinations) || !value.destinations.every(validDestination)))) {
     throw new Error("The published travel content response is invalid.");
   }
-  return { packages: value.packages, videos: value.videos };
+  return { packages: value.packages, videos: value.videos, destinations: (value.destinations || []) as TravelDestination[] };
 }
 
 export async function loadContent(signal?: AbortSignal): Promise<PublishedContent> {

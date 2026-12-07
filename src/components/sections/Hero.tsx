@@ -17,7 +17,7 @@ export function Hero() {
         src={images.greece}
         srcSet={heroSources}
         sizes="(max-width: 900px) 92vw, (min-width: 1566px) 720px, 46vw"
-        alt=""
+        alt="Sunlit coastal view of the Greek Islands"
         fetchPriority="high"
       />
 

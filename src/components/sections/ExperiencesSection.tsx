@@ -1,8 +1,8 @@
 import { Arrow } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
-import { experiences } from "../../data/experiences";
+import { experiences, experienceSlug } from "../../data/experiences";
 
-export function ExperiencesSection({ explore }: { explore: (category: string) => void }) {
+export function ExperiencesSection() {
   return (
     <section className="section shell" id="experiences" aria-labelledby="experiences-heading" tabIndex={-1}>
       <div className="section-heading">
@@ -22,22 +22,24 @@ export function ExperiencesSection({ explore }: { explore: (category: string) =>
 
       <div className="experience-list">
         {experiences.map((experience, index) => (
-          <button
+          <a
             className="experience-row"
             key={experience.title}
-            onClick={() => explore(experience.category)}
+            href={`/holidays/${experienceSlug(experience.category)}`}
           >
             <span className="experience-number">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <span className="experience-copy">
+            <div className="experience-copy">
               <strong>{experience.title}</strong>
-              <span className="experience-description">{experience.description}</span>
-            </span>
+              <span className="experience-description">
+                {experience.description}
+              </span>
+            </div>
             <span className="experience-arrow">
               <Arrow />
             </span>
-          </button>
+          </a>
         ))}
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -5,6 +6,24 @@ import { HttpError } from "./http.mjs";
 
 const contentKinds = ["packages", "videos"];
 const stale = () => new HttpError(409, "This item changed. Reload the latest version and try again.");
+
+function adminEntry({ id, draft, live, revision }) {
+  return { id, draft: JSON.parse(draft), status: live === null ? "draft" : live === draft ? "published" : "modified", revision };
+}
+
+function checkRevision(row, revision) {
+  if (!row) throw new HttpError(404, "Content item was not found.");
+  if (row.revision !== revision) throw stale();
+  return row;
+}
+
+function checkOrder(rows, ids, expectedIds) {
+  const submitted = new Set(ids);
+  if (rows.length !== ids.length || rows.some(({ id }) => !submitted.has(id))) throw stale();
+  if (expectedIds && (expectedIds.length !== rows.length || rows.some(({ id }, index) => id !== expectedIds[index]))) {
+    throw stale();
+  }
+}
 
 export function openStore(dbPath) {
   if (dbPath !== ":memory:") {
@@ -35,11 +54,33 @@ export function openStore(dbPath) {
       PRIMARY KEY (kind, id)
     ) STRICT;
     CREATE INDEX IF NOT EXISTS content_order ON content (kind, position, id);
+    CREATE TABLE IF NOT EXISTS destination_content (
+      id TEXT PRIMARY KEY,
+      draft TEXT NOT NULL,
+      live TEXT,
+      position INTEGER NOT NULL,
+      revision INTEGER NOT NULL DEFAULT 1
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS destination_order ON destination_content (position, id);
     CREATE TABLE IF NOT EXISTS sessions (
       token_hash TEXT PRIMARY KEY,
       credential_hash TEXT NOT NULL,
       expires_at INTEGER NOT NULL
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS enquiries (
+      id TEXT PRIMARY KEY,
+      submission_id TEXT NOT NULL UNIQUE,
+      reference TEXT NOT NULL UNIQUE,
+      package_title TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'closed')),
+      notes TEXT NOT NULL DEFAULT '',
+      revision INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS enquiries_recent ON enquiries (created_at DESC, id DESC);
+    CREATE INDEX IF NOT EXISTS enquiries_status_recent ON enquiries (status, created_at DESC, id DESC);
   `);
 
   const setting = db.prepare("SELECT value FROM settings WHERE key = ?");
@@ -60,9 +101,49 @@ export function openStore(dbPath) {
   const validSession = db.prepare("SELECT 1 FROM sessions WHERE token_hash = ? AND credential_hash = ? AND expires_at > ?");
   const deleteSession = db.prepare("DELETE FROM sessions WHERE token_hash = ?");
   const deleteExpired = db.prepare("DELETE FROM sessions WHERE expires_at <= ?");
+  const findPublishedPackage = db.prepare("SELECT live FROM content WHERE kind = 'packages' AND id = ? AND live IS NOT NULL");
+  const findDestination = db.prepare("SELECT draft, revision FROM destination_content WHERE id = ?");
+  const listDestinations = db.prepare("SELECT id, draft, live, revision FROM destination_content ORDER BY position, id");
+  const listPublishedDestinations = db.prepare(`
+    SELECT destination.live
+    FROM destination_content AS destination
+    JOIN content AS package ON package.kind = 'packages'
+      AND package.id = json_extract(destination.live, '$.packageId')
+    WHERE destination.live IS NOT NULL AND package.live IS NOT NULL
+    ORDER BY destination.position, destination.id
+  `);
+  const insertDestination = db.prepare("INSERT INTO destination_content (id, draft, live, position) VALUES (?, ?, ?, ?)");
+  const nextDestinationPosition = db.prepare("SELECT COALESCE(MAX(position) + 1, 0) AS next FROM destination_content");
+  const saveDestination = db.prepare("UPDATE destination_content SET draft = ?, revision = revision + 1 WHERE id = ?");
+  const publishDestination = db.prepare("UPDATE destination_content SET live = ?, revision = revision + 1 WHERE id = ?");
+  const removeDestination = db.prepare("DELETE FROM destination_content WHERE id = ?");
+  const moveDestination = db.prepare("UPDATE destination_content SET position = ? WHERE id = ?");
+  const findSubmission = db.prepare("SELECT id, reference, payload FROM enquiries WHERE submission_id = ?");
+  const insertEnquiry = db.prepare(`
+    INSERT INTO enquiries (id, submission_id, reference, package_title, payload, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  const enquiryFields = `
+    id, reference, package_title AS packageTitle, payload, status, notes, revision,
+    created_at AS createdAt, updated_at AS updatedAt
+  `;
+  const enquiryOrder = "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?";
+  const listEnquiries = db.prepare(`SELECT ${enquiryFields} FROM enquiries ${enquiryOrder}`);
+  const listEnquiriesByStatus = db.prepare(`SELECT ${enquiryFields} FROM enquiries WHERE status = ? ${enquiryOrder}`);
+  const countEnquiries = db.prepare("SELECT COUNT(*) AS total FROM enquiries");
+  const countEnquiriesByStatus = db.prepare("SELECT COUNT(*) AS total FROM enquiries WHERE status = ?");
+  const findEnquiry = db.prepare(`SELECT ${enquiryFields} FROM enquiries WHERE id = ?`);
+  const updateEnquiry = db.prepare(`
+    UPDATE enquiries SET status = ?, notes = ?, revision = revision + 1, updated_at = ?
+    WHERE id = ? AND revision = ? RETURNING ${enquiryFields}
+  `);
 
-  function transaction(action) {
-    db.exec("BEGIN IMMEDIATE");
+  function readEnquiry({ payload, ...fields }) {
+    return { ...fields, ...JSON.parse(payload) };
+  }
+
+  function transaction(action, write = true) {
+    db.exec(write ? "BEGIN IMMEDIATE" : "BEGIN");
     try {
       const result = action();
       db.exec("COMMIT");
@@ -74,14 +155,15 @@ export function openStore(dbPath) {
   }
 
   function current(kind, id, revision) {
-    const row = findContent.get(kind, id);
-    if (!row) throw new HttpError(404, "Content item was not found.");
-    if (row.revision !== revision) throw stale();
-    return row;
+    return checkRevision(findContent.get(kind, id), revision);
   }
 
   function list(map) {
     return Object.fromEntries(contentKinds.map((kind) => [kind, map(kind)]));
+  }
+
+  function listDestinationsPublic() {
+    return listPublishedDestinations.all().map(({ live }) => JSON.parse(live));
   }
 
   return {
@@ -100,6 +182,20 @@ export function openStore(dbPath) {
         upsertSetting.run("seeded", "1");
       });
     },
+    seedAdditionalPackages(packages) {
+      const key = "demo_packages_v2";
+      if (!packages.length || setting.get(key)) return;
+      transaction(() => {
+        if (setting.get(key)) return;
+        let position = nextPosition.get("packages").next;
+        for (const entry of packages) {
+          if (findContent.get("packages", entry.id)) continue;
+          const body = JSON.stringify(entry);
+          insertContent.run("packages", entry.id, body, body, position++);
+        }
+        upsertSetting.run(key, "1");
+      });
+    },
     replaceDefaultVideos(previous, replacements) {
       transaction(() => {
         const update = db.prepare("UPDATE content SET draft = ?, live = ?, revision = revision + 1 WHERE kind = 'videos' AND id = ? AND draft = ? AND live = ?");
@@ -110,16 +206,104 @@ export function openStore(dbPath) {
         });
       });
     },
+    seedDestinations(seedData) {
+      const key = "destinations_seeded";
+      if (setting.get(key)) return;
+      transaction(() => {
+        if (setting.get(key)) return;
+        seedData().forEach((entry, position) => {
+          const body = JSON.stringify(entry);
+          insertDestination.run(entry.id, body, body, position);
+        });
+        upsertSetting.run(key, "1");
+      });
+    },
     listPublic() {
-      return list((kind) => listPublished.all(kind).map(({ live }) => JSON.parse(live)));
+      return transaction(() => ({
+        ...list((kind) => listPublished.all(kind).map(({ live }) => JSON.parse(live))),
+        destinations: listDestinationsPublic(),
+      }), false);
+    },
+    listDestinationsPublic,
+    listDestinationsAdmin() {
+      return listDestinations.all().map(adminEntry);
+    },
+    createDestination(id, draft) {
+      transaction(() => insertDestination.run(id, JSON.stringify(draft), null, nextDestinationPosition.get().next));
+    },
+    saveDestination(id, draft, revision) {
+      transaction(() => {
+        checkRevision(findDestination.get(id), revision);
+        saveDestination.run(JSON.stringify(draft), id);
+      });
+    },
+    publishDestination(id, revision, validate) {
+      transaction(() => {
+        const { draft } = checkRevision(findDestination.get(id), revision);
+        const entry = JSON.parse(draft);
+        validate(entry);
+        if (!findPublishedPackage.get(entry.packageId)) {
+          throw new HttpError(400, "Choose a published travel package before publishing this destination.");
+        }
+        publishDestination.run(draft, id);
+      });
+    },
+    unpublishDestination(id, revision) {
+      transaction(() => {
+        checkRevision(findDestination.get(id), revision);
+        publishDestination.run(null, id);
+      });
+    },
+    removeDestination(id, revision) {
+      transaction(() => {
+        checkRevision(findDestination.get(id), revision);
+        removeDestination.run(id);
+      });
+    },
+    reorderDestinations(ids, expectedIds) {
+      transaction(() => {
+        checkOrder(listDestinations.all(), ids, expectedIds);
+        ids.forEach((id, position) => moveDestination.run(position, id));
+      });
+    },
+    submitEnquiry({ submissionId, ...fields }, accept) {
+      const payload = JSON.stringify(fields);
+      return transaction(() => {
+        const existing = findSubmission.get(submissionId);
+        if (existing) {
+          if (existing.payload !== payload) {
+            throw new HttpError(409, "This submission ID was already used with different details.");
+          }
+          return { created: false, id: existing.id, reference: existing.reference };
+        }
+        const row = findPublishedPackage.get(fields.packageId);
+        if (!row) throw new HttpError(400, "This travel package is no longer available.");
+        accept();
+        const { title } = JSON.parse(row.live);
+        const id = randomUUID();
+        const reference = `JT-${id.replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+        const now = new Date().toISOString();
+        insertEnquiry.run(id, submissionId, reference, title, payload, now, now);
+        return { created: true, id, reference };
+      });
+    },
+    listEnquiries({ status, limit, offset }) {
+      return transaction(() => {
+        const rows = status ? listEnquiriesByStatus.all(status, limit, offset) : listEnquiries.all(limit, offset);
+        const { total } = status ? countEnquiriesByStatus.get(status) : countEnquiries.get();
+        return { enquiries: rows.map(readEnquiry), total };
+      }, false);
+    },
+    updateEnquiry(id, { status, notes, revision }) {
+      return transaction(() => {
+        const row = updateEnquiry.get(status, notes, new Date().toISOString(), id, revision);
+        if (row) return readEnquiry(row);
+        if (!findEnquiry.get(id)) throw new HttpError(404, "Enquiry was not found.");
+        throw stale();
+      });
     },
     listAdmin() {
-      return list((kind) => listContent.all(kind).map(({ id, draft, live, revision }) => ({
-        id,
-        draft: JSON.parse(draft),
-        status: live === null ? "draft" : live === draft ? "published" : "modified",
-        revision,
-      })));
+      return list((kind) => listContent.all(kind).map(adminEntry));
     },
     create(kind, id, draft) {
       transaction(() => insertContent.run(kind, id, JSON.stringify(draft), null, nextPosition.get(kind).next));
@@ -151,12 +335,7 @@ export function openStore(dbPath) {
     },
     reorder(kind, ids, expectedIds) {
       transaction(() => {
-        const rows = listContent.all(kind);
-        const submitted = new Set(ids);
-        if (rows.length !== ids.length || rows.some(({ id }) => !submitted.has(id))) throw stale();
-        if (expectedIds && (expectedIds.length !== rows.length || rows.some(({ id }, index) => id !== expectedIds[index]))) {
-          throw stale();
-        }
+        checkOrder(listContent.all(kind), ids, expectedIds);
         ids.forEach((id, position) => changePosition.run(position, kind, id));
       });
     },

@@ -1,0 +1,154 @@
+/* Compact portrait reel cards aligned cleanly with the section shell. */
+.jumbo-app .video-section .video-carousel {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.jumbo-app .video-section .video-grid {
+  align-items: flex-start;
+  gap: 20px;
+  padding: 4px 2px 16px;
+}
+
+.jumbo-app .video-section .film-card {
+  display: flex;
+  flex: 0 0 calc((100% - 60px) / 4);
+  flex-direction: column;
+  gap: 0;
+  aspect-ratio: auto;
+  height: auto;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  scroll-snap-align: start;
+}
+
+.jumbo-app .video-section .film-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .24);
+  border-radius: 18px;
+  background: #102754;
+  isolation: isolate;
+}
+
+.jumbo-app .video-section .film-visual > .instagram-embed,
+.jumbo-app .video-section .film-visual > .story-player,
+.jumbo-app .video-section .film-visual > .film-photo-trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.jumbo-app .video-section .film-visual > .instagram-embed {
+  border-radius: 0;
+}
+
+.jumbo-app .video-section .film-visual .instagram-embed-frame {
+  height: 100%;
+}
+
+.jumbo-app .video-section .film-photo-trigger > img {
+  position: absolute;
+  inset: 0;
+}
+
+.jumbo-app .video-section .film-visual .film-shade {
+  z-index: 2;
+  background: linear-gradient(0deg, rgb(6 18 44 / .88) 0%, rgb(6 18 44 / .48) 28%, transparent 56%);
+  pointer-events: none;
+}
+
+.jumbo-app .video-section .film-visual .film-overlay-title {
+  position: absolute;
+  z-index: 3;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  pointer-events: none;
+  color: #fff;
+  text-shadow: 0 1px 12px rgb(4 14 35 / .75);
+}
+
+.jumbo-app .video-section .film-visual .film-overlay-title.has-duration {
+  padding-right: 54px;
+}
+
+.jumbo-app .video-section .film-visual .film-overlay-title span {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: #e5edf8;
+}
+
+.jumbo-app .video-section .film-visual .film-overlay-title h3 {
+  margin: 5px 0 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.22;
+  letter-spacing: -.025em;
+  overflow-wrap: break-word;
+}
+
+
+.jumbo-app .video-section .film-skeleton {
+  display: block;
+  flex: 0 0 calc((100% - 60px) / 4);
+  aspect-ratio: 9 / 16;
+  height: auto;
+  border: 1px solid rgb(255 255 255 / .16);
+  background: rgb(255 255 255 / .08);
+}
+
+.jumbo-app .video-section .video-loading-grid {
+  display: flex;
+  overflow: hidden;
+  align-items: flex-start;
+  max-width: none;
+}
+
+@media (max-width: 1120px) {
+  .jumbo-app .video-section .film-card,
+  .jumbo-app .video-section .film-skeleton {
+    flex-basis: calc((100% - 32px) / 2.6);
+  }
+}
+
+@media (max-width: 900px) {
+  .jumbo-app .video-section .film-card,
+  .jumbo-app .video-section .film-skeleton {
+    flex-basis: calc((100% - 16px) / 2.15);
+  }
+}
+
+@media (max-width: 600px) {
+  .jumbo-app .video-section .video-grid {
+    gap: 14px;
+    padding-right: 18px;
+  }
+
+  .jumbo-app .video-section .film-card,
+  .jumbo-app .video-section .film-skeleton {
+    flex-basis: 78%;
+    max-width: 280px;
+  }
+
+  .jumbo-app .video-section .video-toolbar {
+    margin-bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jumbo-app .video-section .film-photo-trigger > img {
+    transition: none;
+  }
+}
+
+.jumbo-app .video-section .film-visual:has(.story-player[data-controls="true"]) .film-overlay-title{bottom:104px}
+.jumbo-app .video-section .film-visual .film-overlay-title p{margin:6px 0 0;font-size:11px;line-height:1.45;color:#e8edf7;overflow-wrap:anywhere}
+.jumbo-app .video-section .story-reveal{position:absolute;z-index:5;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}

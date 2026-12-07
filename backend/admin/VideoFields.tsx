@@ -3,7 +3,7 @@ import type { TravelFilm } from "../../src/types/travel";
 import { getVideoSource } from "../../src/utils/videoSource";
 import type { VideoSource } from "../../src/utils/videoSource";
 import type { FieldOptions } from "./EditorField";
-import { ImageIcon, InstagramIcon, VideoIcon } from "./AdminIcons";
+import { ImageIcon, VideoIcon } from "./AdminIcons";
 
 type Props = {
   film: TravelFilm;
@@ -13,7 +13,6 @@ type Props = {
 };
 
 const sources: ReadonlyArray<{ value: VideoSource; label: string; desc: string; icon: ReactNode }> = [
-  { value: "instagram", label: "Instagram reel", desc: "Embed a public reel", icon: <InstagramIcon /> },
   { value: "upload", label: "Upload MP4", desc: "Direct silent-loop video", icon: <VideoIcon /> },
   { value: "image", label: "Photo story", desc: "Portrait image card", icon: <ImageIcon /> },
 ];
@@ -45,21 +44,14 @@ export function VideoFields({ film, locked, onSource, field }: Props) {
           </div>
           <p className="source-helper">
             {mode === "instagram"
-              ? "Copy an individual reel or post link from Instagram. Its player includes Instagram controls; use Upload MP4 for clean video-only playback."
+              ? "This older story uses an Instagram link. Choose Upload MP4 or Photo story to replace it."
               : mode === "upload"
-                ? "Upload an MP4 file and a cover image. Videos play muted when visible on screen without Instagram UI."
+                ? "Upload an MP4 and cover image. Videos loop silently with custom playback controls."
                 : "Upload a portrait photo (9:16 recommended) for the website's travel story cards."}
           </p>
         </fieldset>
 
         <div className="fields source-media-fields">
-          {mode === "instagram" &&
-            field("instagramUrl", "Instagram reel or post link", {
-              required: true,
-              wide: true,
-              placeholder: "https://www.instagram.com/reel/...",
-              hint: "Use Share → Copy link on a public reel. An account profile URL will not work.",
-            })}
           {mode === "upload" && field("src", "Video file or MP4 URL", { media: "video", required: true })}
           {mode !== "instagram" &&
             field("poster", mode === "image" ? "Story image" : "Video cover image", { media: "image", required: true })}
@@ -68,7 +60,7 @@ export function VideoFields({ film, locked, onSource, field }: Props) {
 
       <section className="form-section video-details" aria-labelledby="story-details">
         <h3 id="story-details">Story details</h3>
-        <p>Displayed as the caption overlay on photo stories and used for accessibility.</p>
+        <p>Shown over your video or image.</p>
         <div className="fields">
           {field("title", "Story title", { required: true, placeholder: "e.g. Winter in New York" })}
           {field("location", "Destination", { required: true, placeholder: "e.g. New York" })}
@@ -76,23 +68,10 @@ export function VideoFields({ film, locked, onSource, field }: Props) {
         </div>
       </section>
 
-      {mode !== "image" && (
+      {mode === "upload" && (
         <details className="extra-details video-extra">
-          <summary>
-            Optional settings
-            <span>{mode === "instagram" ? "Add an optional fallback cover image" : "Add accessible WebVTT video captions"}</span>
-          </summary>
-          <div className="fields">
-            {mode === "instagram"
-              ? field("poster", "Cover image", {
-                  media: "image",
-                  hint: "Instagram already provides the reel preview. This upload is optional.",
-                })
-              : field("captions", "Video captions URL", {
-                  hint: "An HTTPS .vtt file for accessible captions.",
-                  wide: true,
-                })}
-          </div>
+          <summary>Optional settings<span>Add accessible WebVTT captions</span></summary>
+          <div className="fields">{field("captions", "Video captions URL", { hint: "An HTTPS .vtt file for accessible captions.", wide: true })}</div>
         </details>
       )}
     </>
