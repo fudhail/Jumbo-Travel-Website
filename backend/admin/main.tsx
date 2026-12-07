@@ -1,3 +1,4 @@
+import { usePagination, Pagination } from './Pagination';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { TravelFilm, TravelPackage } from '../../src/types/travel';
@@ -109,6 +110,7 @@ const json = (method: string, body: unknown): RequestInit => ({
 
 function App() {
   const { confirm, confirmationDialog } = useConfirmation();
+  const pagination = usePagination();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -653,6 +655,7 @@ function App() {
   const filtered = list.filter(
     (item) => matchesStatus(item) && Object.values(item.draft).join(' ').toLowerCase().includes(query.toLowerCase()),
   );
+  const page = pagination.forItems(filtered, kind + filter + query);
   const canArrange = filter === 'all' && !query.trim();
   const categories = [
     ...new Set([
@@ -916,8 +919,9 @@ function App() {
                 )}
               </div>
             ) : (
-              <div className={viewMode === 'grid' ? 'cards-grid' : 'rows'}>
-                {filtered.map((item) => {
+              <>
+<div className={viewMode === 'grid' ? 'cards-grid' : 'rows'}>
+                {page.items.map((item) => {
                   const isPkg = 'destination' in item.draft;
                   const image = isPkg ? (item.draft as TravelPackage).image : (item.draft as TravelFilm).poster;
                   const index = list.indexOf(item);
@@ -1169,6 +1173,8 @@ function App() {
                   );
                 })}
               </div>
+<Pagination page={page} disabled={locked} />
+</>
             )}
           </section>
         </div>}

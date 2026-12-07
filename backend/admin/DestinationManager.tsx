@@ -1,3 +1,4 @@
+import { usePagination, Pagination } from './Pagination';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CloseIcon } from '../../src/components/ui/Icon';
 import { useConfirmation } from '../../src/components/ui/useConfirmation';
@@ -92,6 +93,7 @@ export function DestinationManager({
   onSummaryChange?: (summary: { total: number; live: number; pending: number }) => void;
 }) {
   const { confirm, confirmationDialog } = useConfirmation();
+  const pagination = usePagination();
   const [items, setItems] = useState<Entry[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState<Destination | null>(null);
@@ -468,6 +470,7 @@ export function DestinationManager({
           .toLowerCase()
           .includes(normalizedQuery)),
   );
+  const page = pagination.forItems(filtered, filter + query);
 
   const canArrange = filter === 'all' && !normalizedQuery;
   const counts: Record<StatusFilter, number> = {
@@ -619,8 +622,9 @@ export function DestinationManager({
             )}
           </div>
         ) : (
-          <div className={viewMode === 'grid' ? 'cards-grid' : 'rows'}>
-            {filtered.map((item) => {
+          <>
+<div className={viewMode === 'grid' ? 'cards-grid' : 'rows'}>
+            {page.items.map((item) => {
               const index = items.indexOf(item);
               const linkedPkg = packages.find((p) => p.id === item.draft.packageId);
               const menuOpen = openMenuId === item.id;
@@ -845,6 +849,8 @@ export function DestinationManager({
               );
             })}
           </div>
+<Pagination page={page} disabled={locked} />
+</>
         )}
       </section>
 

@@ -2344,11 +2344,12 @@ body { margin: 0; }
     grid-row: 2;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface);
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -2362,9 +2363,12 @@ body { margin: 0; }
     flex: none;
     justify-content: center;
     white-space: nowrap;
-    min-height: 36px;
-    padding: 6px 11px;
-    border-radius: 8px;
+    min-height: 44px;
+    padding: 10px 4px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
     font-size: 12px;
     gap: 6px;
   }
@@ -2381,9 +2385,13 @@ body { margin: 0; }
   }
 
   .staff-app .sidebar nav .nav-active {
-    background: #fff;
-    border-color: var(--line);
-    box-shadow: 0 1px 3px rgb(28 52 121 / .08);
+    background: transparent;
+    border-bottom-color: var(--navy);
+    box-shadow: none;
+  }
+
+  .staff-app .sidebar nav button:hover {
+    background: transparent;
   }
 
   .staff-app .sidebar nav .nav-active::before {
@@ -3647,3 +3655,7 @@ body { margin: 0; }
 .staff-app .live-story-card:has(.story-player[data-controls="true"]) .live-story-overlay{bottom:100px}
 
 @media(min-width:1000px){.staff-app .side-link{display:none}}
+
+.staff-app .staff-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:24px;margin-top:24px;border-top:1px solid var(--line)}
+.staff-app .staff-pagination span{text-align:center;font-size:13px}
+@media(max-width:600px){.staff-app .staff-pagination{flex-wrap:wrap}.staff-app .staff-pagination span{order:-1;width:100%}}
