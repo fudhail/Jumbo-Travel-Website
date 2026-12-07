@@ -172,18 +172,11 @@
  .jumbo-app .footer-grid{gap:28px 20px;padding-bottom:32px}
  .jumbo-app .footer-grid a{padding-block:5px}
  .jumbo-app .footer-grid h4{margin-bottom:16px}
- .jumbo-app .enquiry-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 24px)}
- .jumbo-app .enquiry-panel{padding:24px 20px 24px}
- .jumbo-app .dialog-close-bar{padding:max(12px,env(safe-area-inset-top)) 12px 0 0}
- .jumbo-app .form-actions{align-items:stretch;flex-direction:column}
- .jumbo-app .form-actions .button{width:100%}
- .jumbo-app .copy-button{min-height:44px}
 }
 @media(max-width:420px){
  .jumbo-app .footer-grid{grid-template-columns:minmax(0,1fr)}
  .jumbo-app .footer-brand{grid-column:auto}
  .jumbo-app .footer-grid a{width:fit-content;min-height:44px;display:flex;align-items:center}
- .jumbo-app .form-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-height:500px) and (orientation:landscape){
  .jumbo-app .enquiry-dialog{max-height:calc(100dvh - 16px)}
@@ -243,22 +236,32 @@
   .jumbo-app .brand-proof .proof-item{flex:0 1 auto;min-width:0;max-width:calc((100% - 72px)/4)}
 }
 
-.package-summary-details>summary{cursor:pointer;color:var(--teal);font-size:13px;font-weight:700;padding-block:12px}
+.package-summary-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;color:var(--teal);font-size:13px;font-weight:700;min-height:44px;padding:8px 0}
+.package-summary-details>summary::-webkit-details-marker{display:none}
+.summary-toggle-icon{width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid #c9dce4;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--navy);transition:transform 160ms ease}
+.package-summary-details[open] .summary-toggle-icon{transform:rotate(45deg)}
+.summary-details-body{padding-top:6px}
 @media(min-width:701px){.package-summary-details>summary{display:none}}
 @media(max-width:700px){
-  .jumbo-app .enquiry-dialog{inset:0;width:100%;height:100dvh;max-height:100dvh;max-width:100%;margin:0;border-radius:0}
-  .jumbo-app .enquiry-dialog .dialog-close-bar{height:60px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);align-items:center;pointer-events:auto}
-  .jumbo-app .enquiry-summary>img{display:none}
-  .jumbo-app .summary-content{padding:20px 20px 12px}
-  .jumbo-app .summary-content>.eyebrow{display:none}
-  .jumbo-app .summary-content h2{font-size:24px;line-height:1.25;margin:0 0 10px;letter-spacing:-.035em}
-  .jumbo-app .summary-meta{margin:0 0 8px}
-  .jumbo-app .enquiry-panel{padding:22px 20px max(28px,env(safe-area-inset-bottom))}
-  .jumbo-app .enquiry-panel h3{font-size:22px;margin:0 0 8px}
+  .jumbo-app .enquiry-dialog{inset:auto 0 0 0;width:100%;height:min(94dvh,94svh);max-height:94dvh;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0}
+  .jumbo-app .enquiry-dialog .dialog-close-bar{height:auto;min-height:56px;padding:max(10px,env(safe-area-inset-top)) 14px 10px 20px;background:rgb(255 255 255 / .96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);justify-content:space-between;align-items:center;pointer-events:auto}
+  .jumbo-app .dialog-mobile-label{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--teal)}
+  .jumbo-app .dialog-close-bar .close-button{width:40px;height:40px;background:var(--surface-pale);box-shadow:none}
+  .jumbo-app .enquiry-summary{padding:16px 20px 10px;border-bottom:1px solid var(--line)}
+  .jumbo-app .summary-top{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+  .jumbo-app .summary-top>img{width:84px;height:84px;border-radius:14px}
+  .jumbo-app .summary-header{padding:0}
+  .jumbo-app .summary-header>.eyebrow{display:none}
+  .jumbo-app .summary-header h2{font-size:20px;line-height:1.22;margin:0 0 4px;letter-spacing:-.03em}
+  .jumbo-app .summary-meta{font-size:12px;margin:0 0 4px}
+  .jumbo-app .summary-price{font-size:13px;margin-top:2px}
+  .jumbo-app .summary-content{padding:6px 0 0}
+  .jumbo-app .package-summary-details{margin-top:10px;border-top:1px solid #d4e3ec;padding-top:4px}
+  .jumbo-app .enquiry-panel{padding:20px 20px max(28px,env(safe-area-inset-bottom))}
+  .jumbo-app .enquiry-panel h3{font-size:22px;margin:0 0 6px}
   .jumbo-app .enquiry-form>.field:first-child{display:none}
-  .jumbo-app .enquiry-form .form-grid{gap:16px}
-  .jumbo-app .enquiry-form :is(.field.full,.phone-field){grid-column:1/-1}
+  .jumbo-app .enquiry-form .form-grid{gap:14px}
   .jumbo-app .form-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px}
   .jumbo-app .form-actions .button{width:100%;justify-content:center;min-height:48px}
-  .jumbo-app .copy-button{align-self:center;min-height:44px}
+  .jumbo-app .copy-button{align-self:center;min-height:44px;text-align:center}
 }

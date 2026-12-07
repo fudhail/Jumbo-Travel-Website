@@ -284,8 +284,8 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
         )}
       </div>
       <label className="field full">Preferred departure<input name="departure" type="date" min={minimumDate} /></label>
-      <label className="field">Adults<input name="adults" type="number" inputMode="numeric" min={1} max={50} defaultValue={2} required /></label>
-      <label className="field">Children<input name="children" type="number" inputMode="numeric" min={0} max={30} defaultValue={0} required /></label>
+      <label className="field party-field">Adults<input name="adults" type="number" inputMode="numeric" min={1} max={50} defaultValue={2} required /></label>
+      <label className="field party-field">Children<input name="children" type="number" inputMode="numeric" min={0} max={30} defaultValue={0} required /></label>
       <label className="field full">Anything else we should know?<textarea name="message" rows={3} maxLength={700} placeholder="Preferred package option, children’s ages, or any special requests…" /></label>
     </div>
     </fieldset>
