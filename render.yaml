@@ -1,0 +1,23 @@
+# Blueprint for the current SQLite + local-media architecture.
+# Persistent disks require a paid Render web service. Review pricing before creating it.
+services:
+  - type: web
+    name: jumbo-travel
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:production
+    healthCheckPath: /api/content
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /var/data/jumbo
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+    disk:
+      name: jumbo-content
+      mountPath: /var/data
+      sizeGB: 1

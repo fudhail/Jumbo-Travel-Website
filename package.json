@@ -8,14 +8,15 @@
     "dev:frontend": "vite",
     "backend": "node --experimental-strip-types --env-file-if-exists=backend/.env backend/server/index.mjs",
     "backend:setup": "node --experimental-strip-types --env-file-if-exists=backend/.env backend/setup.mjs",
-    "start": "node backend/dev.mjs",
+    "start": "node --experimental-strip-types --env-file-if-exists=backend/.env backend/launch.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs backend/tests/*.test.mjs",
     "test:backend": "node --experimental-strip-types --test backend/tests/*.test.mjs",
     "preview": "vite preview",
     "check:production": "npm run build && npm test && node scripts/check-production.mjs && node --experimental-strip-types scripts/smoke-production.mjs",
-    "start:production": "node --experimental-strip-types --env-file-if-exists=backend/.env backend/start.mjs"
+    "start:production": "node --experimental-strip-types --env-file-if-exists=backend/.env backend/start.mjs",
+    "backend:hash-password": "node --experimental-strip-types --env-file-if-exists=backend/.env backend/setup.mjs --export-hash"
   },
   "dependencies": {
     "react": "19.3.0",

@@ -105,3 +105,7 @@ The current login limiter uses the socket peer address and does not trust arbitr
 Use the maintained Node 22.x release supplied by your server administrator. Start the service under a restricted account, set automatic restart and log rotation, and monitor `/api/content`. Keep passwords and data out of logs and public backups. Verify proxy upload limits for 100 MB videos, request timeouts, and MP4 byte ranges.
 
 The complete release gate and unresolved deployment checks are tracked in [docs/PRODUCTION_CHECKLIST.md](../docs/PRODUCTION_CHECKLIST.md). `npm run check:production` runs automated release checks against isolated temporary storage.
+
+## Render deployment
+
+Use [docs/RENDER_DEPLOYMENT.md](../docs/RENDER_DEPLOYMENT.md) for exact dashboard settings, persistent storage and private staff credential setup. `npm start` selects production automatically on Render and keeps the local combined-development behavior elsewhere. Render supplies the default HTTPS origin through `RENDER_EXTERNAL_URL`; a custom domain needs an explicit `PUBLIC_ORIGIN`.

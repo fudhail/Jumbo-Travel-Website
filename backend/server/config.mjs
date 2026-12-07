@@ -6,10 +6,12 @@ const developmentOrigins = ["http://localhost:5173", "http://127.0.0.1:5173"];
 
 export function getConfig(options = {}) {
   const production = process.env.NODE_ENV === "production";
+  const onRender = process.env.RENDER === "true";
+  const publicOrigin = process.env.PUBLIC_ORIGIN || (onRender ? process.env.RENDER_EXTERNAL_URL : undefined);
   const dataDir = resolve(options.dataDir ?? process.env.DATA_DIR ?? resolve(projectRoot, "backend/data"));
-  const origins = options.origins ?? (process.env.PUBLIC_ORIGIN ? [process.env.PUBLIC_ORIGIN] : developmentOrigins);
+  const origins = options.origins ?? (publicOrigin ? [publicOrigin] : developmentOrigins);
   const port = Number(options.port ?? process.env.PORT ?? 3001);
-  const host = options.host ?? process.env.HOST ?? "127.0.0.1";
+  const host = options.host ?? process.env.HOST ?? (onRender ? "0.0.0.0" : "127.0.0.1");
 
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error("PORT must be an integer from 0 to 65535.");

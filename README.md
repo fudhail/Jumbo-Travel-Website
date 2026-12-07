@@ -18,7 +18,7 @@ Use `npm` instead of `npm.cmd` outside Windows. Setup uses a hidden password pro
 - Staff panel: http://localhost:5173/backend/
 - API: http://127.0.0.1:3001/api/content
 
-`npm run start` runs both Node and Vite. `npm run dev` is an equivalent local-development command. `npm run dev:frontend` and `npm run backend` run them separately. Keep port 5173 available: authentication requires the exact origin.
+`npm run start` runs Node and Vite locally. On Render or with `NODE_ENV=production`, it serves the built website, staff panel and API from one production Node process. `npm run dev` explicitly starts local development. `npm run dev:frontend` and `npm run backend` run them separately. Keep port 5173 available: authentication requires the exact origin.
 
 ## Validation
 
@@ -32,6 +32,8 @@ The production check builds both entry points, runs utility and API integration 
 `npm run typecheck` checks TypeScript. `npm run build` produces `dist/`. `npm run preview` serves static files only and does not start the API.
 
 ## Production deployment
+
+For Render, follow [the Render deployment guide](docs/RENDER_DEPLOYMENT.md).
 
 See [the production checklist](docs/PRODUCTION_CHECKLIST.md) and [backend deployment instructions](backend/README.md). The local application checks do not certify Jumbo's server configuration.
 
