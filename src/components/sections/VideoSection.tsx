@@ -51,11 +51,14 @@ export function VideoSection({ films, loading, loadError }: {
             const playable = Boolean(embed || film.src);
 
             return (
-              <article className={`film-card${embed ? ' instagram-card' : ''}`} key={film.id}>
+              <article className={`film-card${embed ? ' instagram-card' : film.src ? ' uploaded-card' : ''}`} key={film.id}>
                 {embed ? (
                   <InstagramEmbed url={film.instagramUrl || ''} title={`${film.title} - Instagram reel`} lazy />
                 ) : film.src ? (
-                  <UploadedStory key={film.src} film={film} />
+                  <>
+                    <UploadedStory key={film.src} film={film} />
+                    <div className="film-shade" />
+                  </>
                 ) : (
                   <>
                     <img src={film.poster} alt="" loading="lazy" />
@@ -64,7 +67,7 @@ export function VideoSection({ films, loading, loadError }: {
                 )}
 
                 {!playable && <button type="button" className="film-photo-trigger" aria-label={`View full image: ${film.title}`} onClick={() => setPreview(film)} />}
-                {!playable && (
+                {!embed && (
                   <div className="film-caption">
                     <span>{film.location}</span>
                     <h3>{film.title}</h3>

@@ -246,11 +246,19 @@ export function ContentPreview({ item, locked, uploading, errors, onChange, onUp
           </article>
         )
       ) : (
-        <div className={`live-story-card${embed ? " instagram-story" : ""}`}>
+        <div className={`live-story-card${embed ? " instagram-story" : uploaded ? " uploaded-story" : ""}`}>
           {embed ? (
             <InstagramEmbed url={item.instagramUrl || ""} title="Instagram story preview" />
           ) : uploaded ? (
-            <video controls playsInline preload="metadata" src={item.src} poster={safeImage ? image : undefined} />
+            <>
+              <video controls playsInline preload="metadata" src={item.src} poster={safeImage ? image : undefined} />
+              <div className="live-story-shade" />
+              <div className="live-story-overlay">
+                <small>{item.location || "Destination"}</small>
+                <h3>{item.title || "Story title"}</h3>
+                <p>{item.subtitle || "Your caption appears here."}</p>
+              </div>
+            </>
           ) : safeImage ? (
             <>
               <img src={image} alt="Story cover" />
