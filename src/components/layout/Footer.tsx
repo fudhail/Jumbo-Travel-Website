@@ -1,5 +1,5 @@
-import { Arrow } from "../ui/Icon";
-import { ADDRESS, BRANCHES, EMAIL, HOURS, INSTAGRAM, NAVIGATION, PHONE, PHONE_DISPLAY, WHITE_LOGO } from "../../config/site";
+import { SocialIcon } from "../ui/Icon";
+import { ADDRESS, BRANCHES, EMAIL, HOURS, SOCIAL_LINKS, NAVIGATION, PHONE, PHONE_DISPLAY, WHITE_LOGO } from "../../config/site";
 import { Fragment } from "react";
 
 export function Footer() {
@@ -10,6 +10,14 @@ export function Footer() {
           <div className="footer-brand">
             <img src={WHITE_LOGO} alt="Jumbo Travel" width={400} height={116} loading="lazy" />
             <p>For all the places you’ll go.</p>
+            <nav className="footer-socials" aria-label="Jumbo Travel social media">
+              {SOCIAL_LINKS.map(({ name, icon, url }) => (
+                <a key={name} href={url} target="_blank" rel="noopener noreferrer"
+                  aria-label={`${name} (opens in a new tab)`} title={name}>
+                  <SocialIcon network={icon} />
+                </a>
+              ))}
+            </nav>
           </div>
 
           <div>
@@ -26,9 +34,6 @@ export function Footer() {
             <p>
               {HOURS[0]}<br />{HOURS[1]}
             </p>
-            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-              Instagram <Arrow />
-            </a>
           </div>
 
           <div>

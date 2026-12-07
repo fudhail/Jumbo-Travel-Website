@@ -1,3 +1,4 @@
+import { LoadingCards } from "../ui/LoadingCards";
 import { Eyebrow } from "../ui/Eyebrow";
 import type { TravelPackage } from "../../types/travel";
 import { PackageSlider } from "../packages/PackageSlider";
@@ -44,7 +45,7 @@ export function PackagesSection({ category, setCategory, filtered, onSelect, loa
       {loadError ? (
         <div role="status"><p>{loadError}</p><button type="button" className="button teal" onClick={() => window.location.reload()}>Try again</button></div>
       ) : loading ? (
-        <p role="status">Loading journeys…</p>
+        <LoadingCards kind="packages" />
       ) : filtered.length === 0 ? (
         <p role="status">No journeys are available in this category right now.</p>
       ) : (

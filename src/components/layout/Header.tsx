@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION } from "../../config/site";
+import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, WHATSAPP } from "../../config/site";
 import { CloseIcon, MenuIcon } from "../ui/Icon";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
   const [floating, setFloating] = useState(false);
   const utilityRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -23,6 +24,10 @@ export function Header() {
         compact = next;
         setFloating(compact);
       }
+      const marker = (headerRef.current?.getBoundingClientRect().bottom ?? 88) + 40;
+      const passed = NAVIGATION.map(([, href]) => ({ href, top: document.querySelector(href)?.getBoundingClientRect().top ?? Infinity }))
+        .filter(section => section.top <= marker).sort((a, b) => b.top - a.top);
+      setActiveSection(passed[0]?.href ?? "");
       const offset = Math.max(0, utilityHeight - y);
       headerRef.current?.style.setProperty("--utility-offset", `${offset}px`);
     };
@@ -96,6 +101,7 @@ export function Header() {
               <a
                 key={href}
                 href={href}
+              aria-current={activeSection === href ? "location" : undefined}
                 onClick={() => {
                   setMenuOpen(false);
                   document.getElementById(href.slice(1))?.focus({ preventScroll: true });
@@ -104,10 +110,13 @@ export function Header() {
                 {label}
               </a>
             ))}
-          </nav>
+            <div className="mobile-menu-contact">
+            <a href={`tel:${PHONE}`}>Call our team</a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp our team</a>
+          </div>
+        </nav>
 
-          <a className="header-phone" href={`tel:${PHONE}`}>
-            <small>LET’S TALK TRAVEL</small>
+          <a className="header-phone" href={`tel:${PHONE}`} aria-label={`Call Jumbo Travel: ${PHONE_DISPLAY}`}>
             {PHONE_DISPLAY}
           </a>
 

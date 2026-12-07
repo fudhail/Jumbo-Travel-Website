@@ -1,4 +1,4 @@
-import { EMAIL } from "../config/site.ts";
+import { EMAIL, WHATSAPP } from "../config/site.ts";
 import type { Enquiry, TravelPackage } from "../types/travel";
 
 export function createEmail(
@@ -36,4 +36,10 @@ export function createEmail(
     body,
     url: `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
   };
+}
+
+export function createWhatsApp(item: TravelPackage, values: Enquiry) {
+  const url = new URL(WHATSAPP);
+  url.searchParams.set("text", createEmail(item, values).body);
+  return url.href;
 }

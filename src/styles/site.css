@@ -6,45 +6,40 @@
 .brand-proof p{font-size:12px;line-height:1.8;margin:0}
 .brand-proof strong,.brand-proof p span{display:block}
 .brand-proof strong{font-size:14px;font-weight:600}
-.brand-proof p span{color:#526f7c}
-.globe-mark{position:relative;width:35px;height:35px;border:2px solid currentColor;border-radius:50%;flex:none;overflow:hidden}
-.globe-mark:before,.globe-mark:after{content:"";position:absolute;inset:-5px 9px;border:1px solid currentColor;border-radius:50%;transform:rotate(35deg)}
-.globe-mark:after{inset:9px -5px}
-.globe-1{color:#c74322}
-.globe-2{color:#045174}
+.brand-proof p span{color:var(--muted)}
 /* Carousel tracks stay scrollable with touch, keyboard, and arrow controls. */
 .jumbo-app :is(.package-track,.destination-grid,.video-grid,.filters){scrollbar-width:none;-ms-overflow-style:none}
 .jumbo-app :is(.package-track,.destination-grid,.video-grid,.filters)::-webkit-scrollbar{display:none;width:0;height:0}
 .jumbo-app .package-track{padding:6px 6px 16px;scroll-padding-inline:6px}
-.jumbo-app .hero .eyebrow{color:#045174}
-.jumbo-app .hero h1 em{color:#045174}
+.jumbo-app .hero .eyebrow{color:var(--teal)}
+.jumbo-app .hero h1 em{color:var(--teal)}
 .jumbo-app .hero-content>p{font-size:15px;color:#486a80}
 .jumbo-app .hero-actions{gap:22px}
-.jumbo-app .hero .button.white{background:#c74322;color:#fff;border-radius:8px}
-.jumbo-app .hero-contact{color:#1c3479;border-color:#a5b8d2;font-size:11px}
+.jumbo-app .hero .button.white{background:var(--orange);color:#fff;border-radius:8px}
+.jumbo-app .hero-contact{color:var(--navy);border-color:#a5b8d2;font-size:11px}
 .jumbo-app .hero-caption{left:4.6%;color:#486a80;font-size:8px}
 .jumbo-app .hero-caption>span:last-child{background:#1c347980;color:#fff;padding:9px 12px;border-radius:3px}
-.jumbo-app h2 em{color:#045174}
-.jumbo-app .eyebrow>span{background:#c74322;height:3px;width:20px}
+.jumbo-app h2 em{color:var(--teal)}
+.jumbo-app .eyebrow>span{background:var(--orange);height:3px;width:20px}
 .jumbo-app .filters button{background:#fff;border-color:#d0deeb;border-radius:40px}
-.jumbo-app .filters button.active,.jumbo-app .filters button:hover{background:#1c3479;border-color:#1c3479;color:#fff}
-.jumbo-app .package-card{border-color:#dbe5ef}
+.jumbo-app .filters button.active,.jumbo-app .filters button:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+.jumbo-app .package-card{border-color:var(--line)}
 .jumbo-app .package-image{height:310px}
-.jumbo-app .badge{color:#1c3479;border-left:3px solid #c74322;border-radius:5px}
-.jumbo-app .package-bottom strong{color:#1c3479}
-.jumbo-app .text-button{color:#c74322}
+.jumbo-app .badge{color:var(--navy);border-left:3px solid var(--orange);border-radius:5px}
+.jumbo-app .package-bottom strong{color:var(--navy)}
+.jumbo-app .text-button{color:var(--orange)}
 .jumbo-app .video-section{color:#fff}
 .jumbo-app .video-section .eyebrow,.jumbo-app .video-section h2 em{color:#d4e7f4}
 .jumbo-app .video-section .section-heading>p,.jumbo-app .video-section .social-row>span{color:#d0deed}
 .jumbo-app .social-row a{color:#fff}
 .jumbo-app .film-card{border:1px solid #ffffff40}
-.jumbo-app .experience-row{color:#1c3479}
-.jumbo-app .experience-arrow{color:#c74322}
-.jumbo-app .experience-row:hover .experience-arrow{background:#1c3479;color:#fff}
+.jumbo-app .experience-row{color:var(--navy)}
+.jumbo-app .experience-arrow{color:var(--orange)}
+.jumbo-app .experience-row:hover .experience-arrow{background:var(--navy);color:#fff}
 .jumbo-app .spotlight h2 em,.jumbo-app .spotlight .eyebrow{color:#d5eaf0}
 .jumbo-app .spotlight p{color:#d9e9ef}
-.jumbo-app .spotlight .button{background:#fff;color:#1c3479}
-.jumbo-app .text-link{color:#c74322}
+.jumbo-app .spotlight .button{background:#fff;color:var(--navy)}
+.jumbo-app .text-link{color:var(--orange)}
 .jumbo-app .contact-band h2 em,.jumbo-app .contact-band .eyebrow{color:#fff}
 .jumbo-app .contact-band .eyebrow>span{background:#fff}
 @media(max-width:1100px){
@@ -59,20 +54,17 @@
 @media(max-width:600px){
  .utility-bar{font-size:8px;padding:10px 0}
  .utility-bar>.shell>span:last-child{max-width:150px;text-align:right}
- .jumbo-app .brand-proof .globe-mark{border-width:1px}
- .jumbo-app .brand-proof .globe-mark:before{inset:-3px 4px}
- .jumbo-app .brand-proof .globe-mark:after{inset:4px -3px}
  .jumbo-app .brand-proof p span{display:none}
 }
 
 /* Hero, section surfaces, and responsive layouts */
 .jumbo-app{
- color:#1c3479;
+ color:var(--navy);
  --mobile-gutter:20px;
  --mobile-gap:16px;
- --section-blue:linear-gradient(135deg,#1c3479 0%,#24478f 55%,#172b65 100%);
- --section-orange:linear-gradient(125deg,#c74322 0%,#bd3e20 55%,#ad351d 100%);
- --section-teal:linear-gradient(130deg,#075b78 0%,#045174 55%,#074463 100%);
+ --section-blue:linear-gradient(135deg,var(--navy) 0%,#24478f 55%,#172b65 100%);
+ --section-orange:linear-gradient(125deg,var(--orange) 0%,#bd3e20 55%,#ad351d 100%);
+ --section-teal:linear-gradient(130deg,#075b78 0%,var(--teal) 55%,#074463 100%);
  --section-pale:linear-gradient(130deg,#f4f8fc 0%,#edf4fa 55%,#e7f0f8 100%);
 }
 .jumbo-app .utility-bar,.jumbo-app .video-section,.jumbo-app .site-footer{background:var(--section-blue)}
@@ -80,7 +72,7 @@
 .jumbo-app .contact-band p{color:#fff}
 .jumbo-app .spotlight{background:var(--section-teal);color:#fff}
 .jumbo-app .destinations-section,.jumbo-app .about-section,.jumbo-app .enquiry-summary{background:var(--section-pale)}
-.jumbo-app .hero{height:clamp(560px,45vw,640px);background:linear-gradient(125deg,#f2f8fc 0%,#edf5fa 52%,#e5f0f8 100%);color:#1c3479;isolation:isolate}
+.jumbo-app .hero{height:clamp(560px,45vw,640px);background:linear-gradient(125deg,#f2f8fc 0%,#edf5fa 52%,#e5f0f8 100%);color:var(--navy);isolation:isolate}
 .jumbo-app .hero:after{content:"";position:absolute;z-index:-1;left:-170px;bottom:-385px;width:620px;height:620px;border:1px solid rgb(168 200 218 / .22);border-radius:50%;background:linear-gradient(145deg,rgb(168 200 218 / .06),transparent 65%);box-shadow:0 0 0 28px rgb(168 200 218 / .025);mask-image:linear-gradient(135deg,#000 10%,transparent 80%);pointer-events:none}
 .jumbo-app .hero-image,.jumbo-app .hero-overlay{left:50%;width:50%}
 .jumbo-app .hero-overlay{background:linear-gradient(0deg,#16386b22,transparent 50%)}
@@ -136,7 +128,6 @@
  .jumbo-app .brand-proof{gap:8px;padding-block:20px}
  .jumbo-app .brand-proof>div{flex-direction:column;align-items:flex-start;gap:8px}
  .jumbo-app .brand-proof strong{font-size:11px;line-height:1.5}
- .jumbo-app .brand-proof .globe-mark{width:20px;height:20px}
  .jumbo-app :is(.section,.destinations-section,.video-section){padding-block:52px}
  .jumbo-app h2{font-size:clamp(30px,8.4vw,38px)}
  .jumbo-app .section-heading{margin-bottom:24px}
@@ -148,7 +139,8 @@
  .jumbo-app .package-image{height:230px}
  .jumbo-app .package-content{padding:20px}
  .jumbo-app .package-bottom{gap:8px}
- .jumbo-app .destination-card{height:340px;flex-basis:calc(100% - 20px)}
+ .jumbo-app .destination-grid{gap:var(--mobile-gap);overscroll-behavior-x:contain}
+ .jumbo-app .destination-card{height:340px;flex:0 0 85%;min-width:0}
  .jumbo-app .destination-copy{left:24px;right:24px}
  .jumbo-app .video-grid{margin-right:0;padding-right:0;gap:var(--mobile-gap)}
  .jumbo-app .film-card{flex-basis:82%}
@@ -159,7 +151,7 @@
  .jumbo-app .spotlight{margin-bottom:52px}
  .jumbo-app .spotlight-image{min-height:250px}
  .jumbo-app .spotlight-content{padding:32px 24px}
- .jumbo-app .spotlight-content h2{overflow-wrap:anywhere}
+ .jumbo-app .spotlight-content h2{overflow-wrap:break-word}
  .jumbo-app .services-grid{margin-top:32px}
  .jumbo-app .contact-band{margin-block:52px;padding:32px 24px}
  .jumbo-app .contact-actions{width:100%;align-items:stretch}
@@ -185,3 +177,40 @@
 @media(max-height:500px) and (orientation:landscape){
  .jumbo-app .enquiry-dialog{max-height:calc(100dvh - 16px)}
 }
+
+.footer-socials{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.jumbo-app .footer-grid .footer-socials a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;border:1px solid rgb(255 255 255 / .35);border-radius:50%;color:#fff;text-decoration:none;transition:background-color 160ms ease,color 160ms ease}
+.jumbo-app .footer-grid .footer-socials .icon{width:20px;height:20px}
+@media(hover:hover) and (pointer:fine){.jumbo-app .footer-grid .footer-socials a:hover{background:#fff;color:#1b2f6b}}
+
+/* Shared content states and small interaction refinements. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.package-loading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.package-skeleton{min-width:0;border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;background:#fff;min-height:530px}
+.skeleton-image{height:310px;background:var(--surface-pale)}
+.skeleton-copy{padding:24px;display:grid;gap:20px}.skeleton-copy span{height:16px;background:var(--surface-pale);border-radius:6px}.skeleton-copy span:last-child{width:60%}
+.film-skeleton{background:rgb(255 255 255 / .12)}
+.jumbo-app .package-card{transition:transform 180ms ease,box-shadow 180ms ease}
+.jumbo-app .more-inclusions{color:var(--teal);background:transparent}
+.destination-description{font-size:13px;line-height:1.6;margin:-8px 0 18px;max-width:28ch}
+.destination-link .icon{transition:transform 160ms ease}
+.experience-copy{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;min-width:0}
+.jumbo-app .experience-row{grid-template-columns:65px minmax(0,1fr) 44px;transition:background-color 160ms ease}
+.jumbo-app .experience-description{display:block}
+.jumbo-app .spotlight-image>span{padding:10px 14px;border:1px solid rgb(255 255 255 / .4);border-radius:100px;background:rgb(27 47 107 / .65);backdrop-filter:blur(12px)}
+.whatsapp-enquiry{color:var(--teal);border:1px solid var(--line);background:var(--surface-pale)}
+.contact-whatsapp{background:transparent;border:1px solid rgb(255 255 255 / .7);color:#fff}
+.form-actions{flex-wrap:wrap}
+@media(hover:hover) and (pointer:fine){.jumbo-app .package-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-card)}.destination-card:hover .destination-link .icon{transform:translate(2px,-2px)}.jumbo-app .experience-row:hover{background:#f4f8fc}}
+.destination-card:focus-visible .destination-link .icon{transform:translate(2px,-2px)}
+@media(max-width:900px){.package-loading-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.package-skeleton:last-child{display:none}}
+@media(max-width:600px){.package-loading-grid{grid-template-columns:1fr}.package-skeleton:not(:first-of-type){display:none}.skeleton-image{height:230px}.package-skeleton{min-height:450px}.jumbo-app .experience-row{grid-template-columns:24px minmax(0,1fr) 44px}.experience-copy{grid-template-columns:minmax(0,1fr);gap:6px}.jumbo-app .experience-description{font-size:12px;line-height:1.6}.jumbo-app .form-actions .whatsapp-enquiry{justify-content:space-between}}
+
+.trust-icon{display:inline-flex;flex:none;width:35px;height:35px;color:var(--navy)}.trust-icon .icon{width:100%;height:100%}.trust-icon-1{color:var(--orange)}.trust-icon-2{color:var(--teal)}
+.film-photo-trigger{position:absolute;inset:0;z-index:2;width:100%;height:100%;background:transparent;border:0;border-radius:inherit}
+.film-photo-trigger:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.story-preview{width:min(860px,92vw);max-height:90dvh;padding:24px;border:0;border-radius:var(--radius-card);color:var(--navy);background:#fff;overflow:auto}
+.story-preview::backdrop{background:rgb(27 47 107 / .8)}.story-preview>div{position:relative}.story-preview img{max-height:65dvh;object-fit:contain;border-radius:12px}.story-preview h3{font-size:24px;margin:20px 0 8px}.story-preview p{margin:0;color:var(--muted)}.story-preview .close-button{position:sticky;top:0;float:right;z-index:2;margin:0 0 8px 8px}
+@media(max-width:600px){.trust-icon{width:20px;height:20px}.story-preview{padding:16px}}
+
+.jumbo-app :is(.video-section,.site-footer,.contact-band,.spotlight) :focus-visible{outline-color:#fff}

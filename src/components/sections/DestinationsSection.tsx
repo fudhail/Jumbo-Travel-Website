@@ -49,6 +49,7 @@ export function DestinationsSection({ onSelect }: { onSelect: (item: TravelPacka
               <div className="destination-copy">
                 <span>{destination.country}</span>
                 <strong>{destination.name}</strong>
+                <span className="destination-description">{destination.description}</span>
                 <span className="destination-link">
                   Explore destination <Arrow />
                 </span>

@@ -12,20 +12,27 @@ export function PackageSlider({
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [canScroll, setCanScroll] = useState(false);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(true);
 
   useEffect(() => {
     const element = track.current;
     if (!element) return;
 
-    const measure = () =>
-      setCanScroll(element.scrollWidth > element.clientWidth + 3);
+    const measure = () => {
+      const maximum = element.scrollWidth - element.clientWidth;
+      setCanScroll(maximum > 3);
+      setAtStart(element.scrollLeft <= 3);
+      setAtEnd(element.scrollLeft >= maximum - 3);
+    };
+    element.addEventListener("scroll", measure, { passive: true });
 
     measure();
 
     const observer = new ResizeObserver(measure);
     observer.observe(element);
 
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); element.removeEventListener("scroll", measure); };
   }, [items.length]);
 
   function move(direction: number) {
@@ -43,14 +50,7 @@ export function PackageSlider({
     const maximum = element.scrollWidth - element.clientWidth;
     if (maximum <= 0) return;
 
-    const next =
-      direction > 0
-        ? element.scrollLeft >= maximum - 3
-          ? 0
-          : Math.min(maximum, element.scrollLeft + step)
-        : element.scrollLeft <= 3
-          ? maximum
-          : Math.max(0, element.scrollLeft - step);
+    const next = Math.max(0, Math.min(maximum, element.scrollLeft + direction * step));
 
     element.scrollTo({
       left: next,
@@ -71,14 +71,14 @@ export function PackageSlider({
         <div className="slider-buttons">
           <button
             aria-label="Previous packages"
-            disabled={!canScroll}
+            disabled={atStart}
             onClick={() => move(-1)}
           >
             <Arrow direction="left" />
           </button>
           <button
             aria-label="Next packages"
-            disabled={!canScroll}
+            disabled={atEnd}
             onClick={() => move(1)}
           >
             <Arrow direction="right" />

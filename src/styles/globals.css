@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
+:root{--navy:#1c3479;--teal:#045174;--orange:#c74322;--surface-pale:#edf4fa;--muted:#526f7c;--line:#dbe5ef;--shadow-card:0 10px 28px rgb(27 47 107 / .08);--radius-card:20px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0}
@@ -7,7 +8,7 @@ button,input,textarea{font:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
 img{display:block;width:100%;object-fit:cover}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #d87935;outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
 .jumbo-app{font-family:Manrope,Arial,sans-serif;background:#fff;color:#173b50;line-height:1.5}
 .shell{width:min(1440px,92%);margin-inline:auto}
 .icon{display:inline-block;width:20px;height:20px;flex:none;vertical-align:middle}

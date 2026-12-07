@@ -96,7 +96,7 @@ export function InstagramEmbed({ url, title, lazy = false }: { url: string; titl
 
   if (!permalink) return <p className="instagram-embed-fallback">Add an individual public Instagram reel or post link.</p>;
   return <div ref={embedElement} className="instagram-embed" role="group" aria-label={title}>
-    <div ref={host} className="instagram-embed-frame" />
+    <div ref={host} className="instagram-embed-frame" tabIndex={0} aria-label="Instagram player" />
     {phase === 'idle' && <p className="instagram-embed-fallback"><a href={permalink} target="_blank" rel="noopener noreferrer">View reel on Instagram</a></p>}
     {phase === 'loading' && <p className="instagram-embed-status" role="status">Loading Instagram reel...</p>}
     {phase === 'ready' && <p className="instagram-embed-fallback"><a href={permalink} target="_blank" rel="noopener noreferrer">Open reel on Instagram</a></p>}

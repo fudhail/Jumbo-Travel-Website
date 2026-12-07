@@ -25,7 +25,7 @@ try {
   app.server.listen(process.argv.includes('--serve') ? 3101 : 0, '127.0.0.1');
   await once(app.server, 'listening');
   const base = `http://127.0.0.1:${app.server.address().port}`;
-  for (const path of ['/', '/backend/', '/privacy.html', '/website-information.css', '/favicon.svg', '/robots.txt']) {
+  for (const path of ['/', '/backend/', '/privacy.html', '/website-information.css', '/favicon.jpg', '/robots.txt']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     assert(response.headers.get('content-security-policy'), `CSP missing: ${path}`);

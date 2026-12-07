@@ -1,3 +1,4 @@
+import { ApproachIcon } from "../ui/Icon";
 
 
 export function BrandProof() {
@@ -9,7 +10,7 @@ export function BrandProof() {
           ["Here for the details.", "From your first idea to your itinerary."],
         ].map(([title, description], index) => (
           <div key={title}>
-            <span className={`globe-mark globe-${index}`} />
+            <span className={`trust-icon trust-icon-${index}`}><ApproachIcon kind={index} /></span>
             <p>
               <strong>{title}</strong>
               <span>{description}</span>

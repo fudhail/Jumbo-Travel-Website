@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from "react";
+import { LoadingCards } from "../ui/LoadingCards";
 import { Eyebrow } from "../ui/Eyebrow";
-import { Arrow, InstagramIcon } from "../ui/Icon";
+import { Arrow, InstagramIcon, CloseIcon } from "../ui/Icon";
 import { INSTAGRAM, INSTAGRAM_HANDLE } from "../../config/site";
 import type { TravelFilm } from "../../types/travel";
 import { getInstagramEmbed } from "../../utils/instagram";
@@ -11,6 +13,12 @@ export function VideoSection({ films, loading, loadError }: {
   loading: boolean;
   loadError: string;
 }) {
+  const [preview, setPreview] = useState<TravelFilm | null>(null);
+  const previewDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (preview && !previewDialog.current?.open) previewDialog.current?.showModal();
+  }, [preview]);
+
   return (
     <section className="video-section" id="films" aria-labelledby="films-heading" tabIndex={-1}>
       <div className="shell">
@@ -36,6 +44,7 @@ export function VideoSection({ films, loading, loadError }: {
           <span>Short stories. Big travel dreams.</span>
         </div>
 
+        {loading && !loadError && <LoadingCards kind="films" />}
         <div className="video-grid">
           {!loadError && !loading && films.map((film) => {
             const embed = getInstagramEmbed(film.instagramUrl);
@@ -54,6 +63,7 @@ export function VideoSection({ films, loading, loadError }: {
                   </>
                 )}
 
+                {!playable && <button type="button" className="film-photo-trigger" aria-label={`View full image: ${film.title}`} onClick={() => setPreview(film)} />}
                 {!playable && (
                   <div className="film-caption">
                     <span>{film.location}</span>
@@ -69,12 +79,21 @@ export function VideoSection({ films, loading, loadError }: {
         {loadError ? (
           <div role="status"><p>{loadError}</p><button type="button" className="button teal" onClick={() => window.location.reload()}>Try again</button></div>
         ) : loading ? (
-          <p role="status">Loading travel films…</p>
+          null
         ) : films.length === 0 ? (
           <p role="status">No travel films are available right now.</p>
         ) : null}
 
       </div>
+      <dialog ref={previewDialog} className="story-preview" aria-labelledby="story-preview-title"
+        onClose={() => setPreview(null)} onClick={event => { if (event.target === event.currentTarget) previewDialog.current?.close(); }}>
+        {preview && <div>
+          <button type="button" className="close-button" aria-label="Close story preview" onClick={() => previewDialog.current?.close()}><CloseIcon /></button>
+          <img src={preview.poster} alt={preview.title} />
+          <h3 id="story-preview-title">{preview.title}</h3>
+          <p>{preview.subtitle}</p>
+        </div>}
+      </dialog>
     </section>
   );
 }

@@ -10,7 +10,7 @@ async function files(directory, prefix = '') {
     : `${prefix}${entry.name}`))).flat();
 }
 const output = await files(dist);
-for (const required of ['index.html', 'backend/index.html', 'favicon.svg', 'robots.txt', 'privacy.html', 'website-information.css']) {
+for (const required of ['index.html', 'backend/index.html', 'favicon.jpg', 'robots.txt', 'privacy.html', 'website-information.css']) {
   assert(output.includes(required), `Missing production artifact: ${required}`);
 }
 for (const file of output) {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { seedPackages } from "../src/data/packages.ts";
-import { createEmail } from "../src/utils/enquiryEmail.ts";
+import { createEmail, createWhatsApp } from "../src/utils/enquiryEmail.ts";
 import { getInstagramEmbed } from "../src/utils/instagram.ts";
 
 describe("createEmail", () => {
@@ -54,3 +54,19 @@ describe("getInstagramEmbed", () => {
 });
 
 
+
+describe("createWhatsApp", () => {
+  it("keeps the agency recipient and encodes the complete enquiry as one text parameter", () => {
+    const item = { ...seedPackages[0], title: "Family & Islands\r\nCruise" };
+    const values = { name: "  Sam  ", email: "sam@example.com", phone: "", departure: "2027-02-10", adults: "2", children: "1", message: "Budget 100% flexible &phone=other" };
+    const url = new URL(createWhatsApp(item, values));
+    assert.equal(url.origin, "https://api.whatsapp.com");
+    assert.equal(url.pathname, "/send");
+    assert.equal(url.searchParams.get("phone"), "96598978079");
+    assert.deepEqual([...url.searchParams.keys()], ["phone", "text"]);
+    assert.equal(url.searchParams.get("text"), createEmail(item, values).body);
+    assert.ok(url.searchParams.get("text").includes("Package: Family & Islands Cruise"));
+    assert.ok(url.searchParams.get("text").includes("Preferred departure: 2027-02-10"));
+    assert.ok(url.searchParams.get("text").includes("Children: 1"));
+  });
+});

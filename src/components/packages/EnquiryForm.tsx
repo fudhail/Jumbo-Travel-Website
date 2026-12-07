@@ -2,7 +2,7 @@ import { useState, type FormEvent, type MouseEvent } from "react";
 import { Arrow } from "../ui/Icon";
 import { EMAIL } from "../../config/site";
 import type { Enquiry, TravelPackage } from "../../types/travel";
-import { createEmail } from "../../utils/enquiryEmail";
+import { createEmail, createWhatsApp } from "../../utils/enquiryEmail";
 
 function readEnquiry(form: HTMLFormElement): Enquiry {
   const data = new FormData(form);
@@ -74,6 +74,13 @@ export function EnquiryForm({ item }: { item: TravelPackage }) {
       setFallback(email.body);
       setStatus(`Copy the text below into an email to ${EMAIL}.`);
     }
+  }
+
+  function whatsapp(event: MouseEvent<HTMLButtonElement>) {
+    const form = event.currentTarget.form;
+    if (!form || !validate(form)) return;
+    window.open(createWhatsApp(item, readEnquiry(form)), "_blank", "noopener,noreferrer");
+    setStatus("WhatsApp opens with your enquiry. Review the message and send it when ready.");
   }
 
   return (
@@ -170,6 +177,9 @@ export function EnquiryForm({ item }: { item: TravelPackage }) {
         <button className="button teal" type="submit">
           Continue to email <Arrow direction="right" />
         </button>
+        <button className="button whatsapp-enquiry" type="button" onClick={whatsapp}>
+          Enquire on WhatsApp <Arrow direction="right" />
+        </button>
         <button className="copy-button" type="button" onClick={copy}>
           Copy enquiry instead
         </button>
@@ -181,7 +191,7 @@ export function EnquiryForm({ item }: { item: TravelPackage }) {
 
       {fallback && (
         <label className="field">
-          Email text
+          Enquiry text
           <textarea
             value={fallback}
             readOnly

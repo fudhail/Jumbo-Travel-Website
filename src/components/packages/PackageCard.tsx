@@ -36,6 +36,7 @@ export function PackageCard({
           {item.inclusions?.slice(0, 2).map((inclusion) => (
             <li key={inclusion}>{inclusion}</li>
           ))}
+          {(item.inclusions?.length ?? 0) > 2 && <li className="more-inclusions">+{item.inclusions!.length - 2} more</li>}
         </ul>
 
         <div className="package-bottom">

@@ -10,6 +10,7 @@
   },
   "sources": {
     "tokens": [
+      "src/styles/globals.css",
       "src/styles/site.css",
       "src/styles/navigation.css"
     ],
@@ -71,6 +72,10 @@
     {
       "decision": "Staff package editing opens with an always-visible live card preview. Main card text and cover image are directly editable; category, description and extra details follow below. Live edits remain private until saved or published.",
       "source": "User requested editing the preview with changes visible immediately."
+    },
+    {
+      "decision": "Apply functional redesign improvements while retaining Design 5 sharp hero split, concise mobile proof strip, native validation and full untruncated package titles. See docs/REDESIGN_REVIEW.md.",
+      "source": "User requested evaluation and implementation of the supplied site_redesign_notes.md."
     }
   ],
   "evidence": [

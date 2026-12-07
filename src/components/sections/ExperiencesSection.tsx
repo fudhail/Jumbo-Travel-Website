@@ -30,9 +30,9 @@ export function ExperiencesSection({ explore }: { explore: (category: string) =>
             <span className="experience-number">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <strong>{experience.title}</strong>
-            <span className="experience-description">
-              {experience.description}
+            <span className="experience-copy">
+              <strong>{experience.title}</strong>
+              <span className="experience-description">{experience.description}</span>
             </span>
             <span className="experience-arrow">
               <Arrow />
