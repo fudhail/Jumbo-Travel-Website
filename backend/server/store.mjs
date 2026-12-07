@@ -7,7 +7,16 @@ const contentKinds = ["packages", "videos"];
 const stale = () => new HttpError(409, "This item changed. Reload the latest version and try again.");
 
 export function openStore(dbPath) {
-  if (dbPath !== ":memory:") mkdirSync(dirname(dbPath), { recursive: true, mode: 0o700 });
+  if (dbPath !== ":memory:") {
+    try {
+      mkdirSync(dirname(dbPath), { recursive: true, mode: 0o700 });
+    } catch (error) {
+      if (error.code === "EACCES" || error.code === "EROFS") {
+        throw new Error("DATA_DIR is not writable. On Render, mount a persistent disk at the configured path, or use DATA_DIR=backend/data for temporary testing (edits and uploads will not persist across redeploys).", { cause: error });
+      }
+      throw error;
+    }
+  }
   const db = new DatabaseSync(dbPath);
   db.exec(`
     PRAGMA busy_timeout = 5000;

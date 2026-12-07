@@ -17,7 +17,7 @@ The application uses one persistent Node server for the public website, `/backen
    | --- | --- |
    | `NODE_ENV` | `production` |
    | `HOST` | `0.0.0.0` |
-   | `DATA_DIR` | `/var/data/jumbo` |
+   | `DATA_DIR` | `/var/data/jumbo` with a disk mounted at `/var/data`; `backend/data` only for temporary testing without a disk |
    | `ADMIN_PASSWORD` | A private password of 12-128 characters; hashed by the server at startup |
    | `PUBLIC_ORIGIN` | Optional for the default Render domain; set the exact HTTPS origin for a custom domain, without a trailing slash |
 
@@ -29,7 +29,7 @@ A newly created cloud database seeds initial records once. Your local database a
 
 ## Production environment file
 
-A private `backend/production.env.local` file can be imported through Render's Add from .env option. It contains a generated staff password and must not be committed or shared. The file is ignored by Git. Render supplies the public URL and port automatically; mount the persistent disk described above before using its DATA_DIR.
+A private `backend/production.env.local` file can be imported through Render's Add from .env option. It contains a generated staff password and must not be committed or shared. Its default `DATA_DIR=backend/data` allows testing without a mounted disk, but staff changes and uploads are ephemeral until you configure persistent storage. The file is ignored by Git. Render supplies the public URL and port automatically; mount the persistent disk described above before using its DATA_DIR.
 
 Set `ADMIN_PASSWORD` directly for the simplest setup. The server derives a salted scrypt hash at startup and does not log the password. Sessions are invalidated when the service restarts with a newly derived hash. Do not also set `ADMIN_PASSWORD_HASH`.
 
@@ -45,11 +45,7 @@ Use `npm` outside Windows. The password is entered twice without echo. The scrip
 
 Keep this environment value stable across deployments. Changing it invalidates existing staff sessions. There is no default password and production startup intentionally refuses to run with no valid credential.
 
-## New service from the Blueprint
-
-`render.yaml` defines a Node web service, production startup, health check, environment variables and a 1 GB persistent disk. It requests the paid Starter plan because the current storage design requires a disk. Review Render's current pricing before creating the service; merely committing the file creates no service or charges.
-
-For an existing manually configured service, adding `render.yaml` does not automatically alter dashboard settings. Apply the settings above or explicitly create/manage the service through Render Blueprints. Do not create a second service accidentally.
+Use the dashboard settings above; no Blueprint file is required. Set the health check path to `/api/content`, which checks the server and database together. Keep the repository root as the service root directory and use Node 22.17 or later within Node 22, as specified in `package.json`.
 
 ## Hosting alternatives
 
@@ -70,3 +66,7 @@ Vercel supports frontend hosting and backend Functions. This application is not 
 - [Render persistent disks](https://render.com/docs/disks)
 - [Render free-service storage limitations](https://render.com/docs/free)
 - [Vercel Functions](https://vercel.com/docs/functions)
+
+## Storage permission failure
+
+`EACCES: permission denied, mkdir /var/data/jumbo` means the configured directory is not writable. Confirm a persistent disk is actually mounted at `/var/data`, or temporarily set `DATA_DIR=backend/data` in the dashboard and redeploy. Do not use the temporary path for durable agency content. Changing the local env file does not change Render dashboard values.

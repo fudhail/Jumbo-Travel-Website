@@ -60,7 +60,7 @@ export function createAuth(store, configuredHash, { requirePassword = false } = 
   let lastSweep = 0;
   const currentHash = () => configuredHash ?? store.getPasswordHash();
   if (requirePassword && !passwordEncoding.test(currentHash() ?? "")) {
-    throw new Error("Set a valid staff password with npm run backend:setup or ADMIN_PASSWORD_HASH before starting in production.");
+    throw new Error("Set a valid staff password using ADMIN_PASSWORD (12-128 characters), ADMIN_PASSWORD_HASH, or npm run backend:setup before starting in production.");
   }
 
   function recordAttempt(request, response) {
