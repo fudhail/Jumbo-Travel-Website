@@ -57,7 +57,10 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
 
   useEffect(() => {
     if (!codeMenuOpen) return;
-    requestAnimationFrame(() => codeSearchRef.current?.focus());
+    requestAnimationFrame(() => {
+      codeSearchRef.current?.focus();
+      codeSearchRef.current?.closest(".phone-country-menu")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
     const onPointerDown = (event: globalThis.MouseEvent) => {
       if (!phoneFieldRef.current?.contains(event.target as Node)) {
         setCodeMenuOpen(false);

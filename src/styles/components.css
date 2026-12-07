@@ -74,7 +74,7 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:800;line-height:1.13;letter-spacin
 .destination-copy{position:absolute;left:30px;right:25px;bottom:30px;display:flex;flex-direction:column;align-items:start;text-shadow:0 2px 12px rgb(6 32 43 / .35)}
 .destination-country{font-size:10px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:#d6ebf0}
 .destination-copy strong{font-size:clamp(29px,3vw,44px);font-weight:600;letter-spacing:-.05em;margin:7px 0 6px}
-.destination-blurb{margin:0 0 16px;font-size:13px;line-height:1.5;color:#e5f2f5}
+.destination-blurb{margin:0 0 16px;font-size:13px;line-height:1.5;color:#e5f2f5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .destination-link{display:inline-flex;align-items:center;gap:14px;font-size:12px;font-weight:700;border-bottom:1px solid #ffffff88;padding-bottom:8px;transition:gap .2s ease}
 .video-section{padding-block:110px;background:#fff}
 .social-row{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 28px}
@@ -98,15 +98,16 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:800;line-height:1.13;letter-spacin
 .film-caption>span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.15em}
 .film-caption h3{font-size:clamp(23px,2.4vw,34px);line-height:1.15;letter-spacing:-.04em;margin:13px 0}
 .film-caption p{font-size:12px;line-height:1.7;color:#dcebee;margin:0}
-.story-dialog{width:min(92vw,460px);max-height:90dvh;padding:0;border:0;border-radius:22px;background:#153c4e;color:#fff;overflow:hidden}
+.story-dialog{width:min(92vw,460px);max-height:90dvh;margin:auto;padding:0;border:0;border-radius:22px;background:#153c4e;color:#fff;overflow-y:auto;overscroll-behavior:contain}
 .story-dialog::backdrop{background:#082d3ccc;backdrop-filter:blur(4px)}
 .story-dialog-inner{position:relative}
-.story-dialog-inner .close-button{position:absolute;right:14px;top:14px;z-index:2;background:rgb(255 255 255 / .92)}
-.story-dialog-inner img{width:100%;max-height:66dvh;object-fit:cover}
+.story-dialog-inner .close-button{position:sticky;top:12px;float:right;margin:12px 12px -56px auto;z-index:3;background:rgb(255 255 255 / .92)}
+.story-dialog-inner img{width:100%;max-height:60dvh;object-fit:cover}
 .story-dialog-copy{padding:22px 24px 26px}
 .story-dialog-copy span{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#cde3ee}
 .story-dialog-copy h3{margin:8px 0 8px;font-size:24px;line-height:1.2}
-.story-dialog-copy p{margin:0;font-size:13px;line-height:1.7;color:#dcebee}
+.story-dialog-copy p{margin:0;font-size:13px;line-height:1.7;color:#dcebee;overflow-wrap:break-word}
+@media(max-height:540px){.story-dialog-inner img{max-height:46dvh}}
 .experience-list{border-top:1px solid #dbe7e8}
 .experience-row{display:grid;grid-template-columns:65px 1fr 44px;align-items:center;gap:20px;width:100%;padding:27px 14px;background:none;border:0;border-bottom:1px solid #dbe7e8;text-align:left;color:#173b50;border-radius:10px;transition:background-color .16s ease}
 @media(hover:hover) and (pointer:fine){
@@ -181,7 +182,7 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:800;line-height:1.13;letter-spacin
 .summary-context{border-top:1px solid #cfdee3;padding-top:17px;font-size:11px!important}
 .enquiry-panel{position:relative;padding:34px 32px 24px}
 .dialog-close-bar{position:sticky;top:0;z-index:6;height:0;display:flex;align-items:center;justify-content:flex-end;padding:14px 14px 0 0;pointer-events:none}
-.dialog-mobile-label{display:none}
+.dialog-mobile-label,.sheet-grabber-btn{display:none}
 .close-button{position:relative;pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#eef6f7;color:#173b50;box-shadow:var(--shadow-card)}
 .enquiry-panel h3{font-size:27px;line-height:1.2;letter-spacing:-.04em;margin:0 25px 10px 0}
 .enquiry-panel>.muted{font-size:13px;margin:0 0 18px}
@@ -283,6 +284,7 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:800;line-height:1.13;letter-spacin
  .form-actions{align-items:stretch;flex-direction:column}
  .enquiry-panel{padding-inline:20px}
  .phone-country-menu .phone-country-search{font-size:16px}
+ .phone-country-options{max-height:175px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -293,13 +295,14 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:800;line-height:1.13;letter-spacin
 .film-shade{pointer-events:none}
 .uploaded-card .film-caption{bottom:76px;pointer-events:none;overflow-wrap:anywhere}
 
-.jumbo-app .confirmation-dialog{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:28px;border:1px solid var(--line);border-radius:var(--radius-card);background:white;color:var(--navy);overflow:auto}
+.jumbo-app .confirmation-dialog{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:28px;border:1px solid var(--line);border-radius:var(--radius-card);background:white;color:var(--navy);overflow:auto}
 .jumbo-app .confirmation-dialog::backdrop{background:rgb(18 33 74 / .55)}
 .jumbo-app .confirmation-dialog h2{font-size:22px;line-height:1.35;margin:0 0 12px;letter-spacing:-.03em}
 .jumbo-app .confirmation-dialog p{font-size:14px;line-height:1.8;color:var(--muted)}
 .jumbo-app .confirmation-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:24px}
 .jumbo-app .confirmation-actions button{min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;color:var(--navy);background:white}
 .jumbo-app .confirmation-actions .primary{background:var(--orange);color:white;border-color:var(--orange)}
+@media(max-width:480px){.jumbo-app .confirmation-dialog{padding:22px 18px}.jumbo-app .confirmation-actions{flex-direction:column-reverse;align-items:stretch}.jumbo-app .confirmation-actions button{width:100%}}
 
 .phone-field{position:relative}
 .phone-input-group{display:flex;align-items:stretch;border:1px solid #c9dadd;border-radius:7px;background:#fff;overflow:hidden;transition:border-color 140ms ease,box-shadow 140ms ease}
@@ -322,3 +325,8 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:800;line-height:1.13;letter-spacin
 .phone-country-option.is-selected{background:#e8f1ff;color:var(--navy);font-weight:700}
 .phone-option-code{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
 .phone-country-empty{margin:6px 4px;font-size:12px;color:var(--muted);text-align:center}
+
+.package-card-clickable{position:relative}
+.package-card-action::after{content:"";position:absolute;inset:0;border-radius:20px;cursor:pointer}
+.package-card-action:focus-visible{outline:none}
+.package-card-action:focus-visible::after{outline:2px solid var(--orange);outline-offset:-2px}

@@ -12,18 +12,14 @@ export function PackageCard({
   const extraCount = Math.max(0, inclusions.length - 2);
 
   return (
-    <article className="package-card">
-      <button
-        className="package-image"
-        onClick={() => onSelect(item)}
-        aria-label={`Enquire about ${item.title}`}
-      >
+    <article className="package-card package-card-clickable">
+      <div className="package-image">
         <img src={item.image} alt="" loading="lazy" />
         <span className="badge">{item.badge}</span>
         <span className="image-arrow">
           <Arrow />
         </span>
-      </button>
+      </div>
 
       <div className="package-content">
         <div className="package-meta">
@@ -31,9 +27,7 @@ export function PackageCard({
           <span>{item.duration}</span>
         </div>
 
-        <h3>
-          <button onClick={() => onSelect(item)}>{item.title}</button>
-        </h3>
+        <h3>{item.title}</h3>
 
         <ul className="chips">
           {inclusions.slice(0, 2).map((inclusion) => (
@@ -44,7 +38,7 @@ export function PackageCard({
 
         <div className="package-bottom">
           <strong>{item.price || "Ask for current details"}</strong>
-          <button className="text-button" onClick={() => onSelect(item)}>
+          <button type="button" className="text-button package-card-action" aria-label={`View details and enquire about ${item.title}`} onClick={() => onSelect(item)}>
             Enquire now <Arrow />
           </button>
         </div>

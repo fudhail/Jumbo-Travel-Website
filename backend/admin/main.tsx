@@ -111,6 +111,16 @@ const json = (method: string, body: unknown): RequestInit => ({
 function App() {
   const { confirm, confirmationDialog } = useConfirmation();
   const pagination = usePagination();
+  const [inputModality, setInputModality] = useState('pointer');
+  const focusInteraction = {
+    'data-input-modality': inputModality,
+    onPointerDownCapture: () => setInputModality('pointer'),
+    onKeyDownCapture: (event: React.KeyboardEvent) => {
+      if (['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+        setInputModality('keyboard');
+      }
+    },
+  };
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -578,7 +588,7 @@ function App() {
 
   if (!authenticated) {
     return (
-      <div className="staff-app login-wrap">
+      <div className="staff-app login-wrap" {...focusInteraction}>
         <form className="login-card" onSubmit={login}>
           <input
             type="text"
@@ -681,7 +691,7 @@ function App() {
   };
 
   return (
-    <div className="staff-app">
+    <div className="staff-app" {...focusInteraction}>
       <aside className="sidebar">
         <div className="sidebar-top">
           <div className="sidebar-brand">
@@ -947,6 +957,33 @@ function App() {
                       </button>
                       {menuOpen && (
                         <div className="options-menu" role="menu" aria-label={'Actions for ' + titleLabel}>
+                          {item.status !== 'published' ? (
+                            <button
+                              type="button"
+                              role="menuitem"
+                              disabled={locked}
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                void changeCardPublication(item, true);
+                              }}
+                            >
+                              <EyeIcon />
+                              <span>{item.status === 'modified' ? 'Publish changes' : 'Publish'}</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              role="menuitem"
+                              disabled={locked}
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                void changeCardPublication(item, false);
+                              }}
+                            >
+                              <EyeOffIcon />
+                              <span>Unpublish</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             role="menuitem"

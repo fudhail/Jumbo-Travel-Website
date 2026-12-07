@@ -12,6 +12,7 @@ export function VideoSection({ films, loading, loadError }: {
   loadError: string;
 }) {
   const [activePhoto, setActivePhoto] = useState<TravelFilm | null>(null);
+  const [expandedVideoIds, setExpandedVideoIds] = useState<Record<string, boolean>>({});
   const dialogRef = useRef<HTMLDialogElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrollState, setScrollState] = useState({
@@ -169,11 +170,30 @@ export function VideoSection({ films, loading, loadError }: {
                       {film.src ? (
                         <>
                           <UploadedStory key={film.src} film={film} />
-                          <div className="film-shade" aria-hidden="true" />
-                          <div className="film-overlay-title has-duration" aria-hidden="true">
+                          <div className={`film-shade ${expandedVideoIds[film.id] ? "is-expanded" : ""}`} aria-hidden="true" />
+                          <div className={`film-overlay-title has-duration ${expandedVideoIds[film.id] ? "is-expanded" : ""}`}>
                             <span>{film.location}</span>
                             <h3>{film.title}</h3>
-                            <p>{film.subtitle}</p>
+                            {film.subtitle && (
+                              <>
+                                <p className={expandedVideoIds[film.id] ? "" : "is-clamped"}>{film.subtitle}</p>
+                                {film.subtitle.length > 48 && (
+                                  <button
+                                    type="button"
+                                    className="film-expand-btn"
+                                    aria-expanded={!!expandedVideoIds[film.id]}
+                                    onClick={() =>
+                                      setExpandedVideoIds((prev) => ({
+                                        ...prev,
+                                        [film.id]: !prev[film.id],
+                                      }))
+                                    }
+                                  >
+                                    {expandedVideoIds[film.id] ? "Show less" : "Read more"}
+                                  </button>
+                                )}
+                              </>
+                            )}
                           </div>
                         </>
                       ) : (
@@ -188,7 +208,7 @@ export function VideoSection({ films, loading, loadError }: {
                           <div className="film-overlay-title" aria-hidden="true">
                             <span>{film.location}</span>
                             <h3>{film.title}</h3>
-                            <p>{film.subtitle}</p>
+                            {film.subtitle && <p className="is-clamped">{film.subtitle}</p>}
                           </div>
                         </button>
                       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, PointerEvent } from "react";
+import type { ChangeEvent } from "react";
 import type { TravelFilm } from "../../types/travel";
 import "../../styles/story-player.css";
 
@@ -57,9 +57,8 @@ export function UploadedStory({ film }: { film: TravelFilm }) {
     video.currentTime = Number(event.currentTarget.value);
   }
 
-  function reveal(event: PointerEvent<HTMLButtonElement>) {
+  function toggleControls() {
     setControls(value => !value);
-    if (event.pointerType === "touch") event.preventDefault();
   }
 
   return <div className="story-player" data-controls={controls}
@@ -78,7 +77,7 @@ export function UploadedStory({ film }: { film: TravelFilm }) {
       Your browser does not support video playback.
     </video>
     <button type="button" className="story-reveal" tabIndex={controls ? -1 : 0}
-      aria-label={`${controls ? "Hide" : "Show"} playback controls for ${film.title}`} onPointerDown={reveal} />
+      aria-label={`${controls ? "Hide" : "Show"} playback controls for ${film.title}`} onClick={toggleControls} />
     <div className="story-playback" aria-label={`${film.title} playback controls`}>
       <button type="button" aria-label={`${playing ? "Pause" : "Play"} ${film.title}`} onClick={togglePlay}>
         {playing ? "Pause" : "Play"}

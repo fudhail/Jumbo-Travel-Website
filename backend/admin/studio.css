@@ -2302,7 +2302,7 @@ body { margin: 0; }
     position: sticky;
     top: 0;
     width: 100%;
-    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
     border-right: 0;
     border-bottom: 1px solid var(--line);
     background: rgb(255 255 255 / .96);
@@ -2606,7 +2606,7 @@ body { margin: 0; }
   .staff-app .row {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
     padding: 14px 2px;
   }
 
@@ -2616,20 +2616,27 @@ body { margin: 0; }
   }
 
   .staff-app .row-right {
-    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    width: 100%;
   }
 
   .staff-app .row-actions {
-    width: 100%;
-    margin-left: 0;
-    flex-wrap: wrap;
+    width: auto;
+    margin-left: auto;
+    flex-wrap: nowrap;
     justify-content: flex-end;
   }
 
+  .staff-app .row :is(.publish-action, .unpublish-action) {
+    display: none;
+  }
+
   .staff-app .row-actions .card-menu-wrap {
-    margin-left: auto;
+    margin-left: 0;
   }
 
   .staff-app .action-btn,
@@ -2698,11 +2705,18 @@ body { margin: 0; }
   }
 
   .staff-app .editor-head .secondary-btn {
-    padding: 8px 10px;
+    padding: 8px 11px;
+    font-size: 11px;
   }
 
-  .staff-app .editor-head .secondary-btn span {
-    display: none;
+  @media (max-width: 420px) {
+    .staff-app .editor-head .secondary-btn {
+      padding: 8px 10px;
+    }
+
+    .staff-app .editor-head .secondary-btn span {
+      display: none;
+    }
   }
 
   .staff-app .editor-body,
@@ -2812,12 +2826,17 @@ body { margin: 0; }
 .staff-app .live-story-card.uploaded-story .live-story-overlay { bottom: 70px; pointer-events: none; }
 .staff-app .live-story-shade { pointer-events: none; }
 
-.staff-app .confirmation-dialog{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:28px;border:1px solid var(--line);border-radius:var(--radius-md);background:#fff;color:var(--navy);box-shadow:var(--shadow-sm);overflow:auto}
+.staff-app .confirmation-dialog{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:28px;border:1px solid var(--line);border-radius:var(--radius-md);background:#fff;color:var(--navy);box-shadow:var(--shadow-sm);overflow:auto}
 .staff-app .confirmation-dialog::backdrop{background:rgb(18 33 74 / .55)}
 .staff-app .confirmation-dialog h2{font-size:22px;line-height:1.35;margin:0 0 12px;letter-spacing:-.03em}
 .staff-app .confirmation-dialog p{font-size:14px;line-height:1.8;color:var(--muted);overflow-wrap:anywhere}
 .staff-app .confirmation-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:24px}
 .staff-app .confirmation-actions button{min-height:44px}
+@media (max-width: 480px) {
+  .staff-app .confirmation-dialog{padding:22px 18px}
+  .staff-app .confirmation-actions{flex-direction:column-reverse;align-items:stretch}
+  .staff-app .confirmation-actions button{width:100%}
+}
 
 /* Shared Studio additions for Enquiries & Destinations */
 @keyframes staff-spin {
@@ -3659,3 +3678,8 @@ body { margin: 0; }
 .staff-app .staff-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:24px;margin-top:24px;border-top:1px solid var(--line)}
 .staff-app .staff-pagination span{text-align:center;font-size:13px}
 @media(max-width:600px){.staff-app .staff-pagination{flex-wrap:wrap}.staff-app .staff-pagination span{order:-1;width:100%}}
+
+/* Pointer activation should not leave keyboard focus rings on controls. */
+.staff-app[data-input-modality="pointer"] :is(button,a,summary,[tabindex]):focus-visible {
+  outline: none;
+}

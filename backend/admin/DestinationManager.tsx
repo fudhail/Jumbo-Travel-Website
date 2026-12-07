@@ -646,6 +646,28 @@ export function DestinationManager({
                   </button>
                   {menuOpen && (
                     <div className="options-menu" role="menu" aria-label={'Actions for ' + titleLabel}>
+                      {item.status !== 'published' && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={locked}
+                          onClick={() => void cardPublication(item, true)}
+                        >
+                          <EyeIcon />
+                          <span>{item.status === 'modified' ? 'Publish changes' : 'Publish'}</span>
+                        </button>
+                      )}
+                      {item.status !== 'draft' && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={locked}
+                          onClick={() => void cardPublication(item, false)}
+                        >
+                          <EyeOffIcon />
+                          <span>Unpublish</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         role="menuitem"
@@ -788,12 +810,12 @@ export function DestinationManager({
                     </div>
                   </button>
 
-                  <div className="row-actions">
+                  <div className="row-right">
                     <span className={'status ' + item.status}>
                       <span className="status-dot" />
                       {statusNames[item.status]}
                     </span>
-                    <div className="card-primary-actions">
+                    <div className="row-actions">
                       {item.status !== 'published' && (
                         <button
                           type="button"

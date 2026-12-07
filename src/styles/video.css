@@ -149,6 +149,10 @@
   }
 }
 
-.jumbo-app .video-section .film-visual:has(.story-player[data-controls="true"]) .film-overlay-title{bottom:104px}
-.jumbo-app .video-section .film-visual .film-overlay-title p{margin:6px 0 0;font-size:11px;line-height:1.45;color:#e8edf7;overflow-wrap:anywhere}
+.jumbo-app .video-section .film-visual:has(.story-player[data-controls="true"]) .film-overlay-title{opacity:.12;pointer-events:none}
+.jumbo-app .video-section .film-visual .film-overlay-title p{margin:6px 0 0;font-size:11px;line-height:1.45;color:#e8edf7;overflow-wrap:break-word}
+.jumbo-app .video-section .film-visual .film-overlay-title p.is-clamped{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jumbo-app .video-section .film-expand-btn{position:relative;z-index:6;pointer-events:auto;margin-top:7px;padding:4px 10px;min-height:28px;border:1px solid rgb(255 255 255 / .34);border-radius:99px;background:rgb(10 24 53 / .72);color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.jumbo-app .video-section .film-expand-btn:hover{background:rgb(10 24 53 / .92);border-color:#fff}
+.jumbo-app .video-section .film-shade.is-expanded{background:linear-gradient(0deg,rgb(6 18 44 / .95) 0%,rgb(6 18 44 / .72) 48%,transparent 82%)}
 .jumbo-app .video-section .story-reveal{position:absolute;z-index:5;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}

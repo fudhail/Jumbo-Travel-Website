@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useConfirmation } from "../ui/useConfirmation";
 import { CloseIcon } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
@@ -14,10 +14,22 @@ export function PackageDialog({
 }) {
   const { confirm, confirmationDialog } = useConfirmation();
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 700px)").matches);
+  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  useEffect(() => { setDirty(false); }, [item?.id]);
   const dialog = useRef<HTMLDialogElement>(null);
+  const dragStartY = useRef<number | null>(null);
+  const dragPointerId = useRef<number | null>(null);
+  const movedRef = useRef(false);
+
+  useEffect(() => {
+    setDirty(false);
+    setSheetExpanded(false);
+    setDragY(0);
+    setDragging(false);
+  }, [item?.id]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 700px)");
@@ -45,13 +57,67 @@ export function PackageDialog({
     dialog.current?.close();
   }
 
+  function startSheetDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!compact || submitting) return;
+    if ((event.target as HTMLElement).closest(".close-button")) return;
+    dragStartY.current = event.clientY;
+    dragPointerId.current = event.pointerId;
+    movedRef.current = false;
+    setDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveSheetDrag(event: PointerEvent<HTMLDivElement>) {
+    if (dragStartY.current === null || dragPointerId.current !== event.pointerId) return;
+    const delta = event.clientY - dragStartY.current;
+    if (Math.abs(delta) > 5) movedRef.current = true;
+    if (delta > 0) {
+      setDragY(Math.min(delta, 360));
+    } else {
+      setDragY(Math.max(delta * 0.25, -24));
+    }
+  }
+
+  function endSheetDrag(event: PointerEvent<HTMLDivElement>) {
+    if (dragStartY.current === null || dragPointerId.current !== event.pointerId) return;
+    const delta = event.clientY - dragStartY.current;
+    dragStartY.current = null;
+    dragPointerId.current = null;
+    setDragging(false);
+    setDragY(0);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (delta < -36) {
+      setSheetExpanded(true);
+      return;
+    }
+    if (delta > 115) {
+      void close();
+      return;
+    }
+    if (sheetExpanded && delta > 44) {
+      setSheetExpanded(false);
+    }
+  }
+
+  const sheetStyle = compact && dragY !== 0
+    ? { transform: `translateY(${dragY}px)` }
+    : undefined;
+
   return (
     <>
     <dialog
       ref={dialog}
-      className="enquiry-dialog"
+      className={`enquiry-dialog ${compact && sheetExpanded ? "is-expanded" : ""} ${dragging ? "is-dragging" : ""}`}
+      style={sheetStyle}
       aria-labelledby="enquiry-title"
-      onClose={onClose}
+      onClose={() => {
+        setSheetExpanded(false);
+        setDragY(0);
+        setDragging(false);
+        onClose();
+      }}
       onInput={() => setDirty(true)}
       onCancel={event => { event.preventDefault(); void close(); }}
       onClick={(event) => {
@@ -60,8 +126,25 @@ export function PackageDialog({
     >
       {item && (
         <>
-          <div className="dialog-close-bar">
+          <div
+            className="dialog-close-bar"
+            onPointerDown={startSheetDrag}
+            onPointerMove={moveSheetDrag}
+            onPointerUp={endSheetDrag}
+            onPointerCancel={endSheetDrag}
+          >
             <span className="dialog-mobile-label">PACKAGE ENQUIRY</span>
+            <button
+              type="button"
+              className="sheet-grabber-btn"
+              aria-label={sheetExpanded ? "Collapse sheet height" : "Expand sheet to full height"}
+              aria-expanded={sheetExpanded}
+              onClick={() => {
+                if (!movedRef.current) setSheetExpanded((open) => !open);
+              }}
+            >
+              <span className="sheet-grabber" aria-hidden="true" />
+            </button>
             <button
               className="close-button"
               type="button"
