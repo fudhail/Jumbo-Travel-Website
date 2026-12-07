@@ -279,15 +279,75 @@ test("built public and staff entry pages are served without exposing backend fil
   assert.equal(await (await fetchPath("/design-5")).text(), "<title>Public</title>");
   await writeFile(join(config.distDir, "backend", "index.html"), "<title>Staff</title>");
   assert.equal(await (await fetchPath("/")).text(), "<title>Public</title>");
-  assert.equal(await (await fetchPath("/design-3/")).text(), "<title>Public</title>");
+  for (const [path, location] of [
+    ["/design-3/", "/"],
+    ["/design-5?design=1&source=instagram", "/?source=instagram"],
+    ["/?design=4&source=instagram&design=5", "/?source=instagram"],
+  ]) {
+    const legacy = await fetchPath(path, { redirect: "manual" });
+    assert.equal(legacy.status, 308);
+    assert.equal(legacy.headers.get("location"), location);
+  }
+  assert.equal((await fetchPath("/?source=instagram", { redirect: "manual" })).status, 200);
   const redirect = await fetchPath("/backend?view=staff", { redirect: "manual" });
   assert.equal(redirect.status, 308);
   assert.equal(redirect.headers.get("location"), "/backend/?view=staff");
   const staff = await fetchPath("/backend/");
   assert.equal(await staff.text(), "<title>Staff</title>");
   assert.equal(staff.headers.get("x-frame-options"), "DENY");
+  assert.equal(staff.headers.get("content-security-policy"), null);
+  assert.equal(staff.headers.get("strict-transport-security"), null);
   assert.equal(await rawStatus(address(), "/backend/%2e%2e/content.sqlite"), 400);
   assert.equal(await rawStatus(address(), "/backend/%5c..%5ccontent.sqlite"), 400);
   assert.equal((await fetchPath("/backend/.env")).status, 404);
+  await writeFile(join(config.distDir, "content.sqlite"), "Private database");
+  await writeFile(join(config.distDir, "backup.zip"), "Private archive");
   assert.equal((await fetchPath("/content.sqlite")).status, 404);
+  assert.equal((await fetchPath("/backup.zip")).status, 404);
+});
+
+test("production requires a working deployment and protects public and staff responses", async (context) => {
+  const dataDir = await mkdtemp(join(tmpdir(), "jumbo-production-"));
+  const distDir = join(dataDir, "dist");
+  const previousEnvironment = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  context.after(async () => {
+    if (previousEnvironment === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousEnvironment;
+    await rm(dataDir, { recursive: true, force: true });
+  });
+
+  const config = { dataDir, distDir, origins: ["https://staff.example.test"] };
+  assert.throws(() => createApplication({ ...config, origins: [origin] }), /Set PUBLIC_ORIGIN/);
+  assert.throws(() => createApplication(config), /Run npm run build/);
+  await mkdir(join(distDir, "backend"), { recursive: true });
+  await writeFile(join(distDir, "index.html"), "<title>Public</title>");
+  assert.throws(() => createApplication(config), /Run npm run build/);
+  await writeFile(join(distDir, "backend", "index.html"), "<title>Staff</title>");
+  assert.throws(() => createApplication(config), /Set a valid staff password/);
+
+  await setAdminPassword(password, config);
+  const app = createApplication(config);
+  try {
+    const listening = once(app.server, "listening");
+    app.server.listen(0, "127.0.0.1");
+    await listening;
+    const base = `http://127.0.0.1:${app.server.address().port}`;
+    for (const path of ["/", "/backend/", "/api/admin/session"]) {
+      const response = await fetch(`${base}${path}`);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("strict-transport-security"), "max-age=31536000");
+      assert.equal(response.headers.get("x-frame-options"), "DENY");
+      assert.match(response.headers.get("permissions-policy"), /geolocation=\(\)/);
+      assert.equal(response.headers.get("x-robots-tag"), path === "/" ? null : "noindex");
+      const policy = response.headers.get("content-security-policy");
+      assert.match(policy, /script-src 'self' https:\/\/www\.instagram\.com https:\/\/platform\.instagram\.com;/);
+      assert.match(policy, /font-src 'self' https:\/\/fonts\.gstatic\.com;/);
+      assert.match(policy, /frame-src https:\/\/www\.instagram\.com;/);
+      assert.match(policy, /frame-ancestors 'none';/);
+      await response.text();
+    }
+  } finally {
+    await app.close();
+  }
 });

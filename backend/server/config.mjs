@@ -5,6 +5,7 @@ const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const developmentOrigins = ["http://localhost:5173", "http://127.0.0.1:5173"];
 
 export function getConfig(options = {}) {
+  const production = process.env.NODE_ENV === "production";
   const dataDir = resolve(options.dataDir ?? process.env.DATA_DIR ?? resolve(projectRoot, "backend/data"));
   const origins = options.origins ?? (process.env.PUBLIC_ORIGIN ? [process.env.PUBLIC_ORIGIN] : developmentOrigins);
   const port = Number(options.port ?? process.env.PORT ?? 3001);
@@ -21,12 +22,13 @@ export function getConfig(options = {}) {
     }
     return parsed.origin;
   }));
-  if (options.requireProductionOrigin && process.env.NODE_ENV === "production"
-      && (!process.env.PUBLIC_ORIGIN || !process.env.PUBLIC_ORIGIN.startsWith("https://"))) {
+  if (options.requireProductionOrigin && production
+      && (!allowedOrigins.size || [...allowedOrigins].some((origin) => !origin.startsWith("https://")))) {
     throw new Error("Set PUBLIC_ORIGIN to the HTTPS origin before starting in production.");
   }
 
   return {
+    production,
     dataDir,
     dbPath: options.dbPath ?? resolve(dataDir, "content.sqlite"),
     mediaDir: resolve(options.mediaDir ?? resolve(dataDir, "media")),

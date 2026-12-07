@@ -1,7 +1,7 @@
 {
   "version": 1,
   "project": {
-    "name": "jumbo-travel-prototypes",
+    "name": "jumbo-travel",
     "productType": null,
     "stack": [
       "react",
@@ -10,7 +10,8 @@
   },
   "sources": {
     "tokens": [
-      "src/styles/design-three.css"
+      "src/styles/site.css",
+      "src/styles/navigation.css"
     ],
     "components": [
       "src/components/ui"
@@ -23,9 +24,9 @@
   "design": {
     "colorMode": "light",
     "colors": {
-      "navy": "#1b2f6b",
+      "navy": "#1c3479",
       "accent": "#c74322",
-      "surface": "#eef6f7",
+      "surface": "#edf4fa",
       "text": "#3a4a5c",
       "muted": "#586b7e"
     },
@@ -60,8 +61,8 @@
       "source": "User requested the same frontend design for agency staff content editing."
     },
     {
-      "decision": "Design 5 inherits Design 4 and isolates phone/tablet layout changes; Design 4 remains the comparison baseline. Staff editors use full-height mobile dialogs, 44px touch targets and 16px inputs.",
-      "source": "User requested mobile responsiveness for the website and staff panel."
+      "decision": "Design 5 is the production public website. Keep the split hero, compact floating navigation with an orange call action, and phone and tablet layouts. Earlier prototypes are retained in the design review archive.",
+      "source": "User selected Design 5 for production."
     },
     {
       "decision": "Staff content editing uses a compact summary, explicit Live/Draft/Unpublished edits labels, upload-first media controls, grouped package basics, and collapsed optional details and previews. Preserve revision checks and private drafts.",
@@ -86,17 +87,5 @@
       "source": "package.json"
     }
   ],
-  "generatedAt": "2026-12-06T07:27:24.490Z",
-  "navigationExploration": {
-    "status": "Awaiting user comparison",
-    "options": {
-      "1": "Full-width frosted glass",
-      "2": "Floating rounded panel",
-      "3": "Split glass capsules",
-      "4": "Generous floating pill",
-      "5": "Compact floating pill with orange call action"
-    },
-    "recommendation": 5,
-    "reason": "Compact proportions and clear call action; preserves space for the travel imagery."
-  }
+  "generatedAt": "2026-12-06T07:27:24.490Z"
 }

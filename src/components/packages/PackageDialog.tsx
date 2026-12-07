@@ -65,7 +65,9 @@ export function PackageDialog({
           <div className="enquiry-panel">
             <button
               className="close-button"
+              type="button"
               aria-label="Close enquiry"
+              autoFocus
               onClick={close}
             >
               <CloseIcon />

@@ -64,7 +64,7 @@
 .staff-app .required-mark{color:var(--orange)}
 .staff-app .field input,.staff-app .field textarea{font-size:14px;font-weight:400;border-color:#cad6df;padding:11px 12px;line-height:1.6;border-radius:8px}
 .staff-app .field textarea{min-height:104px}
-.staff-app .field input::placeholder,.staff-app .field textarea::placeholder{color:#71808d;opacity:1}
+.staff-app .field input::placeholder,.staff-app .field textarea::placeholder{color:var(--muted);opacity:1}
 .staff-app .field small{font-size:11px;font-weight:400;line-height:1.6;color:var(--muted)}
 .staff-app .field .field-error{color:#a43220;font-weight:600}
 .staff-app .has-error :is(input,textarea,.media-picker){border-color:#b84630}
@@ -221,3 +221,6 @@
  .staff-app button{transition:none}
  .staff-app .primary:active:not(:focus-visible){transform:none}
 }
+
+/* Secondary labels remain readable on pale and white surfaces. */
+.staff-app :is(.studio-label,.topbar span,.stats span,.field small,.login-card a,.side-bottom button){color:var(--muted)}

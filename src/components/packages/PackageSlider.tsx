@@ -67,7 +67,7 @@ export function PackageSlider({
       aria-label="Holiday packages"
     >
       <div className="slider-toolbar">
-        <span>{items.length} journeys to discover</span>
+        <span>{items.length} {items.length === 1 ? "journey" : "journeys"} to discover</span>
         <div className="slider-buttons">
           <button
             aria-label="Previous packages"
@@ -90,7 +90,8 @@ export function PackageSlider({
         className="package-track"
         ref={track}
         tabIndex={0}
-        aria-label="Swipe or use arrow keys to browse packages"
+        role="group"
+        aria-label="Browse packages using the left and right arrow keys"
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
 
@@ -105,13 +106,11 @@ export function PackageSlider({
         ))}
       </div>
 
-      {!items.length && (
-        <p className="muted">There are no journeys in this category yet.</p>
+      {canScroll && (
+        <p className="swipe-hint">
+          Swipe to explore <Arrow direction="right" />
+        </p>
       )}
-
-      <p className="swipe-hint">
-        Swipe to explore <Arrow direction="right" />
-      </p>
     </div>
   );
 }

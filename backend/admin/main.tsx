@@ -43,7 +43,6 @@ function focusField(key: string) {
   });
 }
 
-
 const blank = (kind: Kind): Content => kind === 'packages'
 
   ? { id: '', title: '', destination: '', category: '', duration: '', image: '', badge: '', price: '', description: '', inclusions: [], variants: '', context: '' }
@@ -91,6 +90,7 @@ function App() {
   const [busy, setBusy] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -129,9 +129,17 @@ function App() {
 
   const refresh = useCallback(async () => { const data = await request('/content'); setLibrary(data); return data as Library; }, []);
 
+  const loadLibrary = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try { await refresh(); }
+    catch (e) { setLoadError(e instanceof Error ? e.message : 'Could not load your content.'); }
+    finally { setLoading(false); }
+  }, [refresh]);
+
   useEffect(() => { request('/session').then(data => setAuthenticated(data.authenticated)).catch(e => { setError(e.message); setAuthenticated(false); }); }, []);
 
-  useEffect(() => { if (authenticated) { setLoading(true); refresh().catch(e => setError(e.message)).finally(() => setLoading(false)); } }, [authenticated, refresh]);
+  useEffect(() => { if (authenticated) void loadLibrary(); }, [authenticated, loadLibrary]);
 
   useEffect(() => { const warn = (e: BeforeUnloadEvent) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, [dirty]);
 
@@ -267,11 +275,23 @@ function App() {
 
   });
 
-  const transition = (verb: 'unpublish' | 'delete') => { if (!current || editRevision === null || locked || pendingRef.current) return; if (!window.confirm(verb === 'delete' ? 'Delete this item permanently? This cannot be undone.' : 'Remove this item from the live website? Your draft will remain.')) return; action(async () => { await request('/' + kind + '/' + encodeURIComponent(current.id) + (verb === 'delete' ? '' : '/unpublish'), json(verb === 'delete' ? 'DELETE' : 'POST', { revision: editRevision })); if (verb === 'unpublish') setEditRevision(editRevision + 1); await refresh(); if (verb === 'delete') { setForm(null); setSelected(null); setDirty(false); } setNotice(verb === 'delete' ? 'Item deleted.' : 'Item unpublished.'); }); };
+  const transition = (verb: 'unpublish' | 'delete') => { if (!current || editRevision === null || locked || pendingRef.current) return; if (!window.confirm(verb === 'delete' ? 'Delete this item permanently? This cannot be undone.' : 'Remove this item from the live website? Your draft will remain.')) return; action(async () => {
+    const id = current.id;
+    await request('/' + kind + '/' + encodeURIComponent(id) + (verb === 'delete' ? '' : '/unpublish'), json(verb === 'delete' ? 'DELETE' : 'POST', { revision: editRevision }));
+    if (verb === 'delete') {
+      setLibrary(old => ({ ...old, [kind]: old[kind].filter(item => item.id !== id) }));
+      setForm(null); setSelected(null); setDirty(false); setEditRevision(null);
+    } else {
+      setEditRevision(editRevision + 1);
+      setLibrary(old => ({ ...old, [kind]: old[kind].map(item => item.id === id ? { ...item, status: 'draft', revision: item.revision + 1 } : item) }));
+    }
+    try { await refresh(); setNotice(verb === 'delete' ? 'Item deleted.' : 'Item unpublished.'); }
+    catch { setNotice(verb === 'delete' ? 'Item deleted, but the list could not refresh. Reload to see the latest content.' : 'Item unpublished, but the list could not refresh. Reload to see the latest content.'); }
+  }); };
 
   const duplicate = () => { if (!form || !leave()) return; setForm({ ...structuredClone(form), id: '', title: form.title + ' (copy)' }); setSelected('new'); setEditRevision(null); setDirty(true); setNotice('Copy ready to edit. Save it as a new draft.'); };
 
-  const reorder = (entry: Entry, offset: number) => action(async () => { const ids = library[kind].map(item => item.id); const expectedIds = [...ids]; const index = ids.indexOf(entry.id); const target = index + offset; if (target < 0 || target >= ids.length) return; [ids[index], ids[target]] = [ids[target], ids[index]]; await request('/' + kind + '/order', json('PUT', { ids, expectedIds })); await refresh(); setNotice('Order updated.'); });
+  const reorder = (entry: Entry, offset: number) => action(async () => { const ids = library[kind].map(item => item.id); const expectedIds = [...ids]; const index = ids.indexOf(entry.id); const target = index + offset; if (target < 0 || target >= ids.length) return; [ids[index], ids[target]] = [ids[target], ids[index]]; await request('/' + kind + '/order', json('PUT', { ids, expectedIds })); const reordered = ids.map(id => library[kind].find(item => item.id === id)!).filter(Boolean); setLibrary(old => ({ ...old, [kind]: reordered })); try { await refresh(); setNotice('Order updated.'); } catch { setNotice('Order updated, but the list could not refresh. Reload to confirm the latest order.'); } });
 
   const upload = async (key: string, file?: File) => { if (!file || locked || pendingRef.current) return; const video = key === 'src'; if (!(video ? file.type === 'video/mp4' : ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) || file.size > (video ? 100 : 10) * 1024 * 1024) { setError(video ? 'Choose an MP4 file under 100 MB.' : 'Choose a JPEG, PNG or WebP image under 10 MB.'); return; } pendingRef.current = true; setUploading(key); setError(''); try { const data = await request('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file }); update(key, data.url); } catch (e) { setError(e instanceof Error ? e.message : 'Upload failed.'); } finally { pendingRef.current = false; setUploading(''); } };
 
@@ -291,7 +311,7 @@ function App() {
       <label className="field"><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
       {error && <div className="alert error" role="alert">{error}</div>}
       <button className="primary full" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
-      <a href="/?design=5">Back to website</a>
+      <a href="/">Back to website</a>
     </form>
   </div>;
 
@@ -312,12 +332,12 @@ function App() {
             {k === 'videos' ? 'Videos & images' : labels[k]}<small>{library[k].length}</small>
           </button>)}</nav>
       </div>
-      <div className="side-bottom"><a href="/?design=5" target="_blank" rel="noreferrer">View website</a>
+      <div className="side-bottom"><a href="/" target="_blank" rel="noreferrer">View website</a>
         <button disabled={locked} onClick={() => { if (!leave()) return; void action(async () => { await request('/logout', json('POST', {})); setAuthenticated(false); setForm(null); setSelected(null); setDirty(false); }); }}>Sign out</button>
       </div>
     </aside>
     <main className="workspace">
-      <header className="topbar"><div><span>JUMBO TRAVEL</span><strong>Content manager</strong></div><a href="/?design=5" target="_blank" rel="noreferrer">View website</a></header>
+      <header className="topbar"><div><span>JUMBO TRAVEL</span><strong>Content manager</strong></div><a href="/" target="_blank" rel="noreferrer">View website</a></header>
       <div className="content">
         <div className="page-heading"><div><h1>{kind === 'packages' ? 'Packages' : 'Videos & images'}</h1>
           <p>{kind === 'packages' ? 'Manage the holidays shown on your website.' : 'Add Instagram reels, videos or photo stories.'}</p></div>
@@ -338,7 +358,7 @@ function App() {
           <div className="filters" aria-label="Filter by status">{(['all', 'published', 'draft', 'modified'] as const).map(status =>
             <button key={status} aria-pressed={filter === status} className={filter === status ? 'active' : ''} onClick={() => setFilter(status)}>
               {status === 'all' ? 'All' : statusNames[status]}</button>)}</div>
-          {loading ? <div className="empty" role="status">Loading your content...</div> : filtered.length === 0 ?
+          {loading ? <div className="empty" role="status">Loading your content...</div> : loadError ? <div className="empty" role="alert"><strong>Could not load your content</strong><p>{loadError}</p><button type="button" onClick={() => void loadLibrary()}>Retry</button></div> : filtered.length === 0 ?
             <div className="empty"><strong>{list.length ? 'No matching items' : 'Nothing here yet'}</strong><p>{list.length ? 'Try another search or filter.' : 'Add your first item, then publish it when ready.'}</p></div> :
             <div className="rows">{filtered.map(item => {
               const image = 'image' in item.draft ? item.draft.image : item.draft.poster;

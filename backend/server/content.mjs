@@ -1,4 +1,4 @@
-import { mockPackages } from "../../src/data/packages.ts";
+import { seedPackages } from "../../src/data/packages.ts";
 import { films } from "../../src/data/films.ts";
 import { getInstagramEmbed } from "../../src/utils/instagram.ts";
 import { getVideoSource, isVideoSource } from "../../src/utils/videoSource.ts";
@@ -121,7 +121,7 @@ export function cleanDraft(kind, input, id, publishing = false) {
 
 export function seedContent(store) {
   store.seed(() => ({
-    packages: mockPackages.map(({ id, ...fields }) => cleanDraft("packages", fields, id, true)),
+    packages: seedPackages.map(({ id, ...fields }) => cleanDraft("packages", fields, id, true)),
     videos: films.map(({ id, ...fields }) => cleanDraft("videos", fields, id, true)),
   }));
 }

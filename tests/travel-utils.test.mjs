@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { mockPackages } from "../src/data/packages.ts";
+import { seedPackages } from "../src/data/packages.ts";
 import { createEmail } from "../src/utils/enquiryEmail.ts";
 import { getInstagramEmbed } from "../src/utils/instagram.ts";
 
 describe("createEmail", () => {
   it("encodes a single subject and preserves enquiry text and Unicode", () => {
-    const item = { ...mockPackages[0], title: "Türkiye & Greece\r\nCruise" };
+    const item = { ...seedPackages[0], title: "Türkiye & Greece\r\nCruise" };
     const email = createEmail(item, {
       name: "  Léa & Omar  ",
       email: "lea+travel@example.com",

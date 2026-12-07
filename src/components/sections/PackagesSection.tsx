@@ -12,11 +12,11 @@ export function PackagesSection({ category, setCategory, filtered, onSelect, loa
   categories: string[];
 }) {
   return (
-    <section className="section shell" id="holidays">
+    <section className="section shell" id="holidays" aria-labelledby="holidays-heading" tabIndex={-1}>
       <div className="section-heading">
         <div>
           <Eyebrow>A LITTLE INSPIRATION</Eyebrow>
-          <h2>
+          <h2 id="holidays-heading">
             Good things happen
             <br />
             <em>when you get away.</em>
@@ -28,7 +28,7 @@ export function PackagesSection({ category, setCategory, filtered, onSelect, loa
         </p>
       </div>
 
-      <div className="filters" aria-label="Filter journeys">
+      <div className="filters" role="group" aria-label="Filter journeys">
         {categories.map((value) => (
           <button
             key={value}
@@ -42,7 +42,7 @@ export function PackagesSection({ category, setCategory, filtered, onSelect, loa
       </div>
 
       {loadError ? (
-        <p role="status">{loadError}</p>
+        <div role="status"><p>{loadError}</p><button type="button" className="button teal" onClick={() => window.location.reload()}>Try again</button></div>
       ) : loading ? (
         <p role="status">Loading journeys…</p>
       ) : filtered.length === 0 ? (

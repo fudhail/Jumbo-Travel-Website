@@ -29,14 +29,26 @@ function inside(root, file) {
 }
 
 export async function serveStatic(request, response, path, distDir) {
+  const search = request.url.includes("?") ? request.url.slice(request.url.indexOf("?")) : "";
   if (path === "/backend") {
-    response.writeHead(308, { Location: `/backend/${request.url.includes("?") ? request.url.slice(request.url.indexOf("?")) : ""}` });
+    response.writeHead(308, { Location: `/backend/${search}` });
     response.end();
     return;
   }
+  const legacyDesignPath = /^\/design-[1-5]\/?$/.test(path);
+  if (legacyDesignPath || path === "/") {
+    const parameters = new URLSearchParams(search);
+    if (legacyDesignPath || parameters.has("design")) {
+      parameters.delete("design");
+      const query = parameters.toString();
+      response.writeHead(308, { Location: query ? `/?${query}` : "/" });
+      response.end();
+      return;
+    }
+  }
 
   let file = path.slice(1);
-  if (path === "/" || /^\/design-[1-5]\/?$/.test(path)) file = "index.html";
+  if (path === "/") file = "index.html";
   if (path === "/backend/") file = "backend/index.html";
   if (file.split("/").some((segment) => segment.startsWith("."))) throw new HttpError(404, "Page was not found.");
 
@@ -53,11 +65,13 @@ export async function serveStatic(request, response, path, distDir) {
     if (!["ENOENT", "ENOTDIR"].includes(error.code)) throw error;
   }
   if (!info?.isFile()) throw new HttpError(404, "Page was not found.");
+  const contentType = types.get(extname(target).toLowerCase());
+  if (!contentType) throw new HttpError(404, "Page was not found.");
 
   const isAdmin = file.startsWith("backend/");
   if (isAdmin) response.setHeader("X-Frame-Options", "DENY");
   response.writeHead(200, {
-    "Content-Type": types.get(extname(target).toLowerCase()) ?? "application/octet-stream",
+    "Content-Type": contentType,
     "Content-Length": info.size,
     "Cache-Control": file.startsWith("assets/") ? "public, max-age=31536000, immutable" : "no-cache",
   });

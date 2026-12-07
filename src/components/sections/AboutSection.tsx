@@ -3,12 +3,12 @@ import { Eyebrow } from "../ui/Eyebrow";
 
 export function AboutSection() {
   return (
-    <section className="about-section section" id="about">
+    <section className="about-section section" id="about" aria-labelledby="about-heading" tabIndex={-1}>
       <div className="shell">
         <div className="about-grid">
           <div>
             <Eyebrow>GET TO KNOW JUMBO</Eyebrow>
-            <h2>
+            <h2 id="about-heading">
               Going places
               <br />
               <em>

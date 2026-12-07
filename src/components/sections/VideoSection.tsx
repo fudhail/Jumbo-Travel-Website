@@ -12,12 +12,12 @@ export function VideoSection({ films, loading, loadError }: {
   loadError: string;
 }) {
   return (
-    <section className="video-section" id="films">
+    <section className="video-section" id="films" aria-labelledby="films-heading" tabIndex={-1}>
       <div className="shell">
         <div className="section-heading">
           <div>
             <Eyebrow>JUMBO, IN MOTION</Eyebrow>
-            <h2>
+            <h2 id="films-heading">
               A little travel
               <br />
               <em>inspiration. On repeat.</em>
@@ -44,7 +44,7 @@ export function VideoSection({ films, loading, loadError }: {
             return (
               <article className={`film-card${embed ? ' instagram-card' : ''}`} key={film.id}>
                 {embed ? (
-                  <InstagramEmbed url={film.instagramUrl || ''} title={`${film.title} - Instagram reel`} />
+                  <InstagramEmbed url={film.instagramUrl || ''} title={`${film.title} - Instagram reel`} lazy />
                 ) : film.src ? (
                   <UploadedStory key={film.src} film={film} />
                 ) : (
@@ -67,7 +67,7 @@ export function VideoSection({ films, loading, loadError }: {
         </div>
 
         {loadError ? (
-          <p role="status">{loadError}</p>
+          <div role="status"><p>{loadError}</p><button type="button" className="button teal" onClick={() => window.location.reload()}>Try again</button></div>
         ) : loading ? (
           <p role="status">Loading travel films…</p>
         ) : films.length === 0 ? (

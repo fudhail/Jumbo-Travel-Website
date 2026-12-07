@@ -1,46 +1,61 @@
-# Jumbo Travel prototypes
+﻿# Jumbo Travel
 
-Jumbo Travel website with five React + TypeScript design variants and a self-hosted staff content panel. Packages and videos load from the Node + SQLite content API.
+Jumbo Travel's public website and self-hosted staff content panel. Design 5 is the single active design. Previous prototypes are preserved for review in [delete/design-review](delete/design-review/README.md); they are not bundled or served in production.
 
-## Run locally
+## Local setup
 
-Use Node.js 22 and npm.
+Use a maintained Node.js 22.x release, version 22.17 or newer. Windows and Linux are supported.
 
-| Command | Purpose |
-| --- | --- |
-| `npm ci` | Install locked dependencies |
-| `npm run backend:setup` | Set the staff password (hidden interactive prompt) |
-| `npm run dev` | Start the API and Vite at http://localhost:5173 |
-| `npm run typecheck` | Check TypeScript |
-| `npm test` | Run frontend utility and backend integration tests |
-| `npm run build` | Type-check and generate the production bundle in `dist/` |
-| `npm start` | Serve the production website, staff panel, API, and media (HTTPS proxy required) |
-| `npm run preview` | Preview static build assets only; does not start the API |
+```powershell
+npm.cmd ci
+npm.cmd run backend:setup
+npm.cmd run dev
+```
 
-Open `/` for Design 1, `/?design=2` or `/design-2` for Design 2, and `/?design=3` or `/design-3` for Design 3. The comparison controls update the query parameter. An explicit valid `design` query overrides the path. Design 3 combines Design 2's split hero and copy with Design 1's hero image, typography, sections, and corners. Orange is reserved for CTA controls. Design 2 retains its original Work Sans typography and asymmetric corners. Design 4 preserves the revised Design 2 with Manrope typography, Design 1 corners, and a contained logo; open `/?design=4` or `/design-4`.
+Use `npm` instead of `npm.cmd` outside Windows. Setup uses a hidden password prompt; do not commit credentials.
 
-## Structure and content
+- Website: http://localhost:5173/
+- Staff panel: http://localhost:5173/backend/
+- API: http://127.0.0.1:3001/api/content
 
-- `src/app/` composes the page and owns design selection, active filters, and the selected journey.
-- `src/components/` holds layout, shared icons, sections, and the package carousel, dialog, and enquiry form.
-- `src/data/` holds mock offers, destinations, experiences, film metadata, and image references.
-- `src/config/site.ts` holds logos, phone and email, social links, addresses, opening hours, and navigation.
-- `src/styles/` holds global and shared component styles plus the Design 2 overrides. Design 1 uses the shared baseline.
-- `src/types/` and `src/utils/` hold the travel contracts and pure email and Instagram helpers.
+`npm run dev` runs both Node and Vite. `npm run dev:frontend` and `npm run backend` run them separately. Keep port 5173 available: authentication requires the exact origin.
 
-## Staff content management
+## Validation
 
-Run `npm run backend:setup`, then `npm run dev`. Open `http://localhost:5173/backend/` to sign in. Staff can edit packages and videos, upload media, save drafts, publish changes, unpublish listings, and reorder content. Existing source content seeds a new database once.
+```powershell
+npm.cmd run check:production
+npm.cmd audit --cache .npm-cache
+```
 
-See [backend/README.md](backend/README.md) for the feature plan, setup, deployment on Jumbo's server, persistent storage, and backups. Node 22.17+ in the 22.x series is required. No default password is supplied.
+The production check builds both entry points, runs utility and API integration tests, checks the output for private files and prototype UI, and starts an isolated production server for HTTP smoke checks. All test databases and credentials are temporary; existing agency content is untouched.
 
-The public website reads `GET /api/content`. All five designs share the same published content. Seed files in `src/data/` are initialization fixtures; editing them does not overwrite existing staff content. Keep the persistent database and uploaded media between deployments.
+`npm run typecheck` checks TypeScript. `npm run build` produces `dist/`. `npm run preview` serves static files only and does not start the API.
 
-Enquiries open a draft addressed to `hello@jumbotravels.com`. The visitor reviews and sends it in their email app. The copy action uses the clipboard where available and otherwise exposes selectable text. Images, fonts, and any configured Instagram embeds use external hosts.
+## Production deployment
 
+See [the production checklist](docs/PRODUCTION_CHECKLIST.md) and [backend deployment instructions](backend/README.md). The local application checks do not certify Jumbo's server configuration.
 
-## Mobile layout comparison
+Build from the application root with `npm ci` and `npm run build`, then use `npm start` behind an HTTPS reverse proxy. Deploy the runtime source modules as well as `dist/`: the backend imports seed data and validation utilities from `src/`. Do not deploy only the frontend build. Exclude `delete/`, `.npm-cache/`, development credentials and test data from the release. Never copy environment files, databases or backup archives into `dist/`.
 
-Open `/?design=5` or `/design-5` for the mobile refinement of Design 4. Design 4 remains the baseline. Design 5 retains its colours, imagery, typography and desktop layout while refining tablet and phone spacing, the hero, carousels, navigation, enquiry controls, and footer. The development comparison controls sit below content and are hidden in production for Design 5.
+Keep `DATA_DIR` on persistent writable storage. Back up the database and media together before replacing a release. Production startup requires an exact HTTPS `PUBLIC_ORIGIN`, a valid configured staff credential, and built public and staff entry pages.
 
-The staff panel uses touch-sized controls, single-column editors on phones, persistent editor actions, visible mobile sign-out, and 16px inputs to avoid automatic mobile zoom. Browser rendering at specific device sizes still requires visual QA.
+## Content and scope
+
+Staff manage packages and travel stories, uploads, drafts, publishing, unpublishing and order. The public site reads only published snapshots from `/api/content`. Initial records seed a new database once; editing seed modules does not overwrite existing staff content.
+
+The preview-first editor updates locally before publishing. Published content remains unchanged until staff publish. Reordering applies immediately. One shared staff credential is supported; individual accounts, roles, booking, payment and an enquiry inbox are outside this release.
+
+Enquiries prepare email drafts for `hello@jumbotravels.com`; visitors must send them from their email app. Clipboard fallback is available. Uploaded MP4s use the native player. Instagram uses the official embed with an external-link fallback; Instagram controls its player interface. There is no automatic sync.
+
+## Source layout
+
+- `src/app/`: page composition and content loading.
+- `src/components/`: sections, navigation, carousel, enquiry dialog and media players.
+- `src/styles/`: shared, site and navigation styles.
+- `src/config/site.ts`: agency contact details and navigation.
+- `src/data/`: seed packages, stories, destinations and image URLs.
+- `backend/admin/`: staff editor.
+- `backend/server/`: authenticated API, SQLite and static/media serving.
+- `scripts/`: production artifact and HTTP checks.
+- `docs/`: launch checklist and verification record.
+- `delete/design-review/`: preserved prototypes; not a release directory.

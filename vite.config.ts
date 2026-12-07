@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
     fs: {
       deny: [
         "**/.env", "**/.env.*", "**/*.local", "**/*.{crt,pem}", "**/.git/**",
-        "**/backend/data/**", "**/backend/server/**", "**/backend/tests/**",
+        "**/delete/**", "**/.npm-cache/**", "**/backend/data/**", "**/backend/server/**", "**/backend/tests/**",
         "**/backend/{setup,start,dev}.mjs", "**/*.sqlite", "**/*.sqlite-*",
         `${dataDirectory}/**`, `**/${dataDirectory}/**`,
       ],

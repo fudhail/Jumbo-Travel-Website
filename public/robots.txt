@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /backend/
+Disallow: /api/
+Disallow: /delete/
+Disallow: /design-

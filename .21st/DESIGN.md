@@ -5,15 +5,15 @@ Generated from project sources at 2026-12-06T07:27:24.490Z.
 
 ## Project
 
-- Name: jumbo-travel-prototypes
+- Name: jumbo-travel
 - Product type: Unknown
 - Stack: react, vite
-- Color mode: unknown
+- Color mode: light
 - Density: unknown
 
 ## Sources
 
-- Tokens: None detected
+- Tokens: `src/styles/site.css`, `src/styles/navigation.css`
 - Components: src/components/ui
 - Assets: public/brand
 - Instructions: None detected
@@ -37,5 +37,5 @@ Generated from project sources at 2026-12-06T07:27:24.490Z.
 
 ## Decisions
 
-- None recorded
+- Design 5 is the public site's production design. It uses a split hero, compact floating navigation and an orange call action.
 

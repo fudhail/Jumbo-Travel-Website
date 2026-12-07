@@ -1,7 +1,7 @@
 import type { TravelPackage } from "../types/travel";
 import { images } from "./images.ts";
 
-export const mockPackages: TravelPackage[] = [
+export const seedPackages: TravelPackage[] = [
   {
     id: "georgia",
     title: "Georgia Winter Escape",

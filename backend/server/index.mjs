@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,21 @@ import { HttpError, json, readJson, requestPath, requireOrigin } from "./http.mj
 import { saveMedia, serveMedia } from "./media.mjs";
 import { serveStatic } from "./static.mjs";
 import { openStore } from "./store.mjs";
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' https://www.instagram.com https://platform.instagram.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: https:",
+  "media-src 'self' https: blob:",
+  "connect-src 'self' https:",
+  "frame-src https://www.instagram.com",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self' mailto:",
+].join("; ");
 
 function allowMethod(response, method, supported) {
   if (supported.includes(method)) return;
@@ -83,10 +98,20 @@ async function admin(request, response, path, auth, store, config) {
 
 export function createApplication(options = {}) {
   const config = getConfig({ ...options, requireProductionOrigin: true });
+  if (config.production) {
+    const entryPages = ["index.html", "backend/index.html"];
+    const hasBuild = entryPages.every((file) => {
+      const entry = statSync(join(config.distDir, file), { throwIfNoEntry: false });
+      return entry?.isFile() && entry.size > 0;
+    });
+    if (!hasBuild) {
+      throw new Error("Run npm run build before starting in production. Both public and staff entry pages are required.");
+    }
+  }
   const store = openStore(config.dbPath);
   let auth;
   try {
-    auth = createAuth(store, config.passwordHash);
+    auth = createAuth(store, config.passwordHash, { requirePassword: config.production });
     seedContent(store);
   } catch (error) {
     store.close();
@@ -96,8 +121,17 @@ export function createApplication(options = {}) {
   const server = createServer(async (request, response) => {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (config.production) {
+      response.setHeader("Content-Security-Policy", contentSecurityPolicy);
+      response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+      response.setHeader("Strict-Transport-Security", "max-age=31536000");
+      response.setHeader("X-Frame-Options", "DENY");
+    }
     try {
       const path = requestPath(request);
+      if (path === "/backend" || path.startsWith("/backend/") || path === "/api" || path.startsWith("/api/")) {
+        response.setHeader("X-Robots-Tag", "noindex");
+      }
       if (path === "/api/content") {
         allowMethod(response, request.method, ["GET"]);
         return json(response, 200, store.listPublic());

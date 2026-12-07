@@ -12,7 +12,7 @@ The staff panel lives at `/backend/`. Node serves the API, uploaded media, and t
 - **Ordering:** move entries up or down. Ordering is applied immediately to the published website.
 - **Review:** use the editor preview before publishing, then open the website to check the public result.
 
-The initial release uses one agency staff password, not individual staff accounts or permission roles. There is no payment processing, reservation system, enquiry inbox, scheduled publishing, or general page builder. Existing enquiries continue opening the visitor's email app. Homepage section copy, hero images, contact information, and design variants remain in the frontend source.
+The initial release uses one agency staff password, not individual staff accounts or permission roles. There is no payment processing, reservation system, enquiry inbox, scheduled publishing, or general page builder. Existing enquiries continue opening the visitor's email app. Homepage section copy, hero images, contact information, remain in the frontend source. Design 5 is the single active website design.
 
 External MP4 and caption URLs must end in `.mp4` and `.vtt` respectively. When using captions from another origin, both media hosts must allow cross-origin requests (CORS). Uploading MP4s to this server avoids needing a separate video host. Caption file uploads are not included; supply an HTTPS `.vtt` URL.
 
@@ -39,7 +39,7 @@ On Linux/macOS, use `npm` instead of `npm.cmd`.
 
 Setup prompts for a password of at least 12 characters and does not display it. Only a salted password hash is stored. Run setup again to change the password and invalidate existing sessions. There is no default password.
 
-- Website: `http://localhost:5173/?design=4`
+- Website: `http://localhost:5173/`
 - Staff panel: `http://localhost:5173/backend/`
 - API: `http://127.0.0.1:3001/api/content`
 
@@ -95,3 +95,13 @@ The API tests use temporary databases and media directories. They must not chang
 `GET /api/content` returns `{ packages, videos }`, containing only published snapshots in their configured order. The public website loads this endpoint once for both sections. It does not silently resurrect mock content when the API is unavailable.
 
 Staff API endpoints are under `/api/admin/`. Reads require a staff session except the session-status endpoint. Writes require the configured origin and a valid session, except login. Session cookies are HTTP-only. Content edits carry a revision number so another editor's changes are not silently overwritten.
+
+## Production hardening and launch checks
+
+Production startup rejects a missing or empty public/staff build, a missing or malformed staff credential, and an invalid HTTPS origin. Responses use a production Content Security Policy, HSTS for the current host, frame denial, MIME sniffing protection, a referrer policy, and a restrictive permissions policy. Staff pages and API responses carry `noindex`. Only allowed static file types are served; environment files, archives and databases are not release assets.
+
+The current login limiter uses the socket peer address and does not trust arbitrary forwarded IP headers. When every client reaches Node through one proxy, clients share its rate-limit bucket. Apply per-client login rate limiting at the trusted reverse proxy if required, while retaining application limits. Do not expose Node directly to the internet or blindly trust user-provided forwarding headers.
+
+Use the maintained Node 22.x release supplied by your server administrator. Start the service under a restricted account, set automatic restart and log rotation, and monitor `/api/content`. Keep passwords and data out of logs and public backups. Verify proxy upload limits for 100 MB videos, request timeouts, and MP4 byte ranges.
+
+The complete release gate and unresolved deployment checks are tracked in [docs/PRODUCTION_CHECKLIST.md](../docs/PRODUCTION_CHECKLIST.md). `npm run check:production` runs automated release checks against isolated temporary storage.

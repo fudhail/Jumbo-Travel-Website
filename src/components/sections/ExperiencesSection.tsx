@@ -4,11 +4,11 @@ import { experiences } from "../../data/experiences";
 
 export function ExperiencesSection({ explore }: { explore: (category: string) => void }) {
   return (
-    <section className="section shell" id="experiences">
+    <section className="section shell" id="experiences" aria-labelledby="experiences-heading" tabIndex={-1}>
       <div className="section-heading">
         <div>
           <Eyebrow>TRAVEL YOUR WAY</Eyebrow>
-          <h2>
+          <h2 id="experiences-heading">
             What are you
             <br />
             <em>in the mood for?</em>

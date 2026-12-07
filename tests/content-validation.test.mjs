@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parsePublishedContent } from "../src/services/packages.ts";
-import { mockPackages } from "../src/data/packages.ts";
+import { seedPackages } from "../src/data/packages.ts";
 import { films } from "../src/data/films.ts";
 
 const validPackage = {
@@ -43,8 +43,8 @@ test("published content accepts empty snapshots and rejects unsafe URLs", () => 
 });
 
 test("published API accepts the backend's current seed snapshots", () => {
-  assert.deepEqual(parsePublishedContent({ packages: mockPackages, videos: films }), {
-    packages: mockPackages,
+  assert.deepEqual(parsePublishedContent({ packages: seedPackages, videos: films }), {
+    packages: seedPackages,
     videos: films,
   });
 });

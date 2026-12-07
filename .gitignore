@@ -5,3 +5,5 @@ dist/
 backend/.env
 backend/data/
 coverage/
+
+.npm-cache/

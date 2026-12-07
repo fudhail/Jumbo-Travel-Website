@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -14,4 +14,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .icon.rotate{transform:rotate(180deg)}
 .skip-link{position:fixed;left:10px;top:10px;transform:translateY(-160%);z-index:100;background:#fff;color:#173b50;padding:12px}
 .skip-link:focus{transform:translateY(0)}
-.muted{color:#607b85;font-size:14px;line-height:1.8}
+.muted{color:#526f7c;font-size:14px;line-height:1.8}

@@ -48,7 +48,7 @@ export function Footer() {
           <span>
             © {new Date().getFullYear()} Jumbo Travel. All rights reserved.
           </span>
-          <span>Made for the curious.</span>
+          <a href="/privacy.html">Privacy &amp; website information</a>
         </div>
       </div>
     </footer>

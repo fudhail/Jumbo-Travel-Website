@@ -1,15 +1,22 @@
 import { Arrow } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
 import { images } from "../../data/images";
-import type { Design } from "../../types/travel";
 import { PHONE } from "../../config/site";
 
-export function Hero({ design }: { design: Design }) {
+const heroSources = [480, 800, 1200].map(width => {
+  const url = new URL(images.greece);
+  url.searchParams.set("w", String(width));
+  return `${url.href} ${width}w`;
+}).join(", ");
+
+export function Hero() {
   return (
     <section className="hero shell" id="top">
       <img
         className="hero-image"
-        src={design === 2 || design === 4 || design === 5 ? images.greece : images.hero}
+        src={images.greece}
+        srcSet={heroSources}
+        sizes="(max-width: 900px) 92vw, (min-width: 1566px) 720px, 46vw"
         alt=""
         fetchPriority="high"
       />
@@ -17,36 +24,19 @@ export function Hero({ design }: { design: Design }) {
       <div className="hero-overlay" />
 
       <div className="hero-content">
-        <Eyebrow>
-          {design !== 1
-            ? "YOUR WORLD. OUR EXPERTISE."
-            : "YOUR WORLD, YOUR WAY"}
-        </Eyebrow>
+        <Eyebrow>YOUR WORLD. OUR EXPERTISE.</Eyebrow>
 
         <h1>
-          {design !== 1 ? (
-            <>
-              Go further.
-              <br />
-              Feel closer.
-              <br />
-              <em>Travel Jumbo.</em>
-            </>
-          ) : (
-            <>
-              A world of
-              <br />
-              possibilities.
-              <br />
-              <em>Made for you.</em>
-            </>
-          )}
+          Go further.
+          <br />
+          Feel closer.
+          <br />
+          <em>Travel Jumbo.</em>
         </h1>
 
         <p>
-          {design !== 1
-            ? "From a family adventure to your next business journey, discover a world of possibilities with the people who know travel."
-            : "Extraordinary places. Thoughtful planning. Let’s make your next journey one to remember."}
+          From a family adventure to your next business journey, discover a
+          world of possibilities with the people who know travel.
         </p>
 
         <div className="hero-actions">

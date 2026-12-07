@@ -5,12 +5,12 @@ import { destinations } from "../../data/destinations";
 
 export function DestinationsSection({ onSelect }: { onSelect: (item: TravelPackage) => void }) {
   return (
-    <section className="destinations-section" id="destinations">
+    <section className="destinations-section" id="destinations" aria-labelledby="destinations-heading" tabIndex={-1}>
       <div className="shell">
         <div className="section-heading">
           <div>
             <Eyebrow>THE WORLD IS WAITING</Eyebrow>
-            <h2>
+            <h2 id="destinations-heading">
               Places you’ll love,
               <br />
               <em>from Kuwait.</em>

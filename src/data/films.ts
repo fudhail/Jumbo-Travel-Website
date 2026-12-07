@@ -1,10 +1,8 @@
 import type { TravelFilm } from "../types/travel";
 import { images } from "./images.ts";
 
-/*
- * Add an MP4 URL or an official Instagram reel permalink below.
- * Empty video sources display clearly labelled poster previews.
- */
+// Initial story records seed a new database once. Staff manage later edits in the panel.
+
 export const films: TravelFilm[] = [
   {
     id: "georgia-film",
