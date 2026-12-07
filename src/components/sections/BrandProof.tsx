@@ -1,4 +1,4 @@
-import { CompassIcon, ConciergeIcon, GlobeIcon, PhoneIcon } from "../ui/Icon";
+import { CompassIcon, ConciergeIcon, GlobeIcon } from "../ui/Icon";
 
 const proofItems = [
   {
@@ -18,12 +18,6 @@ const proofItems = [
     description: "From your first idea to your itinerary.",
     icon: <ConciergeIcon />,
     tone: "teal",
-  },
-  {
-    title: "People you can reach.",
-    description: "Our Kuwait team is a call away.",
-    icon: <PhoneIcon />,
-    tone: "navy",
   },
 ] as const;
 

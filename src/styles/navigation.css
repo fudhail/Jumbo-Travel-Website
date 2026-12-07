@@ -8,6 +8,10 @@
 
 .jumbo-app :is(main, section[id]) { scroll-margin-top: var(--anchor-offset); }
 .header-reserve, .site-header { height: var(--header-height); }
+.jumbo-app > main { padding-top: 24px; }
+@media (max-width: 600px) {
+  .jumbo-app > main { padding-top: 12px; }
+}
 
 .site-header {
   position: fixed;
@@ -228,6 +232,10 @@
   .jumbo-app .header-inner { width: calc(94% - 28px); gap: 12px; }
   .logo { width: 170px; }
   .header-phone { display: none; }
+}
+
+@media (max-width: 400px) {
+  .logo { width: 146px; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

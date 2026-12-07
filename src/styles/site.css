@@ -1,7 +1,7 @@
 /* Brand and section styling */
 .utility-bar{color:#fff;padding:11px 0;font-size:10px;letter-spacing:.1em}
 .utility-bar>.shell{display:flex;justify-content:space-between;gap:20px}
-.brand-proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:35px;border-bottom:1px solid #dce7ef}
+.brand-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-block:35px;border-bottom:1px solid #dce7ef}
 .brand-proof .proof-item{display:flex;align-items:center;gap:16px}
 .brand-proof p{font-size:12px;line-height:1.8;margin:0}
 .brand-proof strong,.brand-proof p span{display:block}
@@ -45,7 +45,8 @@
 .jumbo-app .spotlight p{color:#d9e9ef}
 .jumbo-app .spotlight .button{background:#fff;color:var(--navy)}
 .jumbo-app .text-link{color:var(--orange)}
-.jumbo-app .contact-band h2 em,.jumbo-app .contact-band .eyebrow{color:#fff}
+.jumbo-app .contact-band h2 em{color:#ffe4d6}
+.jumbo-app .contact-band .eyebrow{color:#fff}
 .jumbo-app .contact-band .eyebrow>span{background:#fff}
 @media(max-width:1100px){
  .jumbo-app .hero-actions{gap:18px}
@@ -57,7 +58,7 @@
  .jumbo-app .hero-content>p{font-size:14px}
 }
 @media(max-width:600px){
- .utility-bar{font-size:8.5px;padding:10px 0}
+ .utility-bar{font-size:10px;letter-spacing:.06em;padding:9px 0}
  .utility-bar>.shell{gap:10px;align-items:center}
  .utility-bar>.shell>span:last-child{text-align:right;white-space:nowrap}
  .jumbo-app .brand-proof p span{display:none}
@@ -129,7 +130,7 @@
  .jumbo-app .hero-image{height:250px}
  .jumbo-app .hero-actions{gap:clamp(10px,4vw,20px);margin-top:25px}
  .jumbo-app .hero .button{min-height:48px;padding:15px 18px;gap:20px;flex-shrink:0}
- .jumbo-app .hero-contact{font-size:10px;gap:10px;flex-shrink:0}
+ .jumbo-app .hero-contact{font-size:12px;gap:10px;flex-shrink:0}
  .jumbo-app .hero-caption>span:last-child{background:#1c3479e6;font-size:9px}
  .jumbo-app .brand-proof{gap:10px;padding-block:20px}
  .jumbo-app .brand-proof .proof-item{flex-direction:column;align-items:flex-start;gap:7px}
@@ -150,6 +151,7 @@
  .jumbo-app .destination-grid{gap:var(--mobile-gap);overscroll-behavior-x:contain}
  .jumbo-app .destination-card{height:340px;flex:0 0 85%;min-width:0}
  .jumbo-app .destination-copy{left:24px;right:24px}
+ .jumbo-app .destination-blurb{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  .jumbo-app .video-grid{margin-right:0;padding-right:0;gap:var(--mobile-gap)}
  .jumbo-app .film-card{flex-basis:82%}
  .jumbo-app .film-caption h3{font-size:25px}
@@ -161,17 +163,18 @@
  .jumbo-app .spotlight-content{padding:32px 24px}
  .jumbo-app .spotlight-content h2{overflow-wrap:break-word}
  .jumbo-app .services-grid{margin-top:32px}
- .jumbo-app .contact-band{margin-block:52px;padding:32px 24px}
- .jumbo-app .contact-actions{width:100%;align-items:stretch}
+ .jumbo-app .contact-band{margin-block:52px;padding:32px 20px}
+ .jumbo-app .contact-actions{width:100%;padding:18px;align-items:stretch}
+ .jumbo-app .contact-buttons{grid-template-columns:1fr}
  .jumbo-app .contact-actions .button{gap:12px;padding-inline:16px}
- .jumbo-app .contact-email{font-size:12px;gap:10px;overflow-wrap:anywhere}
+ .jumbo-app .contact-email{font-size:12px;gap:10px;padding-top:12px;overflow-wrap:anywhere}
  .jumbo-app .site-footer{padding-top:48px}
  .jumbo-app .footer-grid{gap:28px 20px;padding-bottom:32px}
  .jumbo-app .footer-grid a{padding-block:5px}
  .jumbo-app .footer-grid h4{margin-bottom:16px}
  .jumbo-app .enquiry-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 24px)}
- .jumbo-app .enquiry-panel{padding:28px 20px 24px}
- .jumbo-app .enquiry-panel .close-button{position:fixed;top:max(20px,env(safe-area-inset-top));right:20px;margin:0;z-index:2;width:44px;height:44px}
+ .jumbo-app .enquiry-panel{padding:24px 20px 24px}
+ .jumbo-app .dialog-close-bar{padding:max(12px,env(safe-area-inset-top)) 12px 0 0}
  .jumbo-app .form-actions{align-items:stretch;flex-direction:column}
  .jumbo-app .form-actions .button{width:100%}
  .jumbo-app .copy-button{min-height:44px}
@@ -194,7 +197,7 @@
 .jumbo-app :is(.video-section,.site-footer,.contact-band,.spotlight) :focus-visible{outline-color:#fff}
 
 .holiday-collection{padding-block:24px 64px}
-.collection-breadcrumb{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-bottom:40px}
+.collection-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-bottom:40px}
 .collection-breadcrumb a{text-decoration:underline;text-underline-offset:4px}
 .collection-intro{max-width:820px;margin-bottom:32px}
 .collection-intro h1{font-size:clamp(36px,4.5vw,66px);line-height:1.12;letter-spacing:-.045em;margin:18px 0 22px;overflow-wrap:anywhere}
@@ -217,7 +220,7 @@
 
 
 
-.collection-back{display:inline-flex;align-items:center;gap:12px;margin-top:30px;font-size:14px;text-decoration:underline;text-underline-offset:5px}
+.collection-back{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;text-decoration:underline;text-underline-offset:5px}
 @media(max-width:1000px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.collection-breadcrumb{margin-bottom:28px}.collection-intro>p{font-size:15px}.collection-nav{gap:8px}.collection-nav a{font-size:12px;padding:10px 13px}.collection-grid{grid-template-columns:minmax(0,1fr)}.collection-results-head h2{font-size:22px}}
 
@@ -233,7 +236,7 @@
 .faq-list details[open] summary>span{transform:rotate(45deg)}
 .faq-list details p{margin:0 40px 24px 0;color:var(--muted);font-size:14px;line-height:1.9}
 .faq-list summary:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
-@media(max-width:768px){.faq-section{grid-template-columns:minmax(0,1fr);gap:24px}.faq-list summary{font-size:15px;gap:16px;padding:20px 0}}
+@media(max-width:768px){.faq-section{grid-template-columns:minmax(0,1fr);gap:24px}.faq-list summary{font-size:15px;gap:16px;padding:20px 0}.faq-list details p{margin:0 0 20px}}
 
 @media(min-width:1100px){
   .jumbo-app .brand-proof{display:flex;justify-content:space-between;align-items:center}

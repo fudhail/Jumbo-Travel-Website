@@ -176,3 +176,14 @@ a:focus-visible {
     border-radius: 16px;
   }
 }
+
+@media (max-width: 480px) {
+  .info-logo img {
+    width: 124px;
+  }
+
+  .back {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}

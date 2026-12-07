@@ -1,11 +1,11 @@
-import { Arrow, SocialIcon } from "../ui/Icon";
+import { Arrow, PhoneIcon, SocialIcon } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
 import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
 
 export function ContactSection() {
   return (
     <section className="contact-band shell" id="contact">
-      <div>
+      <div className="contact-copy">
         <Eyebrow>READY WHEN YOU ARE</Eyebrow>
         <h2>
           Let’s go somewhere
@@ -18,9 +18,14 @@ export function ContactSection() {
         </p>
       </div>
       <div className="contact-actions">
+        <span className="contact-panel-label">SPEAK WITH OUR TEAM</span>
         <div className="contact-buttons">
-          <a className="button white" href={`tel:${PHONE}`}>
-            Call {PHONE_DISPLAY} <Arrow />
+          <a className="button white contact-call" href={`tel:${PHONE}`}>
+            <span className="contact-call-label">
+              <PhoneIcon />
+              <span>Call {PHONE_DISPLAY}</span>
+            </span>
+            <Arrow />
           </a>
           <a
             className="button contact-wa"
@@ -32,7 +37,8 @@ export function ContactSection() {
           </a>
         </div>
         <a className="contact-email" href={`mailto:${EMAIL}`}>
-          {EMAIL} <Arrow />
+          <span>{EMAIL}</span>
+          <Arrow />
         </a>
       </div>
     </section>

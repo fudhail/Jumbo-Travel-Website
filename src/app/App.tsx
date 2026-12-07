@@ -61,17 +61,6 @@ export default function App() {
     ]),
   ];
 
-  function explore(nextCategory: string) {
-    setCategory(nextCategory);
-    const holidays = document.getElementById("holidays");
-    holidays?.focus({ preventScroll: true });
-    holidays?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
-  }
-
   return (
     <div className="jumbo-app">
       <a className="skip-link" href="#main">Skip to content</a>
@@ -92,7 +81,7 @@ export default function App() {
         <DestinationsSection destinations={destinations} packages={packages} loading={contentLoading} loadError={loadError} onSelect={setSelected} />
         <VideoSection films={videos} loading={contentLoading} loadError={loadError} />
         <ExperiencesSection />
-        <CruiseSpotlight explore={explore} />
+        <CruiseSpotlight />
         <AboutSection />
         <FaqSection />
         <ContactSection />

@@ -30,6 +30,15 @@ textarea:focus-visible,
   outline-offset: 4px;
 }
 
+/* Form focus follows the field border; links and buttons keep their outer ring. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--orange);
+  outline: 2px solid var(--orange);
+  outline-offset: -1px;
+}
+
 .jumbo-app :is(.video-section, .spotlight, .contact-band, .site-footer) :is(a, button):focus-visible {
   outline-color: #fff;
 }

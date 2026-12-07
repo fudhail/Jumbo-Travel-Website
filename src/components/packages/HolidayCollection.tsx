@@ -26,7 +26,7 @@ export function HolidayCollection({ experience, packages, loading, error, onSele
     return () => { document.title = previous; };
   }, [experience.title]);
   return <div className="holiday-collection shell">
-    <nav className="collection-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#experiences">Travel your way</a><span aria-hidden="true">/</span><span aria-current="page">{experience.title}</span></nav>
+    <nav className="collection-breadcrumb" aria-label="Breadcrumb"><a className="collection-back" href="/#experiences"><Arrow direction="left" />All travel styles</a><span aria-hidden="true">/</span><span aria-current="page">{experience.title}</span></nav>
     <header className="collection-intro">
       <Eyebrow>YOUR NEXT JOURNEY</Eyebrow>
       <h1>{experience.title}<em> from Kuwait.</em></h1>
@@ -35,8 +35,7 @@ export function HolidayCollection({ experience, packages, loading, error, onSele
     <nav className="collection-nav" aria-label="Holiday collections">{experiences.map(item => <a key={item.category} href={`/holidays/${experienceSlug(item.category)}`} aria-current={item.category === experience.category ? "page" : undefined}>{item.title}</a>)}</nav>
     <section aria-labelledby="collection-packages-heading" className="collection-results">
       <div className="collection-results-head"><h2 id="collection-packages-heading">Explore the collection</h2>{!loading && !error && <span>{items.length} {items.length === 1 ? "journey" : "journeys"}</span>}</div>
-      {loading ? <LoadingCards kind="packages" /> : error ? <div role="status"><p>{error}</p><button className="button orange" onClick={() => window.location.reload()}>Try again</button></div> : items.length ? <div className="collection-grid">{items.map(item => <PackageCard key={item.id} item={item} onSelect={onSelect} />)}</div> : <p>No packages are listed in this collection right now. Tell our team what you have in mind and we can help you explore the options.</p>}
+      {loading ? <LoadingCards kind="packages" /> : error ? <div role="status"><p>{error}</p><button className="button teal" onClick={() => window.location.reload()}>Try again</button></div> : items.length ? <div className="collection-grid">{items.map(item => <PackageCard key={item.id} item={item} onSelect={onSelect} />)}</div> : <p>No packages are listed in this collection right now. Tell our team what you have in mind and we can help you explore the options.</p>}
     </section>
-    <a className="collection-back" href="/#experiences">Back to all travel styles <Arrow direction="left" /></a>
   </div>;
 }

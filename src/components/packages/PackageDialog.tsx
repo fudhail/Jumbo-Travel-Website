@@ -44,9 +44,21 @@ export function PackageDialog({
       }}
     >
       {item && (
-        <div className="enquiry-layout">
-          <div className="enquiry-summary">
-            <img src={item.image} alt="" />
+        <>
+          <div className="dialog-close-bar">
+            <button
+              className="close-button"
+              type="button"
+              aria-label="Close enquiry"
+              autoFocus
+              onClick={close}
+            >
+              <CloseIcon />
+            </button>
+          </div>
+          <div className="enquiry-layout">
+            <div className="enquiry-summary">
+              <img src={item.image} alt="" />
 
             <div className="summary-content">
               <Eyebrow>YOUR NEXT JOURNEY</Eyebrow>
@@ -73,16 +85,6 @@ export function PackageDialog({
           </div>
 
           <div className="enquiry-panel">
-            <button
-              className="close-button"
-              type="button"
-              aria-label="Close enquiry"
-              autoFocus
-              onClick={close}
-            >
-              <CloseIcon />
-            </button>
-
             <h3>Let’s plan your getaway.</h3>
             <p className="muted">
               Tell us a little about your plans. Our team will help with the
@@ -92,6 +94,7 @@ export function PackageDialog({
             <EnquiryForm key={item.id} item={item} onSubmittingChange={setSubmitting} onSubmitted={() => setDirty(false)} />
           </div>
         </div>
+        </>
       )}
     </dialog>
     {confirmationDialog}

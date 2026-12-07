@@ -23,6 +23,7 @@ import {
   GlobeIcon,
   GridIcon,
   ImageIcon,
+  InboxIcon,
   InstagramIcon,
   ListIcon,
   LogOutIcon,
@@ -117,8 +118,10 @@ function App() {
   const [destinations, setDestinations] = useState(false);
   const [destinationDirty, setDestinationDirty] = useState(false);
   const [destinationBusy, setDestinationBusy] = useState(false);
+  const [destinationSummary, setDestinationSummary] = useState<{ total: number; live: number; pending: number } | null>(null);
   const [enquiryDirty, setEnquiryDirty] = useState(false);
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [enquiryCount, setEnquiryCount] = useState<number | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
   const [selected, setSelected] = useState<string | null>(null);
@@ -691,14 +694,22 @@ function App() {
                 <small>{library[k].length}</small>
               </button>
             ))}
-            <button className={inbox ? 'nav-active' : ''} aria-current={inbox ? 'page' : undefined} onClick={async () => {
-              if (inbox || !(await leave())) return;
-              setForm(null); setSelected(null); setDirty(false); setDestinations(false); setDestinationDirty(false); setInbox(true);
-            }}><span className="nav-icon"><ListIcon /></span><span className="nav-text">Enquiries</span></button>
             <button className={destinations ? 'nav-active' : ''} aria-current={destinations ? 'page' : undefined} onClick={async () => {
               if (destinations || !(await leave())) return;
               setForm(null); setSelected(null); setDirty(false); setInbox(false); setEnquiryDirty(false); setDestinations(true);
-            }}><span className="nav-icon"><GlobeIcon /></span><span className="nav-text">Destinations</span></button>
+            }}>
+              <span className="nav-icon"><GlobeIcon /></span>
+              <span className="nav-text">Destinations</span>
+              {destinationSummary !== null && <small>{destinationSummary.total}</small>}
+            </button>
+            <button className={inbox ? 'nav-active' : ''} aria-current={inbox ? 'page' : undefined} onClick={async () => {
+              if (inbox || !(await leave())) return;
+              setForm(null); setSelected(null); setDirty(false); setDestinations(false); setDestinationDirty(false); setInbox(true);
+            }}>
+              <span className="nav-icon"><InboxIcon /></span>
+              <span className="nav-text">Enquiries</span>
+              {enquiryCount !== null && <small>{enquiryCount}</small>}
+            </button>
           </nav>
         </div>
 
@@ -742,7 +753,11 @@ function App() {
             <span className="topbar-sep" aria-hidden="true">/</span>
             <strong>{inbox ? 'Enquiries' : destinations ? 'Destinations' : labels[kind]}</strong>
             <span className="topbar-summary">
-              {!inbox && !destinations && <>{liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}</>}
+              {inbox
+                ? (enquiryCount !== null ? `${enquiryCount} ${enquiryCount === 1 ? 'request' : 'requests'}` : 'Private requests')
+                : destinations
+                  ? (destinationSummary ? <>{destinationSummary.live} live{destinationSummary.pending > 0 ? ` · ${destinationSummary.pending} pending` : ''}</> : 'Homepage showcase')
+                  : <>{liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}</>}
             </span>
           </div>
           <div className="topbar-actions">
@@ -753,7 +768,7 @@ function App() {
           </div>
         </header>
 
-        {inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} /> : <div className="content">
+        {inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} onCountChange={setEnquiryCount} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} viewMode={viewMode} onViewModeChange={setViewMode} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} onSummaryChange={setDestinationSummary} /> : <div className="content">
           <div className="page-heading">
             <div>
               <div className="eyebrow">

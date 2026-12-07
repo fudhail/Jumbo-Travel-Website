@@ -2,7 +2,7 @@ import { Arrow } from "../ui/Icon";
 import { Eyebrow } from "../ui/Eyebrow";
 import { images } from "../../data/images";
 
-export function CruiseSpotlight({ explore }: { explore: (category: string) => void }) {
+export function CruiseSpotlight() {
   return (
     <section className="spotlight shell">
       <div className="spotlight-image">
@@ -22,9 +22,9 @@ export function CruiseSpotlight({ explore }: { explore: (category: string) => vo
           From family adventures to days at sea, a cruise opens up a
           world of ways to travel.
         </p>
-        <button className="button teal" onClick={() => explore("Cruises")}>
+        <a className="button teal" href="/holidays/cruises">
           Explore cruises <Arrow />
-        </button>
+        </a>
       </div>
     </section>
   );
