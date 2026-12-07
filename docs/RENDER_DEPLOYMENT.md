@@ -18,7 +18,7 @@ The application uses one persistent Node server for the public website, `/backen
    | `NODE_ENV` | `production` |
    | `HOST` | `0.0.0.0` |
    | `DATA_DIR` | `/var/data/jumbo` |
-   | `ADMIN_PASSWORD_HASH` | A private scrypt hash generated below |
+   | `ADMIN_PASSWORD` | A private password of 12-128 characters; hashed by the server at startup |
    | `PUBLIC_ORIGIN` | Optional for the default Render domain; set the exact HTTPS origin for a custom domain, without a trailing slash |
 
    The server uses Render's `RENDER_EXTERNAL_URL` when `PUBLIC_ORIGIN` is unset. Keep Render's assigned `PORT`; do not hard-code the local development port.
@@ -27,7 +27,13 @@ The application uses one persistent Node server for the public website, `/backen
 
 A newly created cloud database seeds initial records once. Your local database and uploaded videos are not included by Git. If you need existing local staff content in Render, migrate the database and matching media together using the protected backup procedure. Do not copy a live SQLite file or place data under `dist/`.
 
-## Generate the staff password hash
+## Production environment file
+
+A private `backend/production.env.local` file can be imported through Render's Add from .env option. It contains a generated staff password and must not be committed or shared. The file is ignored by Git. Render supplies the public URL and port automatically; mount the persistent disk described above before using its DATA_DIR.
+
+Set `ADMIN_PASSWORD` directly for the simplest setup. The server derives a salted scrypt hash at startup and does not log the password. Sessions are invalidated when the service restarts with a newly derived hash. Do not also set `ADMIN_PASSWORD_HASH`.
+
+## Optional: generate a pre-hashed staff password
 
 Run locally in an interactive terminal:
 

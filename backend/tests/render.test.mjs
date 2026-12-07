@@ -6,12 +6,11 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { setAdminPassword } from "../server/auth.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 function cleanEnvironment(extra = {}) {
   const env = { ...process.env };
-  for (const key of ["HOST", "PORT", "PUBLIC_ORIGIN", "RENDER", "RENDER_EXTERNAL_URL", "DATA_DIR", "ADMIN_PASSWORD_HASH", "NODE_ENV"]) delete env[key];
+  for (const key of ["HOST", "PORT", "PUBLIC_ORIGIN", "RENDER", "RENDER_EXTERNAL_URL", "DATA_DIR", "ADMIN_PASSWORD_HASH", "ADMIN_PASSWORD", "NODE_ENV"]) delete env[key];
   return { ...env, ...extra };
 }
 function configuration(extra) {
@@ -43,10 +42,9 @@ test("explicit public origin overrides Render and invalid or absent HTTPS still 
 
 test("npm start's launcher serves the built frontend, staff and API on one Render port without Vite", { timeout: 20000 }, async context => {
   const dataDir = await mkdtemp(join(tmpdir(), "jumbo-render-test-"));
-  await setAdminPassword("Temporary-test-password-only-123", { dataDir });
   const child = spawn(process.execPath, ["--experimental-strip-types", "backend/launch.mjs"], {
     cwd: root,
-    env: cleanEnvironment({ RENDER: "true", RENDER_EXTERNAL_URL: "https://jumbo-test.onrender.com", PORT: "0", DATA_DIR: dataDir }),
+    env: cleanEnvironment({ RENDER: "true", RENDER_EXTERNAL_URL: "https://jumbo-test.onrender.com", PORT: "0", DATA_DIR: dataDir, ADMIN_PASSWORD: "Temporary-render-test-password-123" }),
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -73,5 +71,12 @@ test("npm start's launcher serves the built frontend, staff and API on one Rende
     assert.equal(response.status, 200, path);
     assert(response.headers.get("content-security-policy"));
   }
+  const login = await fetch(`http://127.0.0.1:${port}/api/admin/login`, {
+    method: "POST", headers: { Origin: "https://jumbo-test.onrender.com", "Content-Type": "application/json" },
+    body: JSON.stringify({ password: "Temporary-render-test-password-123" }),
+  });
+  assert.equal(login.status, 200);
+  assert(login.headers.get("set-cookie")?.includes("Secure"));
+  assert(!output.includes("Temporary-render-test-password-123"));
   assert(!output.includes("VITE"));
 });

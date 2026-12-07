@@ -3,7 +3,7 @@ import { existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createAuth } from "./auth.mjs";
+import { createAuth, hashPassword } from "./auth.mjs";
 import { getConfig } from "./config.mjs";
 import { cleanDraft, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
 import { HttpError, json, readJson, requestPath, requireOrigin } from "./http.mjs";
@@ -172,6 +172,11 @@ export function createApplication(options = {}) {
 }
 
 export async function start(options) {
+  if (process.env.ADMIN_PASSWORD) {
+    if (process.env.ADMIN_PASSWORD_HASH) throw new Error("Set only ADMIN_PASSWORD or ADMIN_PASSWORD_HASH, not both.");
+    process.env.ADMIN_PASSWORD_HASH = await hashPassword(process.env.ADMIN_PASSWORD);
+    delete process.env.ADMIN_PASSWORD;
+  }
   const application = createApplication(options);
   const { server, config } = application;
   try {
