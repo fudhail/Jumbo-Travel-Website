@@ -10,7 +10,8 @@
   --line: #dbe5ef;
   --radius-card: 20px;
   --shadow-card: 0 2px 10px rgb(28 52 121 / .04);
-  --shadow-hover: 0 12px 28px rgb(28 52 121 / .09);
+  --shadow-floating: 0 12px 28px rgb(28 52 121 / .12);
+  --shadow-dialog: 0 24px 64px rgb(28 52 121 / .22);
 }
 
 * { box-sizing: border-box; }
@@ -27,7 +28,7 @@ input:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
   outline: 2.5px solid var(--orange);
-  outline-offset: 4px;
+  outline-offset: -1px;
 }
 
 /* Form focus follows the field border; links and buttons keep their outer ring. */
@@ -41,6 +42,12 @@ select:focus-visible {
 
 .jumbo-app :is(.video-section, .spotlight, .contact-band, .site-footer) :is(a, button):focus-visible {
   outline-color: #fff;
+}
+
+/* Safari can retain :focus-visible on tapped scroll containers and dialog focus.
+   Preserve keyboard outlines and form-field borders, without outlining touch taps. */
+.jumbo-app[data-input-modality="pointer"] :is(button, a, [tabindex]):not(input):not(textarea):not(select):focus-visible {
+  outline: none;
 }
 
 .jumbo-app {

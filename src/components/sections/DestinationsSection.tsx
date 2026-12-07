@@ -14,7 +14,7 @@ export function DestinationsSection({ destinations, packages, loading, loadError
           <div>
             <Eyebrow>THE WORLD IS WAITING</Eyebrow>
             <h2 id="destinations-heading">
-              Places you’ll love,
+              Where will{" "}
               <br />
               <em>you go next?</em>
             </h2>

@@ -34,7 +34,7 @@ export function HolidayCollection({ experience, packages, loading, error, onSele
     </header>
     <nav className="collection-nav" aria-label="Holiday collections">{experiences.map(item => <a key={item.category} href={`/holidays/${experienceSlug(item.category)}`} aria-current={item.category === experience.category ? "page" : undefined}>{item.title}</a>)}</nav>
     <section aria-labelledby="collection-packages-heading" className="collection-results">
-      <div className="collection-results-head"><h2 id="collection-packages-heading">Explore the collection</h2>{!loading && !error && <span>{items.length} {items.length === 1 ? "journey" : "journeys"}</span>}</div>
+      <div className="collection-results-head"><h2 id="collection-packages-heading">{experience.category === "Cruises" && !loading && !error && items.length === 1 ? "Available cruise" : "Explore the collection"}</h2>{!loading && !error && <span>{items.length} {items.length === 1 ? "journey" : "journeys"}</span>}</div>
       {loading ? <LoadingCards kind="packages" /> : error ? <div role="status"><p>{error}</p><button className="button teal" onClick={() => window.location.reload()}>Try again</button></div> : items.length ? <div className="collection-grid">{items.map(item => <PackageCard key={item.id} item={item} onSelect={onSelect} />)}</div> : <p>No packages are listed in this collection right now. Tell our team what you have in mind and we can help you explore the options.</p>}
     </section>
   </div>;

@@ -19,6 +19,7 @@ import { FaqSection } from "../components/sections/FaqSection";
 import { ContactSection } from "../components/sections/ContactSection";
 
 export default function App() {
+  const [inputModality, setInputModality] = useState<"pointer" | "keyboard">("pointer");
   const [packages, setPackages] = useState<TravelPackage[]>([]);
   const [destinations, setDestinations] = useState<TravelDestination[]>([]);
   const [videos, setVideos] = useState<TravelFilm[]>([]);
@@ -62,7 +63,13 @@ export default function App() {
   ];
 
   return (
-    <div className="jumbo-app">
+    <div className="jumbo-app" data-input-modality={inputModality}
+      onPointerDownCapture={() => setInputModality("pointer")}
+      onKeyDownCapture={event => {
+        if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) {
+          setInputModality("keyboard");
+        }
+      }}>
       <a className="skip-link" href="#main">Skip to content</a>
       <Header />
       <main id="main" tabIndex={-1}>

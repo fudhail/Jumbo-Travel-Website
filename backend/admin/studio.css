@@ -99,13 +99,15 @@ body { margin: 0; }
 
 .staff-app :is(button, a, summary):focus-visible {
   outline: 2.5px solid var(--orange);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 
 .staff-app :is(input, textarea):focus-visible {
   outline: none;
   border-color: var(--navy);
-  box-shadow: 0 0 0 3px rgb(28 52 121 / .16);
+  outline: 2px solid var(--navy);
+  outline-offset: -1px;
+  box-shadow: none;
 }
 
 /* Shared badges, eyebrows & buttons */
@@ -1675,7 +1677,7 @@ body { margin: 0; }
 
 .staff-app .upload:focus-within {
   outline: 2.5px solid var(--orange);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 
 .staff-app .danger-text {
@@ -1957,7 +1959,6 @@ body { margin: 0; }
   z-index: 2;
   min-height: 34px;
   border: 1px solid transparent;
-  border-left: 3px solid var(--orange);
   border-radius: 5px;
   padding: 6px 10px;
   background: #fff;
@@ -2120,7 +2121,6 @@ body { margin: 0; }
   top: 14px;
   background: #fff;
   color: var(--navy);
-  border-left: 3px solid var(--orange);
   border-radius: 5px;
   padding: 5px 9px;
   font-size: 10px;
@@ -3645,3 +3645,5 @@ body { margin: 0; }
 .staff-app .live-story-card.uploaded-story .live-story-overlay{bottom:22px}
 
 .staff-app .live-story-card:has(.story-player[data-controls="true"]) .live-story-overlay{bottom:100px}
+
+@media(min-width:1000px){.staff-app .side-link{display:none}}

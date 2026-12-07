@@ -607,6 +607,11 @@ function App() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 value={password}
+                onPointerDown={(event) => {
+                  if (event.pointerType === "touch") {
+                    event.currentTarget.focus({ preventScroll: true });
+                  }
+                }}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter studio password"
                 required

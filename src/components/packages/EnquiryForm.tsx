@@ -291,9 +291,10 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
     </fieldset>
     {!saved && <p className="email-note">Both options save your enquiry for our team. WhatsApp opens a message for you to review and send. An enquiry does not confirm a booking.</p>}
     <div className="form-actions">
-      {!saved ? <button className="button teal" type="submit" disabled={submitting}>{submitting ? "Saving…" : <>Send enquiry <Arrow direction="right" /></>}</button> : <>
-        <button className="button whatsapp-btn" type="button" onClick={openWhatsApp}><SocialIcon network="whatsapp" /> WhatsApp draft</button>
-      </>}
+      {!saved ? <>
+        <button className="button whatsapp-btn" type="submit" data-channel="whatsapp" disabled={submitting}><SocialIcon network="whatsapp" /> Continue on WhatsApp</button>
+        <button className="button teal" type="submit" data-channel="website" disabled={submitting}>{submitting ? "Submitting..." : <>Submit enquiry <Arrow direction="right" /></>}</button>
+      </> : <button className="button whatsapp-btn" type="button" onClick={openWhatsApp}><SocialIcon network="whatsapp" /> Open WhatsApp</button>}
       {!saved && <button className="copy-button" type="button" onClick={copy}>Copy enquiry (does not save)</button>}
     </div>
     {error && <p className="form-status" role="alert">{error}</p>}

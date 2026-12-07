@@ -13,10 +13,25 @@ export function PackageDialog({
   onClose: () => void;
 }) {
   const { confirm, confirmationDialog } = useConfirmation();
+  const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 700px)").matches);
   const [dirty, setDirty] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   useEffect(() => { setDirty(false); }, [item?.id]);
   const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 700px)");
+    const update = () => setCompact(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!item) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [!!item]);
 
   useEffect(() => {
     if (item && dialog.current && !dialog.current.open) {
@@ -68,6 +83,7 @@ export function PackageDialog({
               </p>
 
               {item.price && <strong>{item.price}</strong>}
+              <details className="package-summary-details" open={!compact}><summary>Package details</summary>
               <p>{item.description}</p>
 
               {item.variants && <p>{item.variants}</p>}
@@ -81,6 +97,7 @@ export function PackageDialog({
               )}
 
               <p className="summary-context">{item.context}</p>
+              </details>
             </div>
           </div>
 
