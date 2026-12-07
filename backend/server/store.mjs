@@ -100,6 +100,16 @@ export function openStore(dbPath) {
         upsertSetting.run("seeded", "1");
       });
     },
+    replaceDefaultVideos(previous, replacements) {
+      transaction(() => {
+        const update = db.prepare("UPDATE content SET draft = ?, live = ?, revision = revision + 1 WHERE kind = 'videos' AND id = ? AND draft = ? AND live = ?");
+        previous.forEach((entry, index) => {
+          const oldBody = JSON.stringify(entry);
+          const body = JSON.stringify(replacements[index]);
+          update.run(body, body, entry.id, oldBody, oldBody);
+        });
+      });
+    },
     listPublic() {
       return list((kind) => listPublished.all(kind).map(({ live }) => JSON.parse(live)));
     },

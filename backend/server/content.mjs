@@ -1,5 +1,5 @@
 import { seedPackages } from "../../src/data/packages.ts";
-import { films } from "../../src/data/films.ts";
+import { films, legacyFilms } from "../../src/data/films.ts";
 import { getInstagramEmbed } from "../../src/utils/instagram.ts";
 import { getVideoSource, isVideoSource } from "../../src/utils/videoSource.ts";
 import { HttpError, requireObject } from "./http.mjs";
@@ -124,6 +124,8 @@ export function seedContent(store) {
     packages: seedPackages.map(({ id, ...fields }) => cleanDraft("packages", fields, id, true)),
     videos: films.map(({ id, ...fields }) => cleanDraft("videos", fields, id, true)),
   }));
+  store.replaceDefaultVideos(legacyFilms.map(({ id, ...fields }) => cleanDraft("videos", fields, id, true)),
+    films.map(({ id, ...fields }) => cleanDraft("videos", fields, id, true)));
 }
 
 export function requireRevision(value) {

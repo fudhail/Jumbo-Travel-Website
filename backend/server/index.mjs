@@ -3,6 +3,7 @@ import { existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { films } from "../../src/data/films.ts";
 import { createAuth, hashPassword } from "./auth.mjs";
 import { getConfig } from "./config.mjs";
 import { cleanDraft, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
@@ -139,7 +140,10 @@ export function createApplication(options = {}) {
       if (path.startsWith("/api/admin/")) return await admin(request, response, path, auth, store, config);
       if (path === "/api" || path.startsWith("/api/")) throw new HttpError(404, "API route was not found.");
       allowMethod(response, request.method, ["GET", "HEAD"]);
-      if (path.startsWith("/media/")) return await serveMedia(request, response, path.slice(7), config.mediaDir);
+      if (path.startsWith("/media/")) {
+        const bundled = films.some(film => path === film.src || path === film.poster);
+        return await serveMedia(request, response, path.slice(7), bundled ? join(config.distDir, "media") : config.mediaDir);
+      }
       await serveStatic(request, response, path, config.distDir);
     } catch (error) {
       if (response.destroyed) return;

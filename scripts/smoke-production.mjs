@@ -38,6 +38,14 @@ try {
   }
   const content = await (await fetch(base + '/api/content')).json();
   assert(content.packages.length > 0 && content.videos.length > 0);
+  for (const film of content.videos) {
+    assert(film.src?.endsWith('.mp4'));
+    const video = await fetch(base + film.src, { headers: { Range: 'bytes=0-31' } });
+    assert.equal(video.status, 206);
+    assert.equal(video.headers.get('content-type'), 'video/mp4');
+    assert.equal((await video.arrayBuffer()).byteLength, 32);
+    assert.equal((await fetch(base + film.poster, { method: 'HEAD' })).status, 200);
+  }
   assert.equal((await fetch(base + '/api/admin/content')).status, 401);
   for (const path of ['/delete/design-review/src/main.tsx', '/backend/.env', '/backend/data/content.sqlite', '/src/app/App.tsx']) {
     assert.equal((await fetch(base + path)).status, 404, path);
