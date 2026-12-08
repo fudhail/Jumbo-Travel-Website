@@ -51,6 +51,7 @@ type Library = Record<Kind, Entry[]>;
 
 const empty: Library = { packages: [], videos: [] };
 const labels: Record<Kind, string> = { packages: 'Packages', videos: 'Videos & stories' };
+const DEFAULT_CATEGORIES = ['Winter escapes', 'Family', 'Beach', 'City breaks', 'Cruises'];
 
 const fieldLabels: Record<string, string> = {
   title: 'Name',
@@ -143,6 +144,12 @@ function App() {
   const pendingRef = useRef(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'published' | 'draft' | 'modified'>('all');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [configuredCategories, setConfiguredCategories] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [managingCategories, setManagingCategories] = useState(false);
+  const [categoryDrafts, setCategoryDrafts] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [newCategory, setNewCategory] = useState('');
+  const [savingCategories, setSavingCategories] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -172,8 +179,14 @@ function App() {
   const current = selected && selected !== 'new' ? library[kind].find((item) => item.id === selected) : undefined;
 
   const refresh = useCallback(async () => {
-    const data = await request('/content');
+    const [data, categoryData] = await Promise.all([
+      request('/content'),
+      request('/categories').catch(() => null),
+    ]);
     setLibrary(data);
+    if (categoryData && Array.isArray(categoryData.categories) && categoryData.categories.length) {
+      setConfiguredCategories(categoryData.categories);
+    }
     return data as Library;
   }, []);
 
@@ -292,6 +305,8 @@ function App() {
     setDirty(false);
     setQuery('');
     setFilter('all');
+    setCategoryFilter('All');
+    setManagingCategories(false);
     setError('');
     setFieldErrors({});
     setNotice('');
@@ -662,21 +677,79 @@ function App() {
   const statusNames = { published: 'Live', draft: 'Draft', modified: 'Unpublished edits' } as const;
   const matchesStatus = (entry: Entry, targetFilter = filter) =>
     targetFilter === 'all' || (targetFilter === 'published' ? entry.status !== 'draft' : entry.status === targetFilter);
+  const matchesCategory = (entry: Entry) =>
+    kind !== 'packages' || categoryFilter === 'All' || (entry.draft as TravelPackage).category === categoryFilter;
   const filtered = list.filter(
-    (item) => matchesStatus(item) && Object.values(item.draft).join(' ').toLowerCase().includes(query.toLowerCase()),
+    (item) => matchesStatus(item) && matchesCategory(item) && Object.values(item.draft).join(' ').toLowerCase().includes(query.toLowerCase()),
   );
-  const page = pagination.forItems(filtered, kind + filter + query);
-  const canArrange = filter === 'all' && !query.trim();
+  const page = pagination.forItems(filtered, kind + filter + categoryFilter + query);
+  const canArrange = filter === 'all' && categoryFilter === 'All' && !query.trim();
   const categories = [
     ...new Set([
-      'Winter escapes',
-      'Family',
-      'Beach',
-      'City breaks',
-      'Cruises',
+      ...configuredCategories,
       ...library.packages.map((entry) => (entry.draft as TravelPackage).category).filter(Boolean),
     ]),
   ];
+
+  const openCategoryManager = () => {
+    setCategoryDrafts(configuredCategories);
+    setNewCategory('');
+    setManagingCategories((open) => !open);
+  };
+
+  const addCategoryDraft = () => {
+    const trimmed = newCategory.trim();
+    if (!trimmed) return;
+    if (trimmed.toLowerCase() === 'all') {
+      setError('All is reserved for the public filter bar.');
+      return;
+    }
+    if (categoryDrafts.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
+      setError(`"${trimmed}" is already in the category list.`);
+      return;
+    }
+    setError('');
+    setCategoryDrafts((old) => [...old, trimmed]);
+    setNewCategory('');
+  };
+
+  const moveCategoryDraft = (index: number, delta: number) => {
+    const next = index + delta;
+    if (next < 0 || next >= categoryDrafts.length) return;
+    setCategoryDrafts((old) => {
+      const copy = [...old];
+      [copy[index], copy[next]] = [copy[next], copy[index]];
+      return copy;
+    });
+  };
+
+  const renameCategoryDraft = (index: number, value: string) => {
+    setCategoryDrafts((old) => old.map((item, idx) => (idx === index ? value : item)));
+  };
+
+  const removeCategoryDraft = (index: number) => {
+    if (categoryDrafts.length <= 1) return;
+    setCategoryDrafts((old) => old.filter((_, idx) => idx !== index));
+  };
+
+  const saveCategories = async () => {
+    setSavingCategories(true);
+    setError('');
+    setNotice('');
+    try {
+      const saved = await request('/categories', json('PUT', { categories: categoryDrafts }));
+      setConfiguredCategories(saved.categories);
+      if (categoryFilter !== 'All' && !saved.categories.includes(categoryFilter)) {
+        setCategoryFilter('All');
+      }
+      setManagingCategories(false);
+      setNotice('Homepage filters and hero categories saved.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save categories.');
+    } finally {
+      setSavingCategories(false);
+    }
+  };
   const alreadyLive = current?.status === 'published' && !dirty;
   const liveCount = list.filter((x) => x.status !== 'draft').length;
   const draftCount = list.filter((x) => x.status === 'draft').length;
@@ -868,7 +941,7 @@ function App() {
             </div>
 
             <div className="filters-bar">
-              <div className="filters" aria-label="Filter by status">
+              <div className="filters">
                 {(['all', 'published', 'draft', 'modified'] as const).map((status) => (
                   <button
                     key={status}
@@ -881,19 +954,156 @@ function App() {
                   </button>
                 ))}
               </div>
-              {!canArrange && (
-                <button
-                  type="button"
-                  className="text-button reset-filter"
-                  onClick={() => {
-                    setFilter('all');
-                    setQuery('');
-                  }}
-                >
-                  Reset filters
-                </button>
-              )}
+              <div className="filters-actions">
+                {kind === 'packages' && (
+                  <button
+                    type="button"
+                    className={`secondary-btn filters-manage-btn${managingCategories ? ' is-open' : ''}`}
+                    aria-expanded={managingCategories}
+                    onClick={openCategoryManager}
+                  >
+                    Manage filters &amp; hero
+                  </button>
+                )}
+                {!canArrange && (
+                  <button
+                    type="button"
+                    className="text-button reset-filter"
+                    onClick={() => {
+                      setFilter('all');
+                      setCategoryFilter('All');
+                      setQuery('');
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
             </div>
+
+            {kind === 'packages' && (
+              <div className="filters category-filters" aria-label="Filter by holiday category">
+                {['All', ...categories].map((cat) => {
+                  const count =
+                    cat === 'All'
+                      ? list.length
+                      : list.filter((entry) => (entry.draft as TravelPackage).category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={categoryFilter === cat}
+                      className={categoryFilter === cat ? 'active' : ''}
+                      onClick={() => setCategoryFilter(cat)}
+                    >
+                      <span>{cat}</span>
+                      <small>{count}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {kind === 'packages' && managingCategories && (
+              <section className="category-manager" aria-label="Homepage category filters and hero chapters">
+                <div className="category-manager-head">
+                  <div>
+                    <strong>Homepage filters &amp; hero categories</strong>
+                    <p>Set the order and visible holiday filters used in the public filter bar and hero showcase.</p>
+                  </div>
+                  <div className="category-manager-actions">
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      disabled={savingCategories}
+                      onClick={() => setManagingCategories(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={savingCategories || categoryDrafts.length === 0}
+                      onClick={() => void saveCategories()}
+                    >
+                      {savingCategories ? 'Saving...' : 'Save filters'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="category-list">
+                  {categoryDrafts.map((item, index) => (
+                    <div className="category-row" key={index}>
+                      <span className="category-order-index">{index + 1}</span>
+                      <input
+                        type="text"
+                        value={item}
+                        maxLength={60}
+                        aria-label={`Category ${index + 1}`}
+                        onChange={(e) => renameCategoryDraft(index, e.target.value)}
+                      />
+                      <span className="category-count">
+                        {library.packages.filter((entry) => (entry.draft as TravelPackage).category.toLowerCase() === item.trim().toLowerCase()).length} pkgs
+                      </span>
+                      <div className="category-row-controls">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Move ${item} earlier`}
+                          disabled={index === 0 || savingCategories}
+                          onClick={() => moveCategoryDraft(index, -1)}
+                        >
+                          <OrderArrow up />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Move ${item} later`}
+                          disabled={index === categoryDrafts.length - 1 || savingCategories}
+                          onClick={() => moveCategoryDraft(index, 1)}
+                        >
+                          <OrderArrow up={false} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn danger"
+                          aria-label={`Remove ${item}`}
+                          disabled={categoryDrafts.length <= 1 || savingCategories}
+                          onClick={() => removeCategoryDraft(index)}
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="category-add-row">
+                  <input
+                    type="text"
+                    placeholder="Add a category (e.g. Honeymoon, Luxury, Safari)"
+                    value={newCategory}
+                    maxLength={60}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCategoryDraft();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="secondary-btn"
+                    disabled={!newCategory.trim() || savingCategories}
+                    onClick={addCategoryDraft}
+                  >
+                    <PlusIcon />
+                    <span>Add category</span>
+                  </button>
+                </div>
+              </section>
+            )}
 
             {loading ? (
               <div className="empty" role="status">
@@ -917,6 +1127,7 @@ function App() {
                     className="secondary-btn"
                     onClick={() => {
                       setFilter('all');
+                      setCategoryFilter('All');
                       setQuery('');
                     }}
                   >

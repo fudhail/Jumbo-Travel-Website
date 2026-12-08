@@ -13,12 +13,22 @@ const guidance: Record<string, { intro: string }> = {
   Cruises: { intro: "Compare sailings and give every stop room to surprise you. Our team can help you choose the itinerary and cabin that suit your group." },
 };
 
-export function HolidayCollection({ experience, packages, loading, error, onSelect }: {
-  experience: typeof experiences[number]; packages: TravelPackage[]; loading: boolean; error: string;
+export function HolidayCollection({ experience, categories, packages, loading, error, onSelect }: {
+  experience: { title: string; category: string; description: string };
+  categories: string[];
+  packages: TravelPackage[];
+  loading: boolean;
+  error: string;
   onSelect: (item: TravelPackage) => void;
 }) {
   const items = packages.filter(item => item.category === experience.category);
-  const details = guidance[experience.category];
+  const details = guidance[experience.category] ?? {
+    intro: `Explore curated ${experience.title.toLowerCase()} journeys arranged end to end by our travel advisors in Kuwait.`,
+  };
+  const collectionLinks = categories.map((cat) => {
+    const known = experiences.find((item) => item.category.toLowerCase() === cat.toLowerCase());
+    return { category: cat, title: known?.title ?? cat };
+  });
   useEffect(() => {
     const previous = document.title;
     document.title = `${experience.title} from Kuwait | Jumbo Travel`;
@@ -31,7 +41,7 @@ export function HolidayCollection({ experience, packages, loading, error, onSele
       <h1>{experience.title}<em> from Kuwait.</em></h1>
       <p>{details.intro}</p>
     </header>
-    <nav className="collection-nav" aria-label="Holiday collections">{experiences.map(item => <a key={item.category} href={`/holidays/${experienceSlug(item.category)}`} aria-current={item.category === experience.category ? "page" : undefined}>{item.title}</a>)}</nav>
+    <nav className="collection-nav" aria-label="Holiday collections">{collectionLinks.map(item => <a key={item.category} href={`/holidays/${experienceSlug(item.category)}`} aria-current={item.category === experience.category ? "page" : undefined}>{item.title}</a>)}</nav>
     <section aria-labelledby="collection-packages-heading" className="collection-results">
       <div className="collection-results-head"><h2 id="collection-packages-heading">{experience.category === "Cruises" && !loading && !error && items.length === 1 ? "Available cruise" : "Explore the collection"}</h2>{!loading && !error && <span>{items.length} {items.length === 1 ? "journey" : "journeys"}</span>}</div>
       {loading ? <LoadingCards kind="packages" /> : error ? <div role="status"><p>{error}</p><button className="button teal" onClick={() => window.location.reload()}>Try again</button></div> : items.length ? <div className="collection-grid">{items.map(item => <PackageCard key={item.id} item={item} onSelect={onSelect} />)}</div> : <p>No packages are listed in this collection right now. Tell our team what you have in mind and we can help you explore the options.</p>}

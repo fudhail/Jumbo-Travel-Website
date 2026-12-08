@@ -224,6 +224,21 @@ export function openStore(dbPath) {
         destinations: listDestinationsPublic(),
       }), false);
     },
+    getCategories(fallback) {
+      const saved = setting.get("package_categories")?.value;
+      if (!saved) return [...fallback];
+      try {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...fallback];
+      } catch {
+        return [...fallback];
+      }
+    },
+    setCategories(categories) {
+      transaction(() => {
+        upsertSetting.run("package_categories", JSON.stringify(categories));
+      });
+    },
     listDestinationsPublic,
     listDestinationsAdmin() {
       return listDestinations.all().map(adminEntry);

@@ -93,3 +93,21 @@ export async function loadContent(signal?: AbortSignal): Promise<PublishedConten
   if (!response.ok) throw new Error(`Travel content request failed (${response.status}).`);
   return parsePublishedContent(await response.json());
 }
+
+export function parseCategories(value: unknown): string[] {
+  if (!isRecord(value) || !Array.isArray(value.categories)) {
+    throw new Error("The published categories response is invalid.");
+  }
+  return value.categories
+    .filter((item): item is string => typeof item === "string" && item.trim().length > 0 && item.trim().toLowerCase() !== "all")
+    .map((item) => item.trim());
+}
+
+export async function loadCategories(signal?: AbortSignal): Promise<string[]> {
+  const response = await fetch("/api/categories", {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  if (!response.ok) throw new Error(`Travel categories request failed (${response.status}).`);
+  return parseCategories(await response.json());
+}

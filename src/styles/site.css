@@ -16,7 +16,7 @@
 .jumbo-app .filters button.active,.jumbo-app .filters button:hover{background:var(--navy);border-color:var(--navy);color:#fff}
 .jumbo-app .package-card{border-color:var(--line)}
 .jumbo-app .package-image{height:clamp(320px,24vw,390px)}
-.jumbo-app .badge{color:var(--navy);border-radius:5px}
+.jumbo-app .badge{color:#0e2536;border-radius:999px}
 .jumbo-app .package-bottom strong{color:var(--navy)}
 .jumbo-app .text-button{color:var(--orange)}
 .jumbo-app .video-section{color:#fff}
@@ -46,10 +46,10 @@
  color:var(--navy);
  --mobile-gutter:20px;
  --mobile-gap:16px;
- --section-blue:linear-gradient(135deg,var(--navy) 0%,#24478f 55%,#172b65 100%);
+ --section-blue:linear-gradient(135deg,#0b2638 0%,#103b54 55%,#081e2c 100%);
  --section-orange:linear-gradient(125deg,var(--orange) 0%,#bd3e20 55%,#ad351d 100%);
- --section-teal:linear-gradient(130deg,#075b78 0%,var(--teal) 55%,#074463 100%);
- --section-pale:linear-gradient(130deg,#f4f8fc 0%,#edf4fa 55%,#e7f0f8 100%);
+ --section-teal:linear-gradient(130deg,#084f69 0%,var(--teal) 55%,#073a52 100%);
+ --section-pale:linear-gradient(130deg,#f5f9fc 0%,#edf4fa 55%,#e7f0f8 100%);
 }
 .jumbo-app .video-section,.jumbo-app .site-footer{background:var(--section-blue)}
 .jumbo-app .contact-band{background:var(--section-orange)}
@@ -127,7 +127,7 @@
  .jumbo-app .film-card{flex-basis:82%}
  .jumbo-app .film-caption h3{font-size:25px}
  .jumbo-app .social-row a{flex-wrap:wrap;min-height:44px}
- .jumbo-app .experience-row{grid-template-columns:24px minmax(0,1fr) 44px;gap:12px;padding-block:22px}
+ .jumbo-app .experience-row{grid-template-columns:minmax(0,1fr) 44px;gap:12px;padding-block:22px}
  .jumbo-app .experience-row strong{font-size:18px;line-height:1.4}
  .jumbo-app .spotlight{margin-bottom:52px}
  .jumbo-app .spotlight-image{min-height:310px}

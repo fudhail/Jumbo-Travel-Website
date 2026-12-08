@@ -352,3 +352,24 @@ test("production requires a working deployment and protects public and staff res
     await app.close();
   }
 });
+
+test("staff can configure and persist homepage categories and filters", async (context) => {
+  const { api, login, reopen } = await fixture(context);
+  const cookie = await login();
+
+  const initial = (await api("/api/categories")).value;
+  assert.deepEqual(initial.categories, ["Winter escapes", "Family", "Beach", "City breaks", "Cruises"]);
+
+  await api("/api/admin/categories", { status: 401 });
+  await api("/api/admin/categories", { status: 400, method: "PUT", cookie, body: { categories: [] } });
+  await api("/api/admin/categories", { status: 400, method: "PUT", cookie, body: { categories: ["All", "Beach"] } });
+  await api("/api/admin/categories", { status: 400, method: "PUT", cookie, body: { categories: ["Beach", "beach"] } });
+
+  const updated = ["Honeymoon", "Beach", "Winter escapes", "Family"];
+  const saved = (await api("/api/admin/categories", { method: "PUT", cookie, body: { categories: updated } })).value;
+  assert.deepEqual(saved.categories, updated);
+
+  await reopen();
+  assert.deepEqual((await api("/api/categories")).value.categories, updated);
+  assert.deepEqual((await api("/api/admin/categories", { cookie })).value.categories, updated);
+});

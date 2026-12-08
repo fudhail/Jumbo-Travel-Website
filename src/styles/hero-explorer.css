@@ -272,8 +272,8 @@
   margin-top: 3px;
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: .08em;
-  color: rgb(255 255 255 / .8);
+  letter-spacing: .06em;
+  color: rgb(255 255 255 / .84);
 }
 
 .hero-explorer__socials {
@@ -464,6 +464,7 @@
   }
 
   .hero-switcher__btn {
+    flex: none;
     min-height: 32px;
     padding: 5px 10px;
     font-size: 11px;

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { films } from "../../src/data/films.ts";
 import { createAuth, hashPassword } from "./auth.mjs";
 import { getConfig } from "./config.mjs";
-import { cleanDraft, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
+import { cleanCategories, cleanDraft, defaultCategories, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
 import { cleanDestination, seedDestinations } from "./destinations.mjs";
 import { cleanEnquiry, cleanEnquiryUpdate, createEnquiryRateLimiter, enquiryId, enquiryQuery, enquiryRetryAfter } from "./enquiries.mjs";
 import { HttpError, json, readJson, requestPath, requireOrigin } from "./http.mjs";
@@ -79,6 +79,14 @@ async function admin(request, response, path, auth, store, config) {
   if (path === "/api/admin/content") {
     allowMethod(response, method, ["GET"]);
     return json(response, 200, store.listAdmin());
+  }
+  if (path === "/api/admin/categories") {
+    allowMethod(response, method, ["GET", "PUT"]);
+    if (method === "GET") return json(response, 200, { categories: store.getCategories(defaultCategories) });
+    const body = await readJson(request);
+    const categories = cleanCategories(body.categories);
+    store.setCategories(categories);
+    return json(response, 200, { ok: true, categories });
   }
   if (path === "/api/admin/media") {
     allowMethod(response, method, ["POST"]);
@@ -167,6 +175,10 @@ export function createApplication(options = {}) {
       if (path === "/api/content") {
         allowMethod(response, request.method, ["GET"]);
         return json(response, 200, store.listPublic());
+      }
+      if (path === "/api/categories") {
+        allowMethod(response, request.method, ["GET"]);
+        return json(response, 200, { categories: store.getCategories(defaultCategories) });
       }
       if (path === "/api/enquiries") {
         allowMethod(response, request.method, ["POST"]);

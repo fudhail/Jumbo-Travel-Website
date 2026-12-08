@@ -105,10 +105,7 @@ export function Header() {
                 <a
                   key={href}
                   href={`${homePrefix}${href}`}
-                  className={[
-                    isActive && "is-active",
-                    (id === "films" || id === "experiences") && "mobile-only-link",
-                  ].filter(Boolean).join(" ") || undefined}
+                  className={isActive ? "is-active" : undefined}
                   aria-current={isActive ? "location" : undefined}
                   onClick={() => {
                     setMenuOpen(false);

@@ -1,5 +1,7 @@
-import { seedPackages } from "../../src/data/packages.ts";
+import { categories as defaultFilterOrder, seedPackages } from "../../src/data/packages.ts";
 import { films, legacyFilms } from "../../src/data/films.ts";
+
+export const defaultCategories = defaultFilterOrder.filter((item) => item.toLowerCase() !== "all");
 import { getInstagramEmbed } from "../../src/utils/instagram.ts";
 import { getVideoSource, isVideoSource } from "../../src/utils/videoSource.ts";
 import { HttpError, requireObject } from "./http.mjs";
@@ -142,4 +144,26 @@ export function requireOrder(value) {
     throw new HttpError(400, "ids must be a list of unique content IDs.");
   }
   return value;
+}
+
+export function cleanCategories(value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 20) {
+    throw new HttpError(400, "Choose between 1 and 20 holiday categories.");
+  }
+  const seen = new Set();
+  const list = [];
+  for (const item of value) {
+    const cleaned = cleanText(item, "categories", 60);
+    if (!cleaned) throw new HttpError(400, "Category names cannot be blank.");
+    const normalized = cleaned.toLowerCase();
+    if (normalized === "all") {
+      throw new HttpError(400, "All is reserved for the public filter bar.");
+    }
+    if (seen.has(normalized)) {
+      throw new HttpError(400, `Duplicate category: ${cleaned}.`);
+    }
+    seen.add(normalized);
+    list.push(cleaned);
+  }
+  return list;
 }

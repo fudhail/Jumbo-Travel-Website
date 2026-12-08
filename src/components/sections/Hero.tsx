@@ -1,16 +1,39 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Arrow, ArrowDownIcon, CompassIcon, GlobeIcon, MapPinIcon, PlaneIcon, PlayIcon, SocialIcon } from "../ui/Icon";
+import { categories as defaultFilterList } from "../../data/packages";
 import { experienceSlug } from "../../data/experiences";
 import { images } from "../../data/images";
 import { SOCIAL_LINKS } from "../../config/site";
+import type { TravelPackage } from "../../types/travel";
 import { MorphBackdrop, type MorphSlide } from "../ui/MorphBackdrop";
 import "../../styles/hero-refresh.css";
 import "../../styles/hero-explorer.css";
 import "../../styles/hero-horizon.css";
 import "../../styles/hero-vista.css";
 import "../../styles/hero-summit.css";
+import "../../styles/hero-cascade.css";
 
-type HeroVariant = "1" | "2" | "3" | "4" | "5";
+type HeroVariant = "1" | "2" | "3" | "4" | "5" | "6";
+
+type HeroProps = {
+  categories?: string[];
+  packages?: TravelPackage[];
+  onSelectCategory?: (category: string) => void;
+};
+
+type CategoryChapter = {
+  id: string;
+  badge: string;
+  headingLead: string;
+  headingLight: string;
+  description: string;
+  backdrop: string;
+  thumb: string;
+  title: string;
+  subtitle: string;
+  caption: string;
+  category: string;
+};
 
 const STORAGE_KEY = "jumbo-hero-variant";
 
@@ -19,93 +42,6 @@ const sizedImage = (src: string, width: number) => {
   url.searchParams.set("w", String(width));
   return url.href;
 };
-
-const explorerSlides = [
-  {
-    id: "aerial-island",
-    kicker: "Explore",
-    title: "Tropical Islands",
-    region: "Azure Lagoons",
-    description:
-      "Clear shallow coral lagoons, quiet white-sand bays, and unhurried days shaped around your rhythm.",
-    image: "/images/hero/aerial-island.webp",
-    mobileImage: "/images/hero/aerial-island-960.webp",
-    cardPosition: "center center",
-    cardLabel: "Islands",
-    category: "Beach",
-    cta: "Explore beach holidays",
-  },
-  {
-    id: "sunrise-ridge",
-    kicker: "Explore",
-    title: "Highland Sunrises",
-    region: "Volcanic Peaks",
-    description:
-      "Golden light above the clouds, scenic mountain routes, and memorable escapes with guided transfers.",
-    image: "/images/hero/sunrise-ridge.webp",
-    mobileImage: "/images/hero/sunrise-ridge-960.webp",
-    cardPosition: "center center",
-    cardLabel: "Summits",
-    category: "Winter escapes",
-    cta: "Explore mountain escapes",
-  },
-  {
-    id: "alpine-valley",
-    kicker: "Explore",
-    title: "Alpine Lakes",
-    region: "Green Valleys",
-    description:
-      "Crisp blue skies, emerald pine meadows, and mirror-still alpine lakes curated for slow summer days.",
-    image: "/images/hero/alpine-valley.webp",
-    mobileImage: "/images/hero/alpine-valley-960.webp",
-    cardPosition: "center center",
-    cardLabel: "Alps",
-    category: "City breaks",
-    cta: "Explore scenic escapes",
-  },
-  {
-    id: "coastal",
-    kicker: "Explore",
-    title: "Mediterranean",
-    region: "Sunlit Coasts",
-    description:
-      "Sun-drenched terraces above sapphire bays, small coastal villages, and warm harbour evenings.",
-    image: "/images/hero/coastal-journey.webp",
-    mobileImage: "/images/hero/coastal-journey-960.webp",
-    cardPosition: "80% 42%",
-    cardLabel: "Coastal",
-    category: "Beach",
-    cta: "Explore coastal trips",
-  },
-  {
-    id: "maldives",
-    kicker: "Explore",
-    title: "Maldives",
-    region: "Indian Ocean",
-    description:
-      "Overwater calm, reef snorkelling at sunrise, and resort stays arranged from Kuwait end to end.",
-    image: sizedImage(images.maldives, 1800),
-    mobileImage: sizedImage(images.maldives, 960),
-    cardPosition: "center center",
-    cardLabel: "Maldives",
-    category: "Beach",
-    cta: "Explore Maldives",
-  },
-  {
-    id: "switzerland",
-    kicker: "Explore",
-    title: "Switzerland",
-    region: "Scenic Rail",
-    description:
-      "Panoramic mountain trains, lakeside towns, and cool summer peaks planned around your pace.",
-    image: sizedImage(images.switzerland, 1800),
-    mobileImage: sizedImage(images.switzerland, 960),
-    cardPosition: "center center",
-    cardLabel: "Swiss Rail",
-    category: "Family",
-    cta: "Explore rail & lakes",
-  },
-] as const;
 
 const horizonChapters = [
   {
@@ -220,22 +156,30 @@ const vistaChapters = [
   },
 ] as const;
 
-const summitChapters = [
-  {
-    id: "summit-ridge",
+const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" | "title">> = {
+  "winter escapes": {
     badge: "Golden Horizons",
     headingLead: "Golden horizons,",
     headingLight: "everywhere you go.",
     description:
-      "Handpicked mountain lodges, sunrise routes, and unhurried stays tailored with personal care in Kuwait.",
+      "Handpicked mountain lodges, sunrise routes, and unhurried winter stays tailored with personal care in Kuwait.",
     backdrop: "/images/hero/sunrise-ridge.webp",
     thumb: "/images/hero/sunrise-ridge-960.webp",
-    title: "Sunrise Lookouts",
     subtitle: "Highland retreats",
-    category: "Winter escapes",
+    caption: "Crisp highland air, scenic mountain passes, and warm boutique stays arranged end to end.",
   },
-  {
-    id: "summit-island",
+  family: {
+    badge: "Family Journeys",
+    headingLead: "Fresh air,",
+    headingLight: "shared together.",
+    description:
+      "Connected rooms, scenic rail passes, theme parks, and unhurried family itineraries planned cleanly from day one.",
+    backdrop: "/images/hero/alpine-valley.webp",
+    thumb: "/images/hero/alpine-valley-960.webp",
+    subtitle: "Family & valleys",
+    caption: "Relaxed schedules built around families, with direct flights, transfers, and handpicked stays.",
+  },
+  beach: {
     badge: "Sunny Escapes",
     headingLead: "Blue waters,",
     headingLight: "unhurried mornings.",
@@ -243,49 +187,87 @@ const summitChapters = [
       "Turquoise coral reefs, quiet sandy islands, and coastal resorts shaped around families and couples.",
     backdrop: "/images/hero/aerial-island.webp",
     thumb: "/images/hero/aerial-island-960.webp",
-    title: "Tropical Islands",
     subtitle: "Clear lagoons",
-    category: "Beach",
+    caption: "Direct reef access, warm shallow bays, and sunlit beachfront villas shaped around your pace.",
   },
-  {
-    id: "summit-alpine",
-    badge: "Mountain Valleys",
-    headingLead: "Fresh air,",
-    headingLight: "farther afield.",
-    description:
-      "Wildflower alpine passes, panoramic scenic trains, and cool summer valley retreats arranged around you.",
-    backdrop: "/images/hero/alpine-valley.webp",
-    thumb: "/images/hero/alpine-valley-960.webp",
-    title: "Alpine Lakes",
-    subtitle: "Scenic valleys",
-    category: "Family",
-  },
-  {
-    id: "summit-coastal",
-    badge: "Sunlit Coasts",
+  "city breaks": {
+    badge: "Sunlit Cities",
     headingLead: "Go somewhere",
     headingLight: "unforgettable.",
     description:
-      "Sun-drenched Mediterranean terraces, harbour towns, and relaxed coastal journeys from Kuwait to the world.",
+      "Walkable historic quarters, waterfront dining, and handpicked hotels across Europe, Türkiye, and beyond.",
     backdrop: "/images/hero/coastal-journey.webp",
     thumb: "/images/hero/coastal-journey-960.webp",
-    title: "Coastal Routes",
-    subtitle: "Harbour stays",
-    category: "Cruises",
+    subtitle: "Harbour & culture",
+    caption: "Central stays close to neighbourhoods, galleries, and waterfront cafés at your own rhythm.",
   },
-] as const;
+  cruises: {
+    badge: "Days at Sea",
+    headingLead: "Make the way",
+    headingLight: "the destination.",
+    description:
+      "Wake up to new harbours and open horizons, with cabin selection, ports, and flights coordinated smoothly.",
+    backdrop: sizedImage(images.santorini, 1800),
+    thumb: sizedImage(images.cruise, 960),
+    subtitle: "Multi-stop voyages",
+    caption: "Family cruise sailings and Mediterranean voyages with transfers and cabin planning handled.",
+  },
+};
+
+const FALLBACK_BACKDROPS = [
+  { backdrop: "/images/hero/aerial-island.webp", thumb: "/images/hero/aerial-island-960.webp" },
+  { backdrop: "/images/hero/alpine-valley.webp", thumb: "/images/hero/alpine-valley-960.webp" },
+  { backdrop: "/images/hero/sunrise-ridge.webp", thumb: "/images/hero/sunrise-ridge-960.webp" },
+  { backdrop: "/images/hero/coastal-journey.webp", thumb: "/images/hero/coastal-journey-960.webp" },
+];
+
+function buildCategoryChapters(categories: string[], packages: TravelPackage[]): CategoryChapter[] {
+  const activeNames = categories.filter((item) => item.trim() && item.trim().toLowerCase() !== "all");
+  const list = activeNames.length ? activeNames : defaultFilterList.filter((item) => item !== "All");
+  return list.map((categoryName, index) => {
+    const key = categoryName.trim().toLowerCase();
+    const preset = CATEGORY_VISUALS[key];
+    const pkg = packages.find((item) => item.category.trim().toLowerCase() === key);
+    const fallback = FALLBACK_BACKDROPS[index % FALLBACK_BACKDROPS.length];
+    if (preset) {
+      return {
+        id: `cat-${experienceSlug(categoryName) || index}`,
+        title: categoryName,
+        category: categoryName,
+        ...preset,
+      };
+    }
+    return {
+      id: `cat-${experienceSlug(categoryName) || index}`,
+      badge: categoryName,
+      headingLead: `${categoryName},`,
+      headingLight: "tailored around you.",
+      description:
+        pkg?.description ||
+        `Curated ${categoryName.toLowerCase()} journeys arranged from Kuwait with flights, stays, and personal support.`,
+      backdrop: pkg?.image || fallback.backdrop,
+      thumb: pkg?.image || fallback.thumb,
+      title: categoryName,
+      subtitle: pkg?.destination || "Curated holidays",
+      caption:
+        pkg?.description ||
+        `Handpicked ${categoryName.toLowerCase()} itineraries planned to match your pace from Kuwait.`,
+      category: categoryName,
+    };
+  });
+}
 
 function readInitialVariant(): HeroVariant {
-  if (typeof window === "undefined") return "5";
+  if (typeof window === "undefined") return "6";
   const param = new URLSearchParams(window.location.search).get("hero");
-  if (param === "1" || param === "2" || param === "3" || param === "4" || param === "5") return param;
+  if (param === "1" || param === "2" || param === "3" || param === "4" || param === "5" || param === "6") return param;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "1" || saved === "2" || saved === "3" || saved === "4" || saved === "5") return saved;
+    if (saved === "1" || saved === "2" || saved === "3" || saved === "4" || saved === "5" || saved === "6") return saved;
   } catch {
     // Ignore restricted storage contexts.
   }
-  return "5";
+  return "6";
 }
 
 function CoastalHero() {
@@ -331,12 +313,6 @@ function CoastalHero() {
   );
 }
 
-const explorerMorphSlides: MorphSlide[] = explorerSlides.map((slide) => ({
-  id: slide.id,
-  image: slide.image,
-  position: [0.5, 0.45],
-}));
-
 const horizonMorphSlides: MorphSlide[] = horizonChapters.map((chapter) => ({
   id: chapter.id,
   image: chapter.image,
@@ -355,30 +331,54 @@ const vistaPortalSlides: MorphSlide[] = vistaChapters.map((chapter) => ({
   position: [0.5, 0.45],
 }));
 
-const summitMorphSlides: MorphSlide[] = summitChapters.map((chapter) => ({
-  id: chapter.id,
-  image: chapter.backdrop,
-  position: [0.5, 0.42],
-}));
+function ExplorerHero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
+  const slides = useMemo(() => {
+    const categoryChapters = buildCategoryChapters(categories, packages);
+    return categoryChapters.map((chapter) => ({
+      id: chapter.id,
+      kicker: "Explore",
+      title: chapter.title,
+      region: chapter.subtitle,
+      description: chapter.description,
+      image: chapter.backdrop,
+      mobileImage: chapter.thumb,
+      cardLabel: chapter.title,
+      category: chapter.category,
+      cta: `Explore ${chapter.title.toLowerCase()}`,
+    }));
+  }, [categories, packages]);
 
-function ExplorerHero() {
+  const morphSlides = useMemo<MorphSlide[]>(
+    () =>
+      slides.map((slide) => ({
+        id: slide.id,
+        image: slide.image,
+        position: [0.5, 0.45],
+      })),
+    [slides],
+  );
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    setActiveIndex((current) => (current >= slides.length ? 0 : current));
+  }, [slides.length]);
 
   useEffect(() => {
     if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % explorerSlides.length);
+      setActiveIndex((current) => (current + 1) % slides.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [paused, activeIndex]);
+  }, [paused, activeIndex, slides.length]);
 
-  const active = explorerSlides[activeIndex];
-  const visibleOffsets = [0, 1, 2];
+  const active = slides[activeIndex] ?? slides[0];
+  const visibleOffsets = slides.length >= 3 ? [0, 1, 2] : slides.map((_, idx) => idx);
 
   const moveBy = (delta: number) => {
-    setActiveIndex((current) => (current + delta + explorerSlides.length) % explorerSlides.length);
+    setActiveIndex((current) => (current + delta + slides.length) % slides.length);
   };
 
   return (
@@ -395,7 +395,7 @@ function ExplorerHero() {
     >
       <MorphBackdrop
         className="hero-explorer__backdrops"
-        slides={explorerMorphSlides}
+        slides={morphSlides}
         activeIndex={activeIndex}
       />
 
@@ -408,7 +408,13 @@ function ExplorerHero() {
             <div className="hero-explorer__actions">
               <a
                 className="hero-explorer__cta"
-                href={`/holidays/${experienceSlug(active.category)}`}
+                href="#holidays"
+                onClick={(event) => {
+                  if (onSelectCategory) {
+                    event.preventDefault();
+                    onSelectCategory(active.category);
+                  }
+                }}
               >
                 <span>{active.cta}</span>
                 <Arrow direction="right" />
@@ -436,14 +442,14 @@ function ExplorerHero() {
               <Arrow direction="right" />
             </button>
             <span className="hero-explorer__counter" aria-live="polite">
-              {String(activeIndex + 1).padStart(2, "0")} / {String(explorerSlides.length).padStart(2, "0")}
+              {String(activeIndex + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
             </span>
           </div>
 
           <div className="hero-explorer__cards">
             {visibleOffsets.map((offset) => {
-              const index = (activeIndex + offset) % explorerSlides.length;
-              const slide = explorerSlides[index];
+              const index = (activeIndex + offset) % slides.length;
+              const slide = slides[index];
               const featured = offset === 0;
               return (
                 <button
@@ -454,11 +460,7 @@ function ExplorerHero() {
                   aria-label={`Preview ${slide.title}`}
                   onClick={() => setActiveIndex(index)}
                 >
-                  <img
-                    src={slide.mobileImage}
-                    style={{ objectPosition: slide.cardPosition }}
-                    alt=""
-                  />
+                  <img src={slide.mobileImage} alt="" />
                   <span className="hero-explorer__card-scrim" aria-hidden="true" />
                   <span className="hero-explorer__card-label">
                     {slide.cardLabel}
@@ -711,20 +713,34 @@ function VistaHero() {
   );
 }
 
-function SummitHero() {
+function SummitHero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
+  const chapters = useMemo(() => buildCategoryChapters(categories, packages), [categories, packages]);
+  const morphSlides = useMemo<MorphSlide[]>(
+    () =>
+      chapters.map((chapter) => ({
+        id: chapter.id,
+        image: chapter.backdrop,
+        position: [0.5, 0.42],
+      })),
+    [chapters],
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    setActiveIndex((current) => (current >= chapters.length ? 0 : current));
+  }, [chapters.length]);
 
   useEffect(() => {
     if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % summitChapters.length);
+      setActiveIndex((current) => (current + 1) % chapters.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [paused, activeIndex]);
+  }, [paused, activeIndex, chapters.length]);
 
-  const active = summitChapters[activeIndex];
+  const active = chapters[activeIndex] ?? chapters[0];
 
   return (
     <section
@@ -740,7 +756,7 @@ function SummitHero() {
     >
       <MorphBackdrop
         className="hero-summit__backdrops"
-        slides={summitMorphSlides}
+        slides={morphSlides}
         activeIndex={activeIndex}
       />
 
@@ -753,8 +769,17 @@ function SummitHero() {
           <p key={`${active.id}-lead`} className="hero-summit__lead">
             {active.description}
           </p>
-          <a className="hero-summit__cta" href="#holidays">
-            <span>Plan your journey</span>
+          <a
+            className="hero-summit__cta"
+            href="#holidays"
+            onClick={(event) => {
+              if (onSelectCategory) {
+                event.preventDefault();
+                onSelectCategory(active.category);
+              }
+            }}
+          >
+            <span>Explore {active.category.toLowerCase()}</span>
             <span className="hero-summit__cta-badge" aria-hidden="true">
               <Arrow />
             </span>
@@ -780,7 +805,7 @@ function SummitHero() {
           </div>
 
           <div className="hero-summit__cards">
-            {summitChapters.map((chapter, index) => {
+            {chapters.map((chapter, index) => {
               const isActive = index === activeIndex;
               return (
                 <button
@@ -806,7 +831,153 @@ function SummitHero() {
   );
 }
 
-export function Hero() {
+function CascadeHero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
+  const chapters = useMemo(() => buildCategoryChapters(categories, packages), [categories, packages]);
+  const morphSlides = useMemo<MorphSlide[]>(
+    () =>
+      chapters.map((chapter) => ({
+        id: chapter.id,
+        image: chapter.backdrop,
+        position: [0.5, 0.42],
+      })),
+    [chapters],
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setActiveIndex((current) => (current >= chapters.length ? 0 : current));
+  }, [chapters.length]);
+
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % chapters.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [paused, activeIndex, chapters.length]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const activeTile = track?.children[activeIndex] as HTMLElement | undefined;
+    if (!track || !activeTile) return;
+    const targetLeft = activeTile.offsetLeft - track.clientWidth / 2 + activeTile.offsetWidth / 2;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    track.scrollTo({
+      left: Math.max(0, Math.min(maxScroll, targetLeft)),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [activeIndex, chapters.length]);
+
+  const active = chapters[activeIndex] ?? chapters[0];
+
+  const handleExplore = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (onSelectCategory) {
+      event.preventDefault();
+      onSelectCategory(active.category);
+    }
+  };
+
+  return (
+    <section
+      className="hero hero-cascade"
+      id="top"
+      aria-labelledby="hero-title"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+      }}
+    >
+      <MorphBackdrop
+        className="hero-cascade__backdrops"
+        slides={morphSlides}
+        activeIndex={activeIndex}
+      />
+
+      <div className="hero-cascade__overlay">
+        <div className="hero-cascade__center">
+          <span className="hero-cascade__eyebrow">{active.badge}</span>
+          <h1 id="hero-title" key={active.id}>
+            {active.headingLead}
+            <span>{active.headingLight}</span>
+          </h1>
+          <p key={`${active.id}-lead`} className="hero-cascade__lead">
+            {active.description}
+          </p>
+          <a className="hero-cascade__cta" href="#holidays" onClick={handleExplore}>
+            <span>Explore {active.category.toLowerCase()}</span>
+            <span className="hero-cascade__cta-badge" aria-hidden="true">
+              <Arrow />
+            </span>
+          </a>
+        </div>
+
+        <div className="hero-cascade__lower">
+          <div className="hero-cascade__glass">
+            <div className="hero-cascade__trust">
+              <div className="hero-cascade__avatars" aria-hidden="true">
+                <img className="hero-cascade__avatar" src="/images/hero/coastal-journey-960.webp" alt="" />
+                <img className="hero-cascade__avatar" src="/images/hero/alpine-valley-960.webp" alt="" />
+                <img className="hero-cascade__avatar" src="/images/hero/aerial-island-960.webp" alt="" />
+                <span className="hero-cascade__avatar-badge">70s</span>
+              </div>
+              <span className="hero-cascade__trust-text">Kuwait · Since 1970s</span>
+            </div>
+
+            <p>
+              Travel through sunlit coastlines, mountain peaks, and tailored stays shaped around you in Kuwait.
+            </p>
+
+            <a className="hero-cascade__glass-actions" href="#holidays" onClick={handleExplore}>
+              <span className="hero-cascade__pill-btn">Book now</span>
+              <span className="hero-cascade__circle-btn" aria-hidden="true">
+                <Arrow />
+              </span>
+            </a>
+          </div>
+
+          <div ref={trackRef} className="hero-cascade__track" role="group" aria-label="Holiday categories">
+            {chapters.map((chapter, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={chapter.id}
+                  type="button"
+                  className={`hero-cascade__tile${isActive ? " is-active" : ""}`}
+                  aria-pressed={isActive}
+                  aria-label={`Select ${chapter.title}`}
+                  onClick={() => setActiveIndex(index)}
+                >
+                  <span className="hero-cascade__tile-media">
+                    <img src={chapter.thumb} alt="" />
+                    {!isActive && (
+                      <>
+                        <span className="hero-cascade__tile-scrim" aria-hidden="true" />
+                        <span className="hero-cascade__tile-label">{chapter.title}</span>
+                      </>
+                    )}
+                  </span>
+                  {isActive && (
+                    <span className="hero-cascade__tile-caption">
+                      <strong>{chapter.title}</strong>
+                      <span>{chapter.caption}</span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Hero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
   const [variant, setVariant] = useState<HeroVariant>(readInitialVariant);
 
   function chooseVariant(next: HeroVariant) {
@@ -826,17 +997,19 @@ export function Hero() {
       {variant === "1" ? (
         <CoastalHero />
       ) : variant === "2" ? (
-        <ExplorerHero />
+        <ExplorerHero categories={categories} packages={packages} onSelectCategory={onSelectCategory} />
       ) : variant === "3" ? (
         <HorizonHero />
       ) : variant === "4" ? (
         <VistaHero />
+      ) : variant === "5" ? (
+        <SummitHero categories={categories} packages={packages} onSelectCategory={onSelectCategory} />
       ) : (
-        <SummitHero />
+        <CascadeHero categories={categories} packages={packages} onSelectCategory={onSelectCategory} />
       )}
 
       <div className="hero-switcher" role="group" aria-label="Hero style selector">
-        {(["1", "2", "3", "4", "5"] as const).map((id) => (
+        {(["1", "2", "3", "4", "5", "6"] as const).map((id) => (
           <button
             key={id}
             type="button"

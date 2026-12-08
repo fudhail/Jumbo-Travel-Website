@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePublishedContent } from "../src/services/packages.ts";
+import { parseCategories, parsePublishedContent } from "../src/services/packages.ts";
 import { seedPackages } from "../src/data/packages.ts";
 import { films } from "../src/data/films.ts";
 import { destinations } from "../src/data/destinations.ts";
@@ -55,4 +55,9 @@ test("published API accepts the backend's current seed snapshots", () => {
     videos: films,
     destinations,
   });
+});
+
+test("published categories reject invalid shapes and reserved All filter", () => {
+  assert.deepEqual(parseCategories({ categories: [" Beach ", "All", "", "Family"] }), ["Beach", "Family"]);
+  assert.throws(() => parseCategories({ categories: "Beach" }));
 });
