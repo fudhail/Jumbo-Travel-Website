@@ -222,6 +222,17 @@ const FALLBACK_BACKDROPS = [
   { backdrop: "/images/hero/coastal-journey.webp", thumb: "/images/hero/coastal-journey-960.webp" },
 ];
 
+function categoryImageFor(category: string, categoryImages: Record<string, string>): string | undefined {
+  const key = category.trim().toLowerCase();
+  return Object.entries(categoryImages).find(([name, image]) =>
+    name.trim().toLowerCase() === key && image.trim().length > 0,
+  )?.[1];
+}
+
+function firstCategoryImage(categories: string[], categoryImages: Record<string, string>): string | undefined {
+  return categories.map((category) => categoryImageFor(category, categoryImages)).find(Boolean);
+}
+
 function buildCategoryChapters(
   categories: string[],
   packages: TravelPackage[],
@@ -233,7 +244,7 @@ function buildCategoryChapters(
     const key = categoryName.trim().toLowerCase();
     const preset = CATEGORY_VISUALS[key];
     const pkg = packages.find((item) => item.category.trim().toLowerCase() === key);
-    const categoryImage = categoryImages[categoryName];
+    const categoryImage = categoryImageFor(categoryName, categoryImages);
     const fallback = FALLBACK_BACKDROPS[index % FALLBACK_BACKDROPS.length];
     if (preset) {
       return {
@@ -277,16 +288,17 @@ function readInitialVariant(): HeroVariant {
   return "6";
 }
 
-function CoastalHero() {
+function CoastalHero({ categories = [], categoryImages = {} }: HeroProps) {
+  const customImage = firstCategoryImage(categories, categoryImages);
   return (
     <section className="hero hero-refresh" id="top" aria-labelledby="hero-title">
       <div className="hero-refresh__scene">
         <img
           className="hero-refresh__photo"
-          src="/images/hero/coastal-journey.webp"
-          srcSet="/images/hero/coastal-journey-960.webp 960w, /images/hero/coastal-journey.webp 1536w"
+          src={customImage || "/images/hero/coastal-journey.webp"}
+          srcSet={customImage ? undefined : "/images/hero/coastal-journey-960.webp 960w, /images/hero/coastal-journey.webp 1536w"}
           sizes="(max-width: 600px) calc(100vw - 24px), calc(100vw - 64px)"
-          alt="A traveller looking out over a sunlit turquoise coast"
+          alt={customImage ? "" : "A traveller looking out over a sunlit turquoise coast"}
           fetchPriority="high"
           width={1536}
           height={1024}
@@ -319,24 +331,6 @@ function CoastalHero() {
     </section>
   );
 }
-
-const horizonMorphSlides: MorphSlide[] = horizonChapters.map((chapter) => ({
-  id: chapter.id,
-  image: chapter.image,
-  position: [0.65, 0.42],
-}));
-
-const vistaMorphSlides: MorphSlide[] = vistaChapters.map((chapter) => ({
-  id: chapter.id,
-  image: chapter.backdrop,
-  position: [0.5, 0.45],
-}));
-
-const vistaPortalSlides: MorphSlide[] = vistaChapters.map((chapter) => ({
-  id: `${chapter.id}-portal`,
-  image: chapter.portalImage,
-  position: [0.5, 0.45],
-}));
 
 function ExplorerHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
   const slides = useMemo(() => {
@@ -497,7 +491,22 @@ function ExplorerHero({ categories = [], categoryImages = {}, packages = [], onS
   );
 }
 
-function HorizonHero() {
+function HorizonHero({ categoryImages = {} }: HeroProps) {
+  const chapters = useMemo(
+    () => horizonChapters.map((chapter) => ({
+      ...chapter,
+      image: categoryImageFor(chapter.category, categoryImages) || chapter.image,
+    })),
+    [categoryImages],
+  );
+  const morphSlides = useMemo<MorphSlide[]>(
+    () => chapters.map((chapter) => ({
+      id: chapter.id,
+      image: chapter.image,
+      position: [0.65, 0.42],
+    })),
+    [chapters],
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -505,12 +514,12 @@ function HorizonHero() {
     if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % horizonChapters.length);
+      setActiveIndex((current) => (current + 1) % chapters.length);
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [paused, activeIndex]);
+  }, [paused, activeIndex, chapters.length]);
 
-  const active = horizonChapters[activeIndex];
+  const active = chapters[activeIndex];
 
   return (
     <section
@@ -527,7 +536,7 @@ function HorizonHero() {
       <div className="hero-horizon__frame">
         <MorphBackdrop
           className="hero-horizon__backdrops"
-          slides={horizonMorphSlides}
+          slides={morphSlides}
           activeIndex={activeIndex}
         />
 
@@ -557,7 +566,7 @@ function HorizonHero() {
 
         <div className="hero-horizon__cutout">
           <div className="hero-horizon__tiles">
-            {horizonChapters.map((chapter, index) => {
+            {chapters.map((chapter, index) => {
               const isActive = index === activeIndex;
               return (
                 <div
@@ -604,7 +613,30 @@ function HorizonHero() {
   );
 }
 
-function VistaHero() {
+function VistaHero({ categoryImages = {} }: HeroProps) {
+  const chapters = useMemo(
+    () => vistaChapters.map((chapter) => {
+      const image = categoryImageFor(chapter.category, categoryImages);
+      return image ? { ...chapter, backdrop: image, portalImage: image, thumbImage: image } : chapter;
+    }),
+    [categoryImages],
+  );
+  const morphSlides = useMemo<MorphSlide[]>(
+    () => chapters.map((chapter) => ({
+      id: chapter.id,
+      image: chapter.backdrop,
+      position: [0.5, 0.45],
+    })),
+    [chapters],
+  );
+  const portalSlides = useMemo<MorphSlide[]>(
+    () => chapters.map((chapter) => ({
+      id: `${chapter.id}-portal`,
+      image: chapter.portalImage,
+      position: [0.5, 0.45],
+    })),
+    [chapters],
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -612,12 +644,12 @@ function VistaHero() {
     if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % vistaChapters.length);
+      setActiveIndex((current) => (current + 1) % chapters.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [paused, activeIndex]);
+  }, [paused, activeIndex, chapters.length]);
 
-  const active = vistaChapters[activeIndex];
+  const active = chapters[activeIndex];
 
   return (
     <section
@@ -633,7 +665,7 @@ function VistaHero() {
     >
       <MorphBackdrop
         className="hero-vista__backdrops"
-        slides={vistaMorphSlides}
+        slides={morphSlides}
         activeIndex={activeIndex}
       />
 
@@ -669,7 +701,7 @@ function VistaHero() {
 
           <div className="hero-vista__portal">
             <div className="hero-vista__portal-media">
-              <MorphBackdrop slides={vistaPortalSlides} activeIndex={activeIndex} />
+              <MorphBackdrop slides={portalSlides} activeIndex={activeIndex} />
               <span className="hero-vista__portal-loc">
                 <MapPinIcon />
                 <span>{active.location}</span>
@@ -692,7 +724,7 @@ function VistaHero() {
         </div>
 
         <div className="hero-vista__strip" role="group" aria-label="Travel highlights">
-          {vistaChapters.map((chapter, index) => (
+          {chapters.map((chapter, index) => (
             <button
               key={chapter.id}
               type="button"
@@ -927,9 +959,9 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
           <div className="hero-cascade__glass">
             <div className="hero-cascade__trust">
               <div className="hero-cascade__avatars" aria-hidden="true">
-                <img className="hero-cascade__avatar" src="/images/hero/coastal-journey-960.webp" alt="" />
-                <img className="hero-cascade__avatar" src="/images/hero/alpine-valley-960.webp" alt="" />
-                <img className="hero-cascade__avatar" src="/images/hero/aerial-island-960.webp" alt="" />
+                <img className="hero-cascade__avatar" src={chapters[0]?.thumb || "/images/hero/coastal-journey-960.webp"} alt="" />
+                <img className="hero-cascade__avatar" src={chapters[1]?.thumb || "/images/hero/alpine-valley-960.webp"} alt="" />
+                <img className="hero-cascade__avatar" src={chapters[2]?.thumb || "/images/hero/aerial-island-960.webp"} alt="" />
                 <span className="hero-cascade__avatar-badge">70s</span>
               </div>
               <span className="hero-cascade__trust-text">Kuwait · Since 1970s</span>
@@ -1012,13 +1044,13 @@ export function Hero({ categories = [], categoryImages = {}, packages = [], onSe
   return (
     <>
       {variant === "1" ? (
-        <CoastalHero />
+        <CoastalHero categories={categories} categoryImages={categoryImages} />
       ) : variant === "2" ? (
         <ExplorerHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       ) : variant === "3" ? (
-        <HorizonHero />
+        <HorizonHero categoryImages={categoryImages} />
       ) : variant === "4" ? (
-        <VistaHero />
+        <VistaHero categoryImages={categoryImages} />
       ) : variant === "5" ? (
         <SummitHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       ) : (
