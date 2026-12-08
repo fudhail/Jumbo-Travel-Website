@@ -6,10 +6,11 @@ import { fileURLToPath } from "node:url";
 import { films } from "../../src/data/films.ts";
 import { createAuth, hashPassword } from "./auth.mjs";
 import { getConfig } from "./config.mjs";
-import { cleanCategories, cleanDraft, defaultCategories, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
+import { cleanCategories, cleanCategoryImages, cleanDraft, defaultCategories, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
 import { cleanDestination, seedDestinations } from "./destinations.mjs";
 import { cleanEnquiry, cleanEnquiryUpdate, createEnquiryRateLimiter, enquiryId, enquiryQuery, enquiryRetryAfter } from "./enquiries.mjs";
 import { HttpError, json, readJson, requestPath, requireOrigin } from "./http.mjs";
+import { createInstagramReelsLoader } from "./instagram.mjs";
 import { saveMedia, serveMedia } from "./media.mjs";
 import { serveStatic } from "./static.mjs";
 import { openStore } from "./store.mjs";
@@ -80,13 +81,33 @@ async function admin(request, response, path, auth, store, config) {
     allowMethod(response, method, ["GET"]);
     return json(response, 200, store.listAdmin());
   }
+  if (path === "/api/admin/video-feed-mode") {
+    allowMethod(response, method, ["GET", "PUT"]);
+    if (method === "GET") {
+      return json(response, 200, {
+        mode: store.getVideoFeedMode(),
+        apiConfigured: Boolean(config.instagapiApiKey),
+      });
+    }
+    const { mode } = await readJson(request);
+    return json(response, 200, {
+      mode: store.setVideoFeedMode(mode),
+      apiConfigured: Boolean(config.instagapiApiKey),
+    });
+  }
   if (path === "/api/admin/categories") {
     allowMethod(response, method, ["GET", "PUT"]);
-    if (method === "GET") return json(response, 200, { categories: store.getCategories(defaultCategories) });
+    if (method === "GET") {
+      const categories = store.getCategories(defaultCategories);
+      return json(response, 200, { categories, images: store.getCategoryImages(categories) });
+    }
     const body = await readJson(request);
     const categories = cleanCategories(body.categories);
-    store.setCategories(categories);
-    return json(response, 200, { ok: true, categories });
+    const images = body.images === undefined
+      ? cleanCategoryImages(store.getCategoryImages(categories), categories)
+      : cleanCategoryImages(body.images, categories);
+    store.setCategories(categories, images);
+    return json(response, 200, { ok: true, categories, images });
   }
   if (path === "/api/admin/media") {
     allowMethod(response, method, ["POST"]);
@@ -146,6 +167,11 @@ export function createApplication(options = {}) {
     }
   }
   const store = openStore(config.dbPath);
+  const loadInstagramReels = createInstagramReelsLoader({
+    apiKey: config.instagapiApiKey,
+    username: config.instagramUsername,
+    fetchImpl: options.instagramFetch ?? fetch,
+  });
   const acceptEnquiry = createEnquiryRateLimiter();
   let auth;
   try {
@@ -176,9 +202,24 @@ export function createApplication(options = {}) {
         allowMethod(response, request.method, ["GET"]);
         return json(response, 200, store.listPublic());
       }
+      if (path === "/api/instagram/reels") {
+        allowMethod(response, request.method, ["GET"]);
+        const mode = store.getVideoFeedMode();
+        if (mode === "upload") return json(response, 200, { mode, reels: [] });
+        if (!config.instagapiApiKey) {
+          return json(response, 503, { error: "The Instagram API key is not configured.", mode });
+        }
+        try {
+          return json(response, 200, { mode, reels: await loadInstagramReels() });
+        } catch (error) {
+          console.error("Could not load Instagram reels from InstaGapi.", error);
+          return json(response, 503, { error: "Latest Instagram reels are temporarily unavailable.", mode });
+        }
+      }
       if (path === "/api/categories") {
         allowMethod(response, request.method, ["GET"]);
-        return json(response, 200, { categories: store.getCategories(defaultCategories) });
+        const categories = store.getCategories(defaultCategories);
+        return json(response, 200, { categories, images: store.getCategoryImages(categories) });
       }
       if (path === "/api/enquiries") {
         allowMethod(response, request.method, ["POST"]);

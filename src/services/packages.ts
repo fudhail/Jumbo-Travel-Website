@@ -8,6 +8,11 @@ export type PublishedContent = {
   destinations: TravelDestination[];
 };
 
+export type CategorySettings = {
+  categories: string[];
+  images: Record<string, string>;
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -103,6 +108,18 @@ export function parseCategories(value: unknown): string[] {
     .map((item) => item.trim());
 }
 
+export function parseCategorySettings(value: unknown): CategorySettings {
+  const categories = parseCategories(value);
+  if (!isRecord(value) || !isRecord(value.images)) return { categories, images: {} };
+  const categoryNames = new Map(categories.map((name) => [name.toLowerCase(), name]));
+  const images: [string, string][] = [];
+  for (const [name, image] of Object.entries(value.images)) {
+    const category = categoryNames.get(name.trim().toLowerCase());
+    if (category && isSafeMediaUrl(image, /\.(?:jpg|png|webp)$/i)) images.push([category, image]);
+  }
+  return { categories, images: Object.fromEntries(images) };
+}
+
 export async function loadCategories(signal?: AbortSignal): Promise<string[]> {
   const response = await fetch("/api/categories", {
     headers: { Accept: "application/json" },
@@ -110,4 +127,13 @@ export async function loadCategories(signal?: AbortSignal): Promise<string[]> {
   });
   if (!response.ok) throw new Error(`Travel categories request failed (${response.status}).`);
   return parseCategories(await response.json());
+}
+
+export async function loadCategorySettings(signal?: AbortSignal): Promise<CategorySettings> {
+  const response = await fetch("/api/categories", {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  if (!response.ok) throw new Error(`Travel categories request failed (${response.status}).`);
+  return parseCategorySettings(await response.json());
 }

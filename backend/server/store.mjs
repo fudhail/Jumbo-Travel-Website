@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { isVideoFeedMode } from "../../src/utils/videoFeedMode.ts";
 import { HttpError } from "./http.mjs";
 
 const contentKinds = ["packages", "videos"];
@@ -234,10 +235,41 @@ export function openStore(dbPath) {
         return [...fallback];
       }
     },
-    setCategories(categories) {
+    getCategoryImages(categories) {
+      const saved = setting.get("package_category_images")?.value;
+      if (!saved) return {};
+      try {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return {};
+        const names = new Map(categories.map((name) => [name.toLowerCase(), name]));
+        const images = [];
+        for (const [rawName, url] of Object.entries(parsed)) {
+          const category = names.get(rawName.toLowerCase());
+          if (category && typeof url === "string" && url) images.push([category, url]);
+        }
+        return Object.fromEntries(images);
+      } catch {
+        return {};
+      }
+    },
+    setCategories(categories, images) {
       transaction(() => {
         upsertSetting.run("package_categories", JSON.stringify(categories));
+        upsertSetting.run("package_category_images", JSON.stringify(images));
       });
+    },
+    getVideoFeedMode() {
+      const saved = setting.get("video_feed_mode")?.value;
+      return isVideoFeedMode(saved) ? saved : "both";
+    },
+    setVideoFeedMode(mode) {
+      if (!isVideoFeedMode(mode)) {
+        throw new HttpError(400, "mode must be api, upload, or both.");
+      }
+      transaction(() => {
+        upsertSetting.run("video_feed_mode", mode);
+      });
+      return mode;
     },
     listDestinationsPublic,
     listDestinationsAdmin() {

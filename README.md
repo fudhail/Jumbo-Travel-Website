@@ -43,11 +43,11 @@ Keep `DATA_DIR` on persistent writable storage. Back up the database and media t
 
 ## Content and scope
 
-Staff manage packages and travel stories, uploads, drafts, publishing, unpublishing and order. The public site reads only published snapshots from `/api/content`. Initial records seed a new database once; editing seed modules does not overwrite existing staff content.
+Staff manage packages, travel stories, homepage categories and category imagery, uploads, drafts, publishing, unpublishing and order. The public site reads published snapshots from `/api/content` and category settings from `/api/categories`. Initial records seed a new database once; editing seed modules does not overwrite existing staff content.
 
 The preview-first editor updates locally before publishing. Published content remains unchanged until staff publish. Reordering applies immediately. One shared staff credential is supported; individual accounts, roles, booking, payment and an enquiry inbox are outside this release.
 
-Enquiries prepare email drafts for `hello@jumbotravels.com`; visitors must send them from their email app. Clipboard fallback is available. Uploaded MP4s use the native player. Instagram uses the official embed with an external-link fallback; Instagram controls its player interface. There is no automatic sync.
+Enquiries prepare email drafts for `hello@jumbotravels.com`; visitors must send them from their email app. Clipboard fallback is available. Uploaded MP4s use the native player. Instagram uses the official embed with an external-link fallback; Instagram controls its player interface. Staff can choose Instagram API reels, uploaded stories, or both for the Films section. Both is the default, with reels first; uploaded stories remain a fallback if the API is unavailable. Set `INSTAGAPI_API_KEY` in the backend environment to enable the feed; the key stays server-side and results are cached for 15 minutes.
 
 ## Source layout
 

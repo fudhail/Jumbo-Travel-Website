@@ -5,6 +5,7 @@ The staff panel lives at `/backend/`. Node serves the API, uploaded media, and t
 ## What staff can manage
 
 - **Packages:** create, duplicate, edit, reorder, publish, unpublish, and remove listings. Edit titles, destinations, categories, durations, badges, prices, descriptions, inclusions, options, and the booking context shown in the enquiry dialog.
+- **Categories:** use the dedicated Categories workspace to rename and reorder homepage filters and upload optional category images for the hero. Existing package filters and preset imagery remain the fallback when no image is assigned.
 - **Videos:** manage titles, destinations, captions, poster images, Instagram reel/post links, MP4 sources, and optional caption-file URLs.
 - **Story sources:** choose Instagram reel, Upload MP4, or Upload image. Instagram links display the official embed and do not require a separate cover upload. Uploaded MP4s use the website's native player; uploaded images display as photo stories. Staff select individual stories manually; there is no automatic Instagram sync.
 - **Media:** upload JPEG, PNG, WebP, and MP4 files, or use existing HTTPS media URLs. Images are limited to 10 MB and MP4 files to 100 MB.
@@ -16,7 +17,7 @@ The initial release uses one agency staff password, not individual staff account
 
 External MP4 and caption URLs must end in `.mp4` and `.vtt` respectively. When using captions from another origin, both media hosts must allow cross-origin requests (CORS). Uploading MP4s to this server avoids needing a separate video host. Caption file uploads are not included; supply an HTTPS `.vtt` URL.
 
-For Instagram, open a public reel or post, choose Share, and copy its individual link. A profile URL such as `https://www.instagram.com/jumbotravels/` does not select an individual reel. Instagram controls the profile bar, buttons, and comments in its embed. For video-only playback without that interface, upload an MP4 owned by the agency. Uploaded videos play muted when visible and pause off-screen; reduced-motion preferences disable automatic playback.
+For Instagram, open a public reel or post, choose Share, and copy its individual link. A profile URL such as `https://www.instagram.com/jumbotravels/` does not select an individual reel. Instagram controls the profile bar, buttons, and comments in its embed. The Videos & Travel Stories page has a **Public video source** setting for Instagram API reels, staff uploads, or both. Both is the default, with API reels first; if the API feed is unavailable, published staff stories are shown instead. Set `INSTAGAPI_API_KEY` in the backend environment (optionally set `INSTAGAPI_USERNAME`; it defaults to `jumbotravels`). Keep the key private. Successful reel results are cached for 15 minutes. For video-only playback without Instagram's embed interface, upload an MP4 owned by the agency. Uploaded videos play muted when visible and pause off-screen; reduced-motion preferences disable automatic playback.
 
 ## Everyday editing
 
@@ -68,7 +69,7 @@ The default persistent directory is `backend/data/`. Keep it between deployments
 Windows and Linux both work. The server must support a long-running Node process and persistent writable storage. A static-only hosting account cannot run the API.
 
 1. Copy the application source, lockfile, and `public/` assets to the server. Run `npm ci` and `npm run build` from the project root. Keep the seed source files under `src/data/` because the server uses them when initializing a new database.
-2. Copy `backend/.env.example` to `backend/.env`. Set `PUBLIC_ORIGIN` to the exact public HTTPS origin, for example `https://www.example.com`. Use the real Jumbo domain, with no trailing path. Set `DATA_DIR` to a persistent directory outside the release folder if releases replace the application folder. Set `HOST=127.0.0.1` and `PORT=3001` when using a local reverse proxy.
+2. Copy `backend/.env.example` to `backend/.env`. Set `PUBLIC_ORIGIN` to the exact public HTTPS origin, for example `https://www.example.com`. Use the real Jumbo domain, with no trailing path. Set `DATA_DIR` to a persistent directory outside the release folder if releases replace the application folder. Set `HOST=127.0.0.1` and `PORT=3001` when using a local reverse proxy. Set `INSTAGAPI_API_KEY` using the deployment's private environment settings.
 3. Run `npm run backend:setup` using the same environment and data directory as the production service.
 4. Run `npm run start:production` as a managed background service under a restricted service account. Configure the server's existing web server to terminate HTTPS and forward the website, `/backend/`, `/api/`, and `/media/` to Node on its loopback port. Preserve the browser's `Origin` header. Configure upload limits to allow the chosen media limits. HTTP byte ranges must reach Node for MP4 playback.
 5. Open the public HTTPS staff URL, sign in, save a draft, publish it, and confirm the change on the public website. Restart the Node service and confirm the content remains.
@@ -92,7 +93,7 @@ The API tests use temporary databases and media directories. They must not chang
 
 ## Content API
 
-`GET /api/content` returns `{ packages, videos }`, containing only published snapshots in their configured order. The public website loads this endpoint once for both sections. It does not silently resurrect mock content when the API is unavailable.
+`GET /api/content` returns `{ packages, videos }`, containing only published snapshots in their configured order. `GET /api/categories` returns `{ categories, images }`, with optional uploaded image URLs keyed by category name. `GET /api/instagram/reels` returns `{ reels }` from InstaGapi when configured. The public site loads this feed separately; a reels API failure leaves published content available.
 
 Staff API endpoints are under `/api/admin/`. Reads require a staff session except the session-status endpoint. Writes require the configured origin and a valid session, except login. Session cookies are HTTP-only. Content edits carry a revision number so another editor's changes are not silently overwritten.
 

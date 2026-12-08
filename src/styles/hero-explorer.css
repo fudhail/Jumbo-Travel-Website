@@ -472,6 +472,25 @@
   }
 }
 
+@media (max-width: 600px) {
+  .hero-switcher {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    gap: 2px;
+    padding: 2px;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 4px;
+  }
+
+  .hero-switcher__btn {
+    min-height: 28px;
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-explorer__backdrop,
   .hero-explorer__card,

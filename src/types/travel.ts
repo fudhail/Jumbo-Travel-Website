@@ -25,6 +25,8 @@ export type TravelFilm = {
   captions?: string;
 };
 
+export type VideoFeedMode = "api" | "upload" | "both";
+
 export type Enquiry = {
   name: string;
   email: string;

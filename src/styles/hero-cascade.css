@@ -457,20 +457,60 @@
 
 @media (max-width: 600px) {
   .hero-cascade__overlay {
-    padding: 88px 0 84px;
-    gap: 20px;
+    padding: 84px 0 76px;
+    gap: 16px;
   }
 
   .hero-cascade__center {
     width: calc(100% - 32px);
+    gap: 12px;
   }
 
   .hero-cascade__lower {
-    padding-left: 16px;
+    gap: 12px;
+    padding-left: 12px;
   }
 
   .hero-cascade__track {
-    padding-right: 16px;
+    gap: 8px;
+    padding-right: 12px;
+  }
+
+  .hero-cascade__tile {
+    flex-basis: 96px;
+  }
+
+  .hero-cascade__tile.is-active {
+    flex-basis: 164px;
+  }
+
+  .hero-cascade__tile-media {
+    height: 128px;
+    border-radius: 14px;
+  }
+
+  .hero-cascade__tile.is-active .hero-cascade__tile-media {
+    height: 112px;
+    border-radius: 16px;
+  }
+
+  .hero-cascade__tile-caption {
+    gap: 2px;
+  }
+
+  .hero-cascade__tile-caption strong {
+    font-size: 12px;
+  }
+
+  .hero-cascade__tile-caption span {
+    display: none;
+  }
+
+  .hero-cascade__tile-label {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    font-size: 10px;
   }
 
   .jumbo-app .hero.hero-cascade h1 {
@@ -479,12 +519,27 @@
 
   .hero-cascade__lead {
     font-size: 13px;
+    line-height: 1.5;
   }
 
   .hero-cascade__glass {
-    padding: 18px;
-    border-radius: 18px;
-    margin-right: 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-right: 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+
+  .hero-cascade__avatars,
+  .hero-cascade__glass > p,
+  .hero-cascade__glass-actions {
+    display: none;
+  }
+
+  .hero-cascade__trust-text {
+    font-size: 10px;
   }
 }
 

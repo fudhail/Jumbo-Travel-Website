@@ -11,6 +11,7 @@ function clock(seconds: number) {
 export function UploadedStory({ film }: { film: TravelFilm }) {
   const player = useRef<HTMLVideoElement>(null);
   const manualPause = useRef(false);
+  const seeking = useRef(false);
   const [controls, setControls] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -40,7 +41,18 @@ export function UploadedStory({ film }: { film: TravelFilm }) {
 
   function updateTime() {
     const video = player.current;
-    if (video) setTime({ current: video.currentTime, duration: Number.isFinite(video.duration) ? video.duration : 0 });
+    if (video) {
+      setTime((current) => ({
+        current: seeking.current ? current.current : video.currentTime,
+        duration: Number.isFinite(video.duration) ? video.duration : 0,
+      }));
+    }
+  }
+
+  function finishSeeking() {
+    if (!seeking.current) return;
+    seeking.current = false;
+    updateTime();
   }
 
   function togglePlay() {
@@ -54,12 +66,18 @@ export function UploadedStory({ film }: { film: TravelFilm }) {
   function seek(event: ChangeEvent<HTMLInputElement>) {
     const video = player.current;
     if (!video || !time.duration) return;
-    video.currentTime = Number(event.currentTarget.value);
+    const current = Number(event.currentTarget.value);
+    seeking.current = true;
+    video.currentTime = current;
+    setTime((previous) => ({ ...previous, current }));
   }
 
   function toggleControls() {
     setControls(value => !value);
   }
+
+  const progress = time.duration ? Math.min(time.current / time.duration, 1) * 100 : 0;
+  const progressTrack = `linear-gradient(to right, #fff 0%, #fff ${progress}%, rgb(255 255 255 / .32) ${progress}%, rgb(255 255 255 / .32) 100%) center / 100% 4px no-repeat`;
 
   return <div className="story-player" data-controls={controls}
     onPointerEnter={event => { if (event.pointerType === "mouse") setControls(true); }}
@@ -71,6 +89,7 @@ export function UploadedStory({ film }: { film: TravelFilm }) {
     <video ref={player} controls={false} muted loop playsInline preload="metadata"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onTimeUpdate={updateTime} onLoadedMetadata={updateTime} onDurationChange={updateTime}
+      onSeeked={updateTime}
       crossOrigin={film.captions ? "anonymous" : undefined} poster={film.poster || undefined} aria-label={film.title}>
       {film.captions && <track kind="captions" src={film.captions} srcLang="en" label="English" default />}
       <source src={film.src} type="video/mp4" />
@@ -90,12 +109,15 @@ export function UploadedStory({ film }: { film: TravelFilm }) {
       }}>{muted ? "Unmute" : "Mute"}</button>
       <span className="story-clock" aria-label="Current playback time">{clock(time.current)}</span>
     </div>
-    <label className="story-seek-label">
+    <label className="story-seek-label" style={{ background: progressTrack }}>
       <span className="sr-only">Seek in {film.title}</span>
       <input type="range" min={0} max={time.duration || 0} step="0.1" value={Math.min(time.current, time.duration || 0)}
-        aria-label={`Seek in ${film.title}`} onChange={seek} disabled={!time.duration} />
+        aria-label={`Seek in ${film.title}`} aria-valuetext={`${clock(time.current)} of ${clock(time.duration)}`}
+        onChange={seek} onPointerDown={() => { seeking.current = true; }}
+        onPointerUp={finishSeeking} onPointerCancel={finishSeeking}
+        onKeyDown={() => { seeking.current = true; }} onKeyUp={finishSeeking}
+        onBlur={finishSeeking} disabled={!time.duration} />
     </label>
-    <progress className="story-time-progress" max={time.duration || 1} value={time.current} aria-label={`${film.title} playback progress`} />
     <span className="story-duration" aria-label={`Video duration ${clock(time.duration)}`}>{clock(time.duration)}</span>
   </div>;
 }

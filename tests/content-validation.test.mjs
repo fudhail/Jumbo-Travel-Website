@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCategories, parsePublishedContent } from "../src/services/packages.ts";
+import { parseCategories, parseCategorySettings, parsePublishedContent } from "../src/services/packages.ts";
 import { seedPackages } from "../src/data/packages.ts";
 import { films } from "../src/data/films.ts";
 import { destinations } from "../src/data/destinations.ts";
@@ -60,4 +60,19 @@ test("published API accepts the backend's current seed snapshots", () => {
 test("published categories reject invalid shapes and reserved All filter", () => {
   assert.deepEqual(parseCategories({ categories: [" Beach ", "All", "", "Family"] }), ["Beach", "Family"]);
   assert.throws(() => parseCategories({ categories: "Beach" }));
+});
+
+test("category settings retain only safe images for configured categories", () => {
+  assert.deepEqual(parseCategorySettings({
+    categories: ["Beach", "All"],
+    images: {
+      Beach: "/media/12345678-1234-1234-1234-123456789abc.webp",
+      Unknown: "https://cdn.example.test/unknown.jpg",
+      Family: "javascript:alert(1)",
+    },
+  }), {
+    categories: ["Beach"],
+    images: { Beach: "/media/12345678-1234-1234-1234-123456789abc.webp" },
+  });
+  assert.throws(() => parseCategorySettings({ categories: "Beach", images: {} }));
 });

@@ -167,3 +167,22 @@ export function cleanCategories(value) {
   }
   return list;
 }
+
+export function cleanCategoryImages(value, categories) {
+  const source = requireObject(value);
+  const categoryNames = new Map(categories.map((name) => [name.toLowerCase(), name]));
+  const seen = new Set();
+  const images = [];
+  for (const [rawName, rawUrl] of Object.entries(source)) {
+    const name = cleanText(rawName, "category image name", 60);
+    const category = categoryNames.get(name.toLowerCase());
+    if (!category) throw new HttpError(400, `Category image does not match a configured category: ${name}.`);
+    if (seen.has(category)) throw new HttpError(400, `Duplicate category image: ${name}.`);
+    seen.add(category);
+    const url = cleanText(rawUrl, `image for ${category}`, 2048);
+    if (!url) continue;
+    validateAsset(url, "image", `image for ${category}`);
+    images.push([category, url]);
+  }
+  return Object.fromEntries(images);
+}

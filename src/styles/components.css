@@ -141,14 +141,14 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:600;line-height:1.12;letter-spacin
 .services-grid span{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
 .services-grid h3{font-size:26px;line-height:1.25;letter-spacing:-.04em;max-width:230px}
 .services-grid p{font-size:14px;line-height:1.8;color:var(--muted);max-width:300px}
-.contact-band{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);align-items:center;gap:48px;background:#08728b;color:#fff;border-radius:26px;padding:64px 7%;margin-block:100px}
+.contact-band{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,.9fr) minmax(320px,1.1fr);align-items:center;gap:48px;background:#08728b;color:#fff;border-radius:26px;padding:64px 7%;margin-block:100px}
 .contact-band::before,.contact-band::after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
 .contact-band::before{right:-110px;top:-150px;width:440px;height:440px;border:1px solid rgb(255 255 255 / .16);background:radial-gradient(circle at 35% 35%,rgb(255 255 255 / .12),transparent 68%)}
 .contact-band::after{left:-90px;bottom:-210px;width:360px;height:360px;background:radial-gradient(circle,rgb(255 255 255 / .08),transparent 70%)}
 .contact-band .eyebrow{color:#fff}
 .contact-copy h2{margin-top:16px}
 .contact-band p{max-width:460px;font-size:15px;line-height:1.75;color:#e0f0f2;margin:20px 0 0}
-.contact-actions{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:24px;border-radius:22px;background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .24);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow-card)}
+.contact-actions{display:flex;width:100%;max-width:608px;justify-self:end;flex-direction:column;align-items:stretch;gap:16px;padding:24px;border-radius:22px;background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .24);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow-card)}
 .contact-panel-label{font-size:10px;font-weight:800;letter-spacing:.14em;color:rgb(255 255 255 / .8)}
 .contact-buttons{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
 .contact-call{gap:12px;color:var(--navy)}

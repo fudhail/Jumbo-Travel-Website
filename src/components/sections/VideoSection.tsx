@@ -5,10 +5,11 @@ import type { TravelFilm } from "../../types/travel";
 import { UploadedStory } from "./UploadedStory";
 import "../../styles/video.css";
 
-export function VideoSection({ films, loading, loadError }: {
+export function VideoSection({ films, loading, loadError, instagramLoadError = false }: {
   films: TravelFilm[];
   loading: boolean;
   loadError: string;
+  instagramLoadError?: boolean;
 }) {
   const [activePhoto, setActivePhoto] = useState<TravelFilm | null>(null);
   const [expandedVideoIds, setExpandedVideoIds] = useState<Record<string, boolean>>({});
@@ -101,6 +102,11 @@ export function VideoSection({ films, loading, loadError }: {
             <InstagramIcon /> {INSTAGRAM_HANDLE} <Arrow />
           </a>
         </div>
+        {instagramLoadError && (
+          <p className="video-feed-note" role="status">
+            The latest Instagram reels are unavailable right now. Showing featured travel films instead.
+          </p>
+        )}
 
         {loadError ? (
           <div className="section-feedback dark" role="status">
@@ -190,6 +196,11 @@ export function VideoSection({ films, loading, loadError }: {
                                   </button>
                                 )}
                               </>
+                            )}
+                            {film.instagramUrl && (
+                              <a className="film-instagram-link" href={film.instagramUrl} target="_blank" rel="noopener noreferrer">
+                                View reel on Instagram <Arrow />
+                              </a>
                             )}
                           </div>
                         </>

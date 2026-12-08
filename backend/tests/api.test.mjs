@@ -78,6 +78,97 @@ function rawStatus(address, path, headers = {}) {
   });
 }
 
+test("the public Instagram reels endpoint normalizes and caches the configured profile feed", async (context) => {
+  let requests = 0;
+  const { api } = await fixture(context, {
+    instagapiApiKey: "test-key-not-for-output",
+    instagramFetch: async (url, options) => {
+      requests += 1;
+      assert.equal(url.hostname, "api.instagapi.com");
+      assert.equal(url.pathname, "/api/user/reels");
+      assert.equal(url.searchParams.get("username_or_id"), "jumbotravels");
+      assert.equal(url.searchParams.get("count"), "6");
+      assert.equal(options.headers["X-Api-Key"], "test-key-not-for-output");
+      return {
+        ok: true,
+        json: async () => ({
+          data: { items: [
+            {
+              id: "reel-123",
+              code: "AbC123",
+              video_url: "https://cdn.instagram.test/reel.mp4?token=temporary",
+              thumbnail_url: "https://cdn.instagram.test/reel.jpg",
+              caption_text: "A new island escape.\nPlan with Jumbo Travel.",
+            },
+            { id: "invalid", video_url: "http://cdn.instagram.test/not-secure.mp4" },
+          ] },
+        }),
+      };
+    },
+  });
+
+  const { value } = await api("/api/instagram/reels");
+  assert.equal(value.mode, "both");
+  assert.deepEqual(value.reels, [{
+    sourceType: "upload",
+    id: "instagram-reel-123",
+    title: "A new island escape.",
+    location: "Jumbo Travel",
+    subtitle: "Plan with Jumbo Travel.",
+    poster: "https://cdn.instagram.test/reel.jpg",
+    src: "https://cdn.instagram.test/reel.mp4?token=temporary",
+    instagramUrl: "https://www.instagram.com/reel/AbC123/",
+  }]);
+  assert.equal(JSON.stringify(value).includes("test-key-not-for-output"), false);
+  assert.deepEqual((await api("/api/instagram/reels")).value, value);
+  assert.equal(requests, 1);
+});
+
+test("the public Instagram reels endpoint reports a missing API key without making a request", async (context) => {
+  let requests = 0;
+  const { api } = await fixture(context, {
+    instagramFetch: async () => {
+      requests += 1;
+      throw new Error("The unconfigured feed must not make a request.");
+    },
+  });
+
+  const { value } = await api("/api/instagram/reels", { status: 503 });
+  assert.deepEqual(value, { error: "The Instagram API key is not configured.", mode: "both" });
+  assert.equal(requests, 0);
+});
+
+test("staff can persist the public video feed mode", async (context) => {
+  let requests = 0;
+  const { api, login, reopen } = await fixture(context, {
+    instagapiApiKey: "test-key-not-for-output",
+    instagramFetch: async () => {
+      requests += 1;
+      return { ok: true, json: async () => ({ data: { items: [] } }) };
+    },
+  });
+  const cookie = await login();
+
+  assert.deepEqual((await api("/api/admin/video-feed-mode", { cookie })).value, {
+    mode: "both",
+    apiConfigured: true,
+  });
+  await api("/api/admin/video-feed-mode", { status: 400, method: "PUT", cookie, body: { mode: "invalid" } });
+  assert.deepEqual((await api("/api/admin/video-feed-mode", {
+    method: "PUT",
+    cookie,
+    body: { mode: "upload" },
+  })).value, { mode: "upload", apiConfigured: true });
+  assert.deepEqual((await api("/api/instagram/reels")).value, { mode: "upload", reels: [] });
+  assert.equal(requests, 0);
+
+  await reopen();
+  assert.deepEqual((await api("/api/admin/video-feed-mode", { cookie })).value, {
+    mode: "upload",
+    apiConfigured: true,
+  });
+});
+
 const samplePackage = {
   title: "Madeira walking holiday",
   destination: "Madeira",
@@ -359,17 +450,44 @@ test("staff can configure and persist homepage categories and filters", async (c
 
   const initial = (await api("/api/categories")).value;
   assert.deepEqual(initial.categories, ["Winter escapes", "Family", "Beach", "City breaks", "Cruises"]);
+  assert.deepEqual(initial.images, {});
 
   await api("/api/admin/categories", { status: 401 });
   await api("/api/admin/categories", { status: 400, method: "PUT", cookie, body: { categories: [] } });
   await api("/api/admin/categories", { status: 400, method: "PUT", cookie, body: { categories: ["All", "Beach"] } });
   await api("/api/admin/categories", { status: 400, method: "PUT", cookie, body: { categories: ["Beach", "beach"] } });
+  await api("/api/admin/categories", {
+    status: 400,
+    method: "PUT",
+    cookie,
+    body: { categories: ["Beach"], images: { Beach: "javascript:alert(1)" } },
+  });
+  await api("/api/admin/categories", {
+    status: 400,
+    method: "PUT",
+    cookie,
+    body: { categories: ["Beach"], images: { Other: "/media/123e4567-e89b-12d3-a456-426614174000.jpg" } },
+  });
 
   const updated = ["Honeymoon", "Beach", "Winter escapes", "Family"];
-  const saved = (await api("/api/admin/categories", { method: "PUT", cookie, body: { categories: updated } })).value;
+  const updatedImages = {
+    Honeymoon: "/media/123e4567-e89b-12d3-a456-426614174000.jpg",
+    Beach: "https://images.example.com/beach.webp",
+  };
+  const saved = (await api("/api/admin/categories", {
+    method: "PUT",
+    cookie,
+    body: { categories: updated, images: updatedImages },
+  })).value;
   assert.deepEqual(saved.categories, updated);
+  assert.deepEqual(saved.images, updatedImages);
+  assert.deepEqual((await api("/api/categories")).value.images, updatedImages);
+
+  const preserved = (await api("/api/admin/categories", { method: "PUT", cookie, body: { categories: updated } })).value;
+  assert.deepEqual(preserved.images, updatedImages);
 
   await reopen();
   assert.deepEqual((await api("/api/categories")).value.categories, updated);
+  assert.deepEqual((await api("/api/categories")).value.images, updatedImages);
   assert.deepEqual((await api("/api/admin/categories", { cookie })).value.categories, updated);
 });

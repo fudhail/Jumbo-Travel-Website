@@ -17,6 +17,7 @@ type HeroVariant = "1" | "2" | "3" | "4" | "5" | "6";
 
 type HeroProps = {
   categories?: string[];
+  categoryImages?: Record<string, string>;
   packages?: TravelPackage[];
   onSelectCategory?: (category: string) => void;
 };
@@ -221,13 +222,18 @@ const FALLBACK_BACKDROPS = [
   { backdrop: "/images/hero/coastal-journey.webp", thumb: "/images/hero/coastal-journey-960.webp" },
 ];
 
-function buildCategoryChapters(categories: string[], packages: TravelPackage[]): CategoryChapter[] {
+function buildCategoryChapters(
+  categories: string[],
+  packages: TravelPackage[],
+  categoryImages: Record<string, string>,
+): CategoryChapter[] {
   const activeNames = categories.filter((item) => item.trim() && item.trim().toLowerCase() !== "all");
   const list = activeNames.length ? activeNames : defaultFilterList.filter((item) => item !== "All");
   return list.map((categoryName, index) => {
     const key = categoryName.trim().toLowerCase();
     const preset = CATEGORY_VISUALS[key];
     const pkg = packages.find((item) => item.category.trim().toLowerCase() === key);
+    const categoryImage = categoryImages[categoryName];
     const fallback = FALLBACK_BACKDROPS[index % FALLBACK_BACKDROPS.length];
     if (preset) {
       return {
@@ -235,6 +241,7 @@ function buildCategoryChapters(categories: string[], packages: TravelPackage[]):
         title: categoryName,
         category: categoryName,
         ...preset,
+        ...(categoryImage ? { backdrop: categoryImage, thumb: categoryImage } : {}),
       };
     }
     return {
@@ -245,8 +252,8 @@ function buildCategoryChapters(categories: string[], packages: TravelPackage[]):
       description:
         pkg?.description ||
         `Curated ${categoryName.toLowerCase()} journeys arranged from Kuwait with flights, stays, and personal support.`,
-      backdrop: pkg?.image || fallback.backdrop,
-      thumb: pkg?.image || fallback.thumb,
+      backdrop: categoryImage || pkg?.image || fallback.backdrop,
+      thumb: categoryImage || pkg?.image || fallback.thumb,
       title: categoryName,
       subtitle: pkg?.destination || "Curated holidays",
       caption:
@@ -331,9 +338,9 @@ const vistaPortalSlides: MorphSlide[] = vistaChapters.map((chapter) => ({
   position: [0.5, 0.45],
 }));
 
-function ExplorerHero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
+function ExplorerHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
   const slides = useMemo(() => {
-    const categoryChapters = buildCategoryChapters(categories, packages);
+    const categoryChapters = buildCategoryChapters(categories, packages, categoryImages);
     return categoryChapters.map((chapter) => ({
       id: chapter.id,
       kicker: "Explore",
@@ -346,7 +353,7 @@ function ExplorerHero({ categories = [], packages = [], onSelectCategory }: Hero
       category: chapter.category,
       cta: `Explore ${chapter.title.toLowerCase()}`,
     }));
-  }, [categories, packages]);
+  }, [categories, categoryImages, packages]);
 
   const morphSlides = useMemo<MorphSlide[]>(
     () =>
@@ -713,8 +720,8 @@ function VistaHero() {
   );
 }
 
-function SummitHero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
-  const chapters = useMemo(() => buildCategoryChapters(categories, packages), [categories, packages]);
+function SummitHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
+  const chapters = useMemo(() => buildCategoryChapters(categories, packages, categoryImages), [categories, categoryImages, packages]);
   const morphSlides = useMemo<MorphSlide[]>(
     () =>
       chapters.map((chapter) => ({
@@ -831,8 +838,8 @@ function SummitHero({ categories = [], packages = [], onSelectCategory }: HeroPr
   );
 }
 
-function CascadeHero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
-  const chapters = useMemo(() => buildCategoryChapters(categories, packages), [categories, packages]);
+function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
+  const chapters = useMemo(() => buildCategoryChapters(categories, packages, categoryImages), [categories, categoryImages, packages]);
   const morphSlides = useMemo<MorphSlide[]>(
     () =>
       chapters.map((chapter) => ({
@@ -977,8 +984,18 @@ function CascadeHero({ categories = [], packages = [], onSelectCategory }: HeroP
   );
 }
 
-export function Hero({ categories = [], packages = [], onSelectCategory }: HeroProps) {
+export function Hero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
   const [variant, setVariant] = useState<HeroVariant>(readInitialVariant);
+  const switcherRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const activeButton = switcherRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    activeButton?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [variant]);
 
   function chooseVariant(next: HeroVariant) {
     setVariant(next);
@@ -997,18 +1014,18 @@ export function Hero({ categories = [], packages = [], onSelectCategory }: HeroP
       {variant === "1" ? (
         <CoastalHero />
       ) : variant === "2" ? (
-        <ExplorerHero categories={categories} packages={packages} onSelectCategory={onSelectCategory} />
+        <ExplorerHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       ) : variant === "3" ? (
         <HorizonHero />
       ) : variant === "4" ? (
         <VistaHero />
       ) : variant === "5" ? (
-        <SummitHero categories={categories} packages={packages} onSelectCategory={onSelectCategory} />
+        <SummitHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       ) : (
-        <CascadeHero categories={categories} packages={packages} onSelectCategory={onSelectCategory} />
+        <CascadeHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       )}
 
-      <div className="hero-switcher" role="group" aria-label="Hero style selector">
+      <div ref={switcherRef} className="hero-switcher" role="group" aria-label="Hero style selector">
         {(["1", "2", "3", "4", "5", "6"] as const).map((id) => (
           <button
             key={id}

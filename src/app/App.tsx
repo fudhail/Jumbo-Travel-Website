@@ -1,8 +1,9 @@
 import { experiences, experienceSlug } from "../data/experiences";
 import { HolidayCollection } from "../components/packages/HolidayCollection";
-import { useEffect, useState } from "react";
-import type { TravelDestination, TravelFilm, TravelPackage } from "../types/travel";
-import { loadCategories, loadContent } from "../services/packages";
+import { useEffect, useMemo, useState } from "react";
+import type { TravelDestination, TravelFilm, TravelPackage, VideoFeedMode } from "../types/travel";
+import { loadCategorySettings, loadContent } from "../services/packages";
+import { InstagramFeedError, loadInstagramFeed } from "../services/instagram";
 import { categories as categoryOrder } from "../data/packages";
 import { PackageDialog } from "../components/packages/PackageDialog";
 import { Header } from "../components/layout/Header";
@@ -22,9 +23,13 @@ export default function App() {
   const [packages, setPackages] = useState<TravelPackage[]>([]);
   const [destinations, setDestinations] = useState<TravelDestination[]>([]);
   const [videos, setVideos] = useState<TravelFilm[]>([]);
+  const [instagramVideos, setInstagramVideos] = useState<TravelFilm[]>([]);
+  const [videoFeedMode, setVideoFeedMode] = useState<VideoFeedMode>("both");
+  const [instagramLoadError, setInstagramLoadError] = useState(false);
   const [configuredCategories, setConfiguredCategories] = useState<string[]>(() =>
     categoryOrder.filter((item) => item.toLowerCase() !== "all"),
   );
+  const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<TravelPackage | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -33,16 +38,28 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
 
+    loadInstagramFeed(controller.signal)
+      .then(({ reels, mode }) => {
+        setInstagramVideos(reels);
+        setVideoFeedMode(mode);
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        if (error instanceof InstagramFeedError && error.mode) setVideoFeedMode(error.mode);
+        setInstagramLoadError(true);
+      });
+
     Promise.all([
       loadContent(controller.signal),
-      loadCategories(controller.signal).catch(() => null),
+      loadCategorySettings(controller.signal).catch(() => null),
     ])
-      .then(([content, fetchedCategories]) => {
+      .then(([content, categorySettings]) => {
         setPackages(content.packages);
         setVideos(content.videos);
         setDestinations(content.destinations);
-        if (fetchedCategories && fetchedCategories.length > 0) {
-          setConfiguredCategories(fetchedCategories);
+        if (categorySettings && categorySettings.categories.length > 0) {
+          setConfiguredCategories(categorySettings.categories);
+          setCategoryImages(categorySettings.images);
         }
       })
       .catch(() => {
@@ -56,6 +73,16 @@ export default function App() {
       controller.abort();
     };
   }, []);
+
+  const displayedVideos = useMemo(() => {
+    if (videoFeedMode === "upload" || (videoFeedMode === "api" && instagramLoadError)) return videos;
+    if (videoFeedMode === "api") return instagramVideos;
+    const reelUrls = new Set(instagramVideos.map((film) => film.instagramUrl).filter(Boolean));
+    return [
+      ...instagramVideos,
+      ...videos.filter((film) => !film.instagramUrl || !reelUrls.has(film.instagramUrl)),
+    ];
+  }, [instagramLoadError, instagramVideos, videoFeedMode, videos]);
 
   const matchedExperience = experiences.find(
     (item) => window.location.pathname === `/holidays/${experienceSlug(item.category)}`,
@@ -97,6 +124,7 @@ export default function App() {
         {collection ? <HolidayCollection experience={collection} categories={configuredCategories} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero
           categories={configuredCategories}
+          categoryImages={categoryImages}
           packages={packages}
           onSelectCategory={selectCategoryFromHero}
         />
@@ -110,7 +138,8 @@ export default function App() {
           categories={packageCategories}
         />
         <DestinationsSection destinations={destinations} packages={packages} loading={contentLoading} loadError={loadError} onSelect={setSelected} />
-        <VideoSection films={videos} loading={contentLoading} loadError={loadError} />
+        <VideoSection films={displayedVideos} loading={contentLoading} loadError={loadError}
+          instagramLoadError={instagramLoadError} />
         <ExperiencesSection />
         <CruiseSpotlight />
         <AboutSection />

@@ -104,6 +104,10 @@
     {
       "decision": "Use the original coastal traveler photograph as a single image layer in the full-height rounded hero. Remove the separate traveler cutout and scroll-depth animations. Keep header and lower sections unchanged.",
       "source": "User explicitly requested a single layer without a cutout."
+    },
+    {
+      "decision": "Use the orange gradient contact band with a wide translucent action card, white phone action, outlined WhatsApp action, and separated email link. On mobile, keep the active hero-style selector visible and compact, reduce category-tile detail, and collapse secondary social proof to a small trust label.",
+      "source": "User requested the supplied orange contact-card style and a less cluttered mobile hero with the active design visible."
     }
   ],
   "evidence": [

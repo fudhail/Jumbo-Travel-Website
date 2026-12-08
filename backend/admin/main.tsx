@@ -1,10 +1,12 @@
 import { usePagination, Pagination } from './Pagination';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { TravelFilm, TravelPackage } from '../../src/types/travel';
+import type { TravelFilm, TravelPackage, VideoFeedMode } from '../../src/types/travel';
+import { isVideoFeedMode } from '../../src/utils/videoFeedMode';
 import { VideoFields } from './VideoFields';
 import { EnquiryInbox } from './EnquiryInbox';
 import { DestinationManager } from './DestinationManager';
+import { CategoryManager } from './CategoryManager';
 import { EditorField } from './EditorField';
 import type { FieldOptions } from './EditorField';
 import { PackageFields } from './PackageFields';
@@ -40,6 +42,7 @@ import './studio.css';
 import { useConfirmation } from '../../src/components/ui/useConfirmation';
 import { getVideoSource } from '../../src/utils/videoSource';
 import type { VideoSource } from '../../src/utils/videoSource';
+import type { CategorySettings } from '../../src/services/packages';
 
 const safeImage = (value?: string) =>
   !!value && (/^https:\/\//i.test(value) || /^\/media\/[a-f0-9-]+\.(jpg|jpeg|png|webp)$/i.test(value));
@@ -52,6 +55,11 @@ type Library = Record<Kind, Entry[]>;
 const empty: Library = { packages: [], videos: [] };
 const labels: Record<Kind, string> = { packages: 'Packages', videos: 'Videos & stories' };
 const DEFAULT_CATEGORIES = ['Winter escapes', 'Family', 'Beach', 'City breaks', 'Cruises'];
+const VIDEO_FEED_OPTIONS: ReadonlyArray<{ value: VideoFeedMode; label: string; description: string }> = [
+  { value: 'api', label: 'Instagram API', description: 'Latest reels from Jumbo Travel' },
+  { value: 'upload', label: 'Uploads', description: 'Staff videos and photo stories' },
+  { value: 'both', label: 'Both', description: 'Reels followed by staff stories' },
+];
 
 const fieldLabels: Record<string, string> = {
   title: 'Name',
@@ -129,6 +137,7 @@ function App() {
   const [kind, setKind] = useState<Kind>('packages');
   const [inbox, setInbox] = useState(false);
   const [destinations, setDestinations] = useState(false);
+  const [categoriesTab, setCategoriesTab] = useState(false);
   const [destinationDirty, setDestinationDirty] = useState(false);
   const [destinationBusy, setDestinationBusy] = useState(false);
   const [destinationSummary, setDestinationSummary] = useState<{ total: number; live: number; pending: number } | null>(null);
@@ -146,10 +155,12 @@ function App() {
   const [filter, setFilter] = useState<'all' | 'published' | 'draft' | 'modified'>('all');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [configuredCategories, setConfiguredCategories] = useState<string[]>(DEFAULT_CATEGORIES);
-  const [managingCategories, setManagingCategories] = useState(false);
-  const [categoryDrafts, setCategoryDrafts] = useState<string[]>(DEFAULT_CATEGORIES);
-  const [newCategory, setNewCategory] = useState('');
+  const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
+  const [categorySettingsDirty, setCategorySettingsDirty] = useState(false);
   const [savingCategories, setSavingCategories] = useState(false);
+  const [videoFeedMode, setVideoFeedMode] = useState<VideoFeedMode>('both');
+  const [apiConfigured, setApiConfigured] = useState(false);
+  const [savingVideoFeedMode, setSavingVideoFeedMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -179,13 +190,26 @@ function App() {
   const current = selected && selected !== 'new' ? library[kind].find((item) => item.id === selected) : undefined;
 
   const refresh = useCallback(async () => {
-    const [data, categoryData] = await Promise.all([
+    const [data, categoryData, feedSettings] = await Promise.all([
       request('/content'),
       request('/categories').catch(() => null),
+      request('/video-feed-mode'),
     ]);
+    if (!isVideoFeedMode(feedSettings.mode) || typeof feedSettings.apiConfigured !== 'boolean') {
+      throw new Error('The video source settings response is invalid.');
+    }
     setLibrary(data);
+    setVideoFeedMode(feedSettings.mode);
+    setApiConfigured(feedSettings.apiConfigured);
     if (categoryData && Array.isArray(categoryData.categories) && categoryData.categories.length) {
       setConfiguredCategories(categoryData.categories);
+      const images: [string, string][] = [];
+      if (categoryData.images && typeof categoryData.images === 'object' && !Array.isArray(categoryData.images)) {
+        for (const [name, image] of Object.entries(categoryData.images)) {
+          if (categoryData.categories.includes(name) && typeof image === 'string' && safeImage(image)) images.push([name, image]);
+        }
+      }
+      setCategoryImages(Object.fromEntries(images));
     }
     return data as Library;
   }, []);
@@ -202,6 +226,26 @@ function App() {
     }
   }, [refresh]);
 
+  async function changeVideoFeedMode(mode: VideoFeedMode) {
+    if (mode === videoFeedMode || savingVideoFeedMode) return;
+    setSavingVideoFeedMode(true);
+    setError('');
+    setNotice('');
+    try {
+      const saved = await request('/video-feed-mode', json('PUT', { mode }));
+      if (!isVideoFeedMode(saved.mode) || typeof saved.apiConfigured !== 'boolean') {
+        throw new Error('The saved video source response is invalid.');
+      }
+      setVideoFeedMode(saved.mode);
+      setApiConfigured(saved.apiConfigured);
+      setNotice('Public video source saved.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save the video source.');
+    } finally {
+      setSavingVideoFeedMode(false);
+    }
+  }
+
   useEffect(() => {
     request('/session')
       .then((data) => setAuthenticated(data.authenticated))
@@ -217,14 +261,14 @@ function App() {
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty || enquiryDirty || destinationDirty) {
+      if (dirty || enquiryDirty || destinationDirty || categorySettingsDirty) {
         e.preventDefault();
         e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty, enquiryDirty, destinationDirty]);
+  }, [dirty, enquiryDirty, destinationDirty, categorySettingsDirty]);
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -244,7 +288,7 @@ function App() {
     };
   }, [openMenuId]);
 
-  const leave = async () => !pendingRef.current && !locked && !destinationBusy && (!(dirty || enquiryDirty || destinationDirty) || await confirm({ title: 'Discard unsaved changes?', message: 'Your latest edits have not been saved. Discard them to continue, or keep editing.', confirmLabel: 'Discard changes', cancelLabel: 'Keep editing' }));
+  const leave = async () => !pendingRef.current && !locked && !destinationBusy && !savingCategories && (!(dirty || enquiryDirty || destinationDirty || categorySettingsDirty) || await confirm({ title: 'Discard unsaved changes?', message: 'Your latest edits have not been saved. Discard them to continue, or keep editing.', confirmLabel: 'Discard changes', cancelLabel: 'Keep editing' }));
 
   const select = async (entry: Entry | null) => {
     if (!(await leave())) return;
@@ -294,11 +338,13 @@ function App() {
   };
 
   const switchKind = async (next: Kind) => {
-    if ((!inbox && !destinations && next === kind) || !(await leave())) return;
+    if ((!inbox && !destinations && !categoriesTab && next === kind) || !(await leave())) return;
     setInbox(false);
     setDestinations(false);
+    setCategoriesTab(false);
     setDestinationDirty(false);
     setEnquiryDirty(false);
+    setCategorySettingsDirty(false);
     setKind(next);
     setSelected(null);
     setForm(null);
@@ -306,7 +352,6 @@ function App() {
     setQuery('');
     setFilter('all');
     setCategoryFilter('All');
-    setManagingCategories(false);
     setError('');
     setFieldErrors({});
     setNotice('');
@@ -691,63 +736,42 @@ function App() {
     ]),
   ];
 
-  const openCategoryManager = () => {
-    setCategoryDrafts(configuredCategories);
-    setNewCategory('');
-    setManagingCategories((open) => !open);
-  };
+  const packageCounts = Object.fromEntries(configuredCategories.map((name) => [
+    name.toLowerCase(),
+    library.packages.filter((entry) => (entry.draft as TravelPackage).category.trim().toLowerCase() === name.toLowerCase()).length,
+  ]));
 
-  const addCategoryDraft = () => {
-    const trimmed = newCategory.trim();
-    if (!trimmed) return;
-    if (trimmed.toLowerCase() === 'all') {
-      setError('All is reserved for the public filter bar.');
-      return;
-    }
-    if (categoryDrafts.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
-      setError(`"${trimmed}" is already in the category list.`);
-      return;
-    }
-    setError('');
-    setCategoryDrafts((old) => [...old, trimmed]);
-    setNewCategory('');
-  };
-
-  const moveCategoryDraft = (index: number, delta: number) => {
-    const next = index + delta;
-    if (next < 0 || next >= categoryDrafts.length) return;
-    setCategoryDrafts((old) => {
-      const copy = [...old];
-      [copy[index], copy[next]] = [copy[next], copy[index]];
-      return copy;
-    });
-  };
-
-  const renameCategoryDraft = (index: number, value: string) => {
-    setCategoryDrafts((old) => old.map((item, idx) => (idx === index ? value : item)));
-  };
-
-  const removeCategoryDraft = (index: number) => {
-    if (categoryDrafts.length <= 1) return;
-    setCategoryDrafts((old) => old.filter((_, idx) => idx !== index));
-  };
-
-  const saveCategories = async () => {
+  const saveCategorySettings = async (nextCategories: string[], nextImages: Record<string, string>): Promise<CategorySettings> => {
     setSavingCategories(true);
-    setError('');
-    setNotice('');
     try {
-      const saved = await request('/categories', json('PUT', { categories: categoryDrafts }));
+      const saved = await request('/categories', json('PUT', { categories: nextCategories, images: nextImages }));
       setConfiguredCategories(saved.categories);
+      setCategoryImages(saved.images || {});
       if (categoryFilter !== 'All' && !saved.categories.includes(categoryFilter)) {
         setCategoryFilter('All');
       }
-      setManagingCategories(false);
-      setNotice('Homepage filters and hero categories saved.');
+      return { categories: saved.categories, images: saved.images || {} };
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save categories.');
+      throw new Error(e instanceof Error ? e.message : 'Could not save categories.');
     } finally {
       setSavingCategories(false);
+    }
+  };
+
+  const uploadCategoryImage = async (file: File): Promise<string> => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      throw new Error('Choose a JPEG, PNG or WebP image under 10 MB.');
+    }
+    if (locked || pendingRef.current) throw new Error('Wait for the current upload to finish.');
+    pendingRef.current = true;
+    setUploading('category-image');
+    try {
+      const data = await request('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      if (typeof data.url !== 'string' || !safeImage(data.url)) throw new Error('The uploaded image response is invalid.');
+      return data.url;
+    } finally {
+      pendingRef.current = false;
+      setUploading('');
     }
   };
   const alreadyLive = current?.status === 'published' && !dirty;
@@ -776,8 +800,8 @@ function App() {
             {(['packages', 'videos'] as Kind[]).map((k) => (
               <button
                 key={k}
-                className={!inbox && !destinations && kind === k ? 'nav-active' : ''}
-                aria-current={!inbox && !destinations && kind === k ? 'page' : undefined}
+                className={!inbox && !destinations && !categoriesTab && kind === k ? 'nav-active' : ''}
+                aria-current={!inbox && !destinations && !categoriesTab && kind === k ? 'page' : undefined}
                 onClick={() => switchKind(k)}
               >
                 <span className="nav-icon">{k === 'packages' ? <PackageIcon /> : <FilmIcon />}</span>
@@ -785,9 +809,19 @@ function App() {
                 <small>{library[k].length}</small>
               </button>
             ))}
+            <button className={categoriesTab ? 'nav-active' : ''} aria-current={categoriesTab ? 'page' : undefined} onClick={async () => {
+              if (categoriesTab || !(await leave())) return;
+              setForm(null); setSelected(null); setDirty(false); setInbox(false); setDestinations(false);
+              setEnquiryDirty(false); setDestinationDirty(false); setCategorySettingsDirty(false); setCategoriesTab(true);
+            }}>
+              <span className="nav-icon"><GridIcon /></span>
+              <span className="nav-text">Categories</span>
+              <small>{configuredCategories.length}</small>
+            </button>
             <button className={destinations ? 'nav-active' : ''} aria-current={destinations ? 'page' : undefined} onClick={async () => {
               if (destinations || !(await leave())) return;
-              setForm(null); setSelected(null); setDirty(false); setInbox(false); setEnquiryDirty(false); setDestinations(true);
+              setForm(null); setSelected(null); setDirty(false); setInbox(false); setCategoriesTab(false);
+              setEnquiryDirty(false); setCategorySettingsDirty(false); setDestinations(true);
             }}>
               <span className="nav-icon"><GlobeIcon /></span>
               <span className="nav-text">Destinations</span>
@@ -795,7 +829,8 @@ function App() {
             </button>
             <button className={inbox ? 'nav-active' : ''} aria-current={inbox ? 'page' : undefined} onClick={async () => {
               if (inbox || !(await leave())) return;
-              setForm(null); setSelected(null); setDirty(false); setDestinations(false); setDestinationDirty(false); setInbox(true);
+              setForm(null); setSelected(null); setDirty(false); setDestinations(false); setCategoriesTab(false);
+              setDestinationDirty(false); setCategorySettingsDirty(false); setInbox(true);
             }}>
               <span className="nav-icon"><InboxIcon /></span>
               <span className="nav-text">Enquiries</span>
@@ -825,6 +860,8 @@ function App() {
                 setEnquiryDirty(false);
                 setDestinationDirty(false);
                 setDestinations(false);
+                setCategoriesTab(false);
+                setCategorySettingsDirty(false);
                 setForm(null);
                 setSelected(null);
                 setDirty(false);
@@ -842,13 +879,15 @@ function App() {
           <div className="topbar-breadcrumb">
             <span className="topbar-brand">JUMBO TRAVEL</span>
             <span className="topbar-sep" aria-hidden="true">/</span>
-            <strong>{inbox ? 'Enquiries' : destinations ? 'Destinations' : labels[kind]}</strong>
+            <strong>{inbox ? 'Enquiries' : destinations ? 'Destinations' : categoriesTab ? 'Categories' : labels[kind]}</strong>
             <span className="topbar-summary">
               {inbox
                 ? (enquiryCount !== null ? `${enquiryCount} ${enquiryCount === 1 ? 'request' : 'requests'}` : 'Private requests')
                 : destinations
                   ? (destinationSummary ? <>{destinationSummary.live} live{destinationSummary.pending > 0 ? ` · ${destinationSummary.pending} pending` : ''}</> : 'Homepage showcase')
-                  : <>{liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}</>}
+                  : categoriesTab
+                    ? `${configuredCategories.length} homepage categories`
+                    : <>{liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}</>}
             </span>
           </div>
           <div className="topbar-actions">
@@ -859,7 +898,15 @@ function App() {
           </div>
         </header>
 
-        {inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} onCountChange={setEnquiryCount} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} viewMode={viewMode} onViewModeChange={setViewMode} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} onSummaryChange={setDestinationSummary} /> : <div className="content">
+        {inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} onCountChange={setEnquiryCount} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} viewMode={viewMode} onViewModeChange={setViewMode} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} onSummaryChange={setDestinationSummary} /> : categoriesTab ? <CategoryManager
+          categories={configuredCategories}
+          images={categoryImages}
+          packageCounts={packageCounts}
+          saving={savingCategories}
+          onDirtyChange={setCategorySettingsDirty}
+          onSave={saveCategorySettings}
+          onUploadImage={uploadCategoryImage}
+        /> : <div className="content">
           <div className="page-heading">
             <div>
               <div className="eyebrow">
@@ -870,7 +917,7 @@ function App() {
               <p>
                 {kind === 'packages'
                   ? 'Create, arrange, and publish the holiday packages shown on your homepage.'
-                  : 'Manage uploaded videos and photo stories.'}
+                  : 'Choose Instagram reels, staff uploads, or both for the Film section.'}
               </p>
             </div>
             <button className="primary add-cta" disabled={locked} onClick={() => select(null)}>
@@ -890,6 +937,40 @@ function App() {
               <CheckIcon />
               <span>{notice}</span>
             </div>
+          )}
+
+          {kind === 'videos' && (
+            <section className="video-feed-setting library" aria-labelledby="video-feed-heading">
+              <div className="library-head">
+                <div>
+                  <h2 id="video-feed-heading">Public video source</h2>
+                  <p>Choose what appears in the Film section on your website.</p>
+                </div>
+              </div>
+              <fieldset className="content-source video-feed-options" disabled={savingVideoFeedMode}>
+                <legend className="sr-only">Choose the public video source</legend>
+                <div className="source-options" role="group" aria-label="Public video source">
+                  {VIDEO_FEED_OPTIONS.map(({ value, label, description }) => (
+                    <button
+                      type="button"
+                      key={value}
+                      className="source-card"
+                      aria-pressed={videoFeedMode === value}
+                      onClick={() => void changeVideoFeedMode(value)}
+                    >
+                      <strong>{label}</strong>
+                      <small>{description}</small>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              {!apiConfigured && (
+                <p className="source-helper" role="status">
+                  Instagram API mode needs the server-side INSTAGAPI_API_KEY to be configured.
+                </p>
+              )}
+              {savingVideoFeedMode && <p role="status">Saving video source...</p>}
+            </section>
           )}
 
           <section className="library" aria-label={kind === 'packages' ? 'Package listings' : 'Travel stories'}>
@@ -955,16 +1036,6 @@ function App() {
                 ))}
               </div>
               <div className="filters-actions">
-                {kind === 'packages' && (
-                  <button
-                    type="button"
-                    className={`secondary-btn filters-manage-btn${managingCategories ? ' is-open' : ''}`}
-                    aria-expanded={managingCategories}
-                    onClick={openCategoryManager}
-                  >
-                    Manage filters &amp; hero
-                  </button>
-                )}
                 {!canArrange && (
                   <button
                     type="button"
@@ -1002,107 +1073,6 @@ function App() {
                   );
                 })}
               </div>
-            )}
-
-            {kind === 'packages' && managingCategories && (
-              <section className="category-manager" aria-label="Homepage category filters and hero chapters">
-                <div className="category-manager-head">
-                  <div>
-                    <strong>Homepage filters &amp; hero categories</strong>
-                    <p>Set the order and visible holiday filters used in the public filter bar and hero showcase.</p>
-                  </div>
-                  <div className="category-manager-actions">
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      disabled={savingCategories}
-                      onClick={() => setManagingCategories(false)}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={savingCategories || categoryDrafts.length === 0}
-                      onClick={() => void saveCategories()}
-                    >
-                      {savingCategories ? 'Saving...' : 'Save filters'}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="category-list">
-                  {categoryDrafts.map((item, index) => (
-                    <div className="category-row" key={index}>
-                      <span className="category-order-index">{index + 1}</span>
-                      <input
-                        type="text"
-                        value={item}
-                        maxLength={60}
-                        aria-label={`Category ${index + 1}`}
-                        onChange={(e) => renameCategoryDraft(index, e.target.value)}
-                      />
-                      <span className="category-count">
-                        {library.packages.filter((entry) => (entry.draft as TravelPackage).category.toLowerCase() === item.trim().toLowerCase()).length} pkgs
-                      </span>
-                      <div className="category-row-controls">
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label={`Move ${item} earlier`}
-                          disabled={index === 0 || savingCategories}
-                          onClick={() => moveCategoryDraft(index, -1)}
-                        >
-                          <OrderArrow up />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label={`Move ${item} later`}
-                          disabled={index === categoryDrafts.length - 1 || savingCategories}
-                          onClick={() => moveCategoryDraft(index, 1)}
-                        >
-                          <OrderArrow up={false} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn danger"
-                          aria-label={`Remove ${item}`}
-                          disabled={categoryDrafts.length <= 1 || savingCategories}
-                          onClick={() => removeCategoryDraft(index)}
-                        >
-                          <TrashIcon />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="category-add-row">
-                  <input
-                    type="text"
-                    placeholder="Add a category (e.g. Honeymoon, Luxury, Safari)"
-                    value={newCategory}
-                    maxLength={60}
-                    onChange={(e) => setNewCategory(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        addCategoryDraft();
-                      }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="secondary-btn"
-                    disabled={!newCategory.trim() || savingCategories}
-                    onClick={addCategoryDraft}
-                  >
-                    <PlusIcon />
-                    <span>Add category</span>
-                  </button>
-                </div>
-              </section>
             )}
 
             {loading ? (

@@ -9,8 +9,8 @@
   --muted: #526f7c;
   --line: #dbe5ef;
   --radius-card: 22px;
-  --shadow-card: 0 4px 16px rgb(12 34 52 / .05);
-  --shadow-floating: 0 16px 36px rgb(10 30 48 / .12);
+  --shadow-card: 0 3px 12px rgb(12 34 52 / .035);
+  --shadow-floating: 0 12px 30px rgb(10 30 48 / .07);
   --shadow-dialog: 0 24px 64px rgb(10 28 48 / .24);
 }
 
