@@ -15,6 +15,7 @@ import {
   RefreshIcon,
   SearchIcon,
   UsersIcon,
+  WhatsAppIcon,
 } from './AdminIcons';
 
 type Status = 'new' | 'contacted' | 'closed';
@@ -550,7 +551,8 @@ export function EnquiryInbox({
                             rel="noreferrer"
                             title="Message on WhatsApp"
                           >
-                            WhatsApp
+                            <WhatsAppIcon />
+                            <span>WhatsApp</span>
                           </a>
                         )}
                         <button
