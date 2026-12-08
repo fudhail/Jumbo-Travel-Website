@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useConfirmation } from "../ui/useConfirmation";
 import { CloseIcon } from "../ui/Icon";
-import { Eyebrow } from "../ui/Eyebrow";
 import type { TravelPackage } from "../../types/travel";
 import { EnquiryForm } from "./EnquiryForm";
 
@@ -160,7 +159,7 @@ export function PackageDialog({
               <div className="summary-top">
                 <img src={item.image} alt="" />
                 <div className="summary-header">
-                  <Eyebrow>YOUR NEXT JOURNEY</Eyebrow>
+                  
                   <h2 id="enquiry-title">{item.title}</h2>
                   <p className="summary-meta">
                     {item.destination} · {item.duration}

@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { experiences, experienceSlug } from "../../data/experiences";
 import type { TravelPackage } from "../../types/travel";
 import { PackageCard } from "./PackageCard";
-import { Eyebrow } from "../ui/Eyebrow";
 import { Arrow } from "../ui/Icon";
 import { LoadingCards } from "../ui/LoadingCards";
 
@@ -28,7 +27,7 @@ export function HolidayCollection({ experience, packages, loading, error, onSele
   return <div className="holiday-collection shell">
     <nav className="collection-breadcrumb" aria-label="Breadcrumb"><a className="collection-back" href="/#experiences"><Arrow direction="left" />All travel styles</a><span aria-hidden="true">/</span><span aria-current="page">{experience.title}</span></nav>
     <header className="collection-intro">
-      <Eyebrow>YOUR NEXT JOURNEY</Eyebrow>
+      
       <h1>{experience.title}<em> from Kuwait.</em></h1>
       <p>{details.intro}</p>
     </header>

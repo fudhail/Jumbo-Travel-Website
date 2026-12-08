@@ -1,5 +1,4 @@
 import { Arrow } from "../ui/Icon";
-import { Eyebrow } from "../ui/Eyebrow";
 
 export function AboutSection() {
   return (
@@ -7,7 +6,6 @@ export function AboutSection() {
       <div className="shell">
         <div className="about-grid">
           <div>
-            <Eyebrow>GET TO KNOW JUMBO</Eyebrow>
             <h2 id="about-heading">
               Going places
               <br />
@@ -38,23 +36,19 @@ export function AboutSection() {
         <div className="services-grid">
           {[
             [
-              "01 / THE ESSENTIALS",
               "Every detail, considered.",
               "Flights, hotels, transfers, visa services and travel insurance.",
             ],
             [
-              "02 / YOUR TIME AWAY",
               "More ways to explore.",
               "Holidays, activities, Disneyland Paris, Disney cruises, Center Parcs and rail journeys.",
             ],
             [
-              "03 / BUSINESS & BEYOND",
               "Travel that works for you.",
               "Corporate travel with BCD Travel, event management and private jet charters.",
             ],
-          ].map(([label, title, description]) => (
-            <div key={label}>
-              <span>{label}</span>
+          ].map(([title, description]) => (
+            <div key={title}>
               <h3>{title}</h3>
               <p>{description}</p>
             </div>

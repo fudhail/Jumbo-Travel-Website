@@ -124,12 +124,6 @@ export function PackageSlider({
           <PackageCard key={item.id} item={item} onSelect={onSelect} />
         ))}
       </div>
-
-      {scrollState.canScroll && (
-        <p className="swipe-hint">
-          Swipe to explore <Arrow direction="right" />
-        </p>
-      )}
     </div>
   );
 }

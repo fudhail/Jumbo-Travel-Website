@@ -1,40 +1,30 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, WHATSAPP } from "../../config/site";
+import { useEffect, useRef, useState } from "react";
+import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, WHATSAPP, WHITE_LOGO } from "../../config/site";
 import { CloseIcon, MenuIcon, PhoneIcon, SocialIcon } from "../ui/Icon";
 
 export function Header() {
   const homePrefix = window.location.pathname === "/" ? "" : "/";
   const [menuOpen, setMenuOpen] = useState(false);
-  const [floating, setFloating] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
-  const utilityRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     let frame = 0;
-    let compact = false;
     const update = () => {
       frame = 0;
-      const y = Math.max(0, window.scrollY);
-      const utilityHeight = utilityRef.current?.offsetHeight ?? 0;
-      const next = y > utilityHeight + (compact ? 2 : 4);
-      if (next !== compact) {
-        compact = next;
-        setFloating(compact);
-      }
-      const offset = Math.max(0, utilityHeight - y);
-      headerRef.current?.style.setProperty("--utility-offset", `${offset}px`);
+      setScrolled(window.scrollY > 24);
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -80,17 +70,10 @@ export function Header() {
 
   return (
     <>
-      <div className="utility-bar" ref={utilityRef}>
-        <div className="shell">
-          <span>JUMBO TRAVEL · KUWAIT</span>
-          <span>A world of travel. One trusted team.</span>
-        </div>
-      </div>
-
       <div className="header-reserve" aria-hidden="true" />
       <header
         ref={headerRef}
-        className={`site-header${floating ? " is-floating" : ""}`}
+        className={`site-header${scrolled ? " is-scrolled" : ""}`}
         onKeyDown={(event) => {
           if (menuOpen && event.key === "Escape") {
             setMenuOpen(false);
@@ -105,7 +88,8 @@ export function Header() {
       >
         <div className="shell header-inner">
           <a className="logo" href={`${homePrefix}#top`} aria-label="Jumbo Travel home">
-            <img src={LOGO} alt="Jumbo Travel" width={515} height={168} />
+            <img className="logo-color" src={LOGO} alt="Jumbo Travel" width={515} height={168} />
+            <img className="logo-white" src={WHITE_LOGO} alt="" aria-hidden="true" width={515} height={168} />
           </a>
 
           <nav
@@ -121,7 +105,10 @@ export function Header() {
                 <a
                   key={href}
                   href={`${homePrefix}${href}`}
-                  className={isActive ? "is-active" : undefined}
+                  className={[
+                    isActive && "is-active",
+                    (id === "films" || id === "experiences") && "mobile-only-link",
+                  ].filter(Boolean).join(" ") || undefined}
                   aria-current={isActive ? "location" : undefined}
                   onClick={() => {
                     setMenuOpen(false);
@@ -152,9 +139,9 @@ export function Header() {
             </div>
           </nav>
 
-          <a className="header-phone" href={`tel:${PHONE}`}>
-            <small>LET’S TALK TRAVEL</small>
-            {PHONE_DISPLAY}
+          <a className="header-phone" href={`tel:${PHONE}`} aria-label={`Call Jumbo Travel on ${PHONE_DISPLAY}`}>
+            <PhoneIcon />
+            <span>{PHONE_DISPLAY}</span>
           </a>
 
           <button

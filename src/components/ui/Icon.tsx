@@ -26,6 +26,38 @@ export function Arrow({
   );
 }
 
+export function ArrowDownIcon() {
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 5v14m0 0-5.5-5.5M12 19l5.5-5.5" />
+    </svg>
+  );
+}
+
+export function PlayIcon() {
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M8.5 6.4c0-.8.86-1.3 1.56-.9l9.2 5.6c.66.4.66 1.4 0 1.8l-9.2 5.6c-.7.4-1.56-.1-1.56-.9V6.4Z" />
+    </svg>
+  );
+}
+
 export function CloseIcon() {
   return (
     <svg

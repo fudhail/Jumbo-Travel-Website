@@ -37,5 +37,6 @@ Generated from project sources at 2026-12-06T07:27:24.490Z.
 
 ## Decisions
 
-- Design 5 is the public site's production design. It uses a split hero, compact floating navigation and an orange call action.
+- The homepage opens with an illustrative, AI-generated coastal panorama. A traveler on the right gives the scene human scale. Open water on the left provides space for a short headline and one primary holiday action. The navigation overlays the image, and a quieter link leads to the travel films.
+- Introduce the scene once on arrival and honor reduced-motion preferences. Destination comparisons and holiday details belong in their own sections farther down the page. The image depicts an imagined coast.
 

@@ -8,7 +8,6 @@ import { PackageDialog } from "../components/packages/PackageDialog";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Hero } from "../components/sections/Hero";
-import { BrandProof } from "../components/sections/BrandProof";
 import { PackagesSection } from "../components/sections/PackagesSection";
 import { DestinationsSection } from "../components/sections/DestinationsSection";
 import { VideoSection } from "../components/sections/VideoSection";
@@ -75,7 +74,6 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         {collection ? <HolidayCollection experience={collection} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero />
-        <BrandProof />
         <PackagesSection
           category={category}
           setCategory={setCategory}

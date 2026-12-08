@@ -1,4 +1,3 @@
-import { Eyebrow } from "../ui/Eyebrow";
 import type { TravelPackage } from "../../types/travel";
 import { PackageSlider } from "../packages/PackageSlider";
 
@@ -15,17 +14,13 @@ export function PackagesSection({ category, setCategory, filtered, onSelect, loa
     <section className="section shell" id="holidays" aria-labelledby="holidays-heading" tabIndex={-1}>
       <div className="section-heading">
         <div>
-          <Eyebrow>A LITTLE INSPIRATION</Eyebrow>
           <h2 id="holidays-heading">
             Good things happen
             <br />
             <em>when you get away.</em>
           </h2>
         </div>
-        <p>
-          Whether it’s a long-awaited family adventure or a change of
-          scenery, your next great story starts here.
-        </p>
+        <p>Explore our holidays, then ask our team to tailor the details.</p>
       </div>
 
       <div className="filters" role="group" aria-label="Filter journeys">

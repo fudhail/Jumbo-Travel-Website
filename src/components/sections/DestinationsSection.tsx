@@ -1,5 +1,4 @@
 import { Arrow } from "../ui/Icon";
-import { Eyebrow } from "../ui/Eyebrow";
 import type { TravelDestination, TravelPackage } from "../../types/travel";
 import { WHATSAPP } from "../../config/site";
 
@@ -12,17 +11,13 @@ export function DestinationsSection({ destinations, packages, loading, loadError
       <div className="shell">
         <div className="section-heading">
           <div>
-            <Eyebrow>THE WORLD IS WAITING</Eyebrow>
             <h2 id="destinations-heading">
               Where will{" "}
               <br />
               <em>you go next?</em>
             </h2>
           </div>
-          <p>
-            Some places stay with you long after you’ve returned home.
-            Here are a few to dream about.
-          </p>
+
         </div>
 
         {loading ? <p role="status">Loading destinations...</p> : loadError ? <p role="status">Destinations are temporarily unavailable. <a className="text-link" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Ask our team</a></p> : <div className="destination-grid">

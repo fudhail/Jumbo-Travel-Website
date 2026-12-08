@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Eyebrow } from "../ui/Eyebrow";
 import { Arrow, CloseIcon, InstagramIcon } from "../ui/Icon";
 import { INSTAGRAM, INSTAGRAM_HANDLE } from "../../config/site";
 import type { TravelFilm } from "../../types/travel";
@@ -85,7 +84,6 @@ export function VideoSection({ films, loading, loadError }: {
       <div className="shell">
         <div className="section-heading">
           <div>
-            <Eyebrow>JUMBO, IN MOTION</Eyebrow>
             <h2 id="films-heading">
               A little travel
               <br />
@@ -102,7 +100,6 @@ export function VideoSection({ films, loading, loadError }: {
           <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
             <InstagramIcon /> {INSTAGRAM_HANDLE} <Arrow />
           </a>
-          <span>Short stories. Big travel dreams.</span>
         </div>
 
         {loadError ? (
@@ -216,12 +213,6 @@ export function VideoSection({ films, loading, loadError }: {
                   </article>
               ))}
             </div>
-
-            {scrollState.canScroll && (
-              <p className="swipe-hint video-swipe-hint">
-                Swipe to explore <Arrow direction="right" />
-              </p>
-            )}
           </div>
         )}
       </div>

@@ -1,0 +1,518 @@
+/* Design 4 (Vista): Panoramic portal frame with center spotlight window and filmstrip gallery. */
+.jumbo-app .hero.hero-vista {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-height: clamp(560px, min(100svh, 68vw), 1060px);
+  height: auto;
+  max-height: none;
+  border-radius: 0;
+  overflow: hidden;
+  background: #0d4b6e;
+  color: #fff;
+  box-shadow: none;
+}
+
+.jumbo-app .hero.hero-vista::after {
+  content: none;
+}
+
+.hero-vista__backdrops {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-vista__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 860ms var(--nav-easing), transform 2000ms var(--nav-easing);
+  pointer-events: none;
+}
+
+.hero-vista__backdrop.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-vista__backdrops::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(108deg, rgb(6 32 54 / .66) 0%, rgb(8 42 66 / .28) 48%, rgb(8 42 66 / .36) 100%),
+    linear-gradient(180deg, rgb(5 24 44 / .36) 0%, transparent 25%, transparent 62%, rgb(5 22 40 / .68) 100%);
+  pointer-events: none;
+}
+
+.hero-vista__watermark {
+  position: absolute;
+  z-index: 1;
+  top: clamp(64px, 8svh, 96px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(92px, 18vw, 250px);
+  font-weight: 800;
+  line-height: .84;
+  letter-spacing: -.05em;
+  color: rgb(255 255 255 / .12);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-vista__overlay {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 72px);
+  max-width: 1680px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(92px, 10svh, 120px) 0 clamp(78px, 8.5svh, 96px);
+}
+
+.hero-vista__main {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 360px);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.hero-vista__copy {
+  max-width: 580px;
+}
+
+.hero-vista__copy-inner {
+  animation: vista-copy-in 560ms var(--nav-easing) both;
+}
+
+.jumbo-app .hero.hero-vista h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(46px, 5.4vw, 82px);
+  font-weight: 700;
+  letter-spacing: -.05em;
+  line-height: 1.0;
+  text-shadow: 0 6px 30px rgb(5 22 40 / .34);
+}
+
+.jumbo-app .hero.hero-vista h1 em {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+  color: #cbefFF;
+}
+
+.hero-vista__lead {
+  margin: 18px 0 0;
+  max-width: 44ch;
+  color: rgb(255 255 255 / .92);
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.65;
+}
+
+.hero-vista__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 26px;
+}
+
+.hero-vista__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 6px 6px 22px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgb(5 22 40 / .24);
+  transition: transform 220ms var(--nav-easing), background-color 180ms ease;
+}
+
+.hero-vista__cta:hover {
+  background: #f0f9ff;
+  transform: translateY(-2px);
+}
+
+.hero-vista__cta-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: transform 220ms var(--nav-easing);
+}
+
+.hero-vista__cta:hover .hero-vista__cta-dot {
+  transform: translate(2px, -2px);
+}
+
+.hero-vista__cta-dot .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.hero-vista__film-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.hero-vista__film-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / .58);
+  background: rgb(255 255 255 / .18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  transition: transform 220ms var(--nav-easing), background-color 180ms ease;
+}
+
+.hero-vista__film-circle .icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+}
+
+.hero-vista__film-btn:hover .hero-vista__film-circle {
+  transform: scale(1.06);
+  background: rgb(255 255 255 / .32);
+}
+
+/* Framed floating portal card (Meridian-style luminous cutout frame) */
+.hero-vista__portal {
+  justify-self: end;
+  width: 100%;
+  max-width: 326px;
+  border: 4px solid rgb(255 255 255 / .94);
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 28px 64px rgb(4 20 38 / .36);
+  transition: transform 400ms var(--nav-easing);
+}
+
+.hero-vista__portal-media {
+  position: relative;
+  aspect-ratio: 4 / 3.75;
+  overflow: hidden;
+  background: #144968;
+}
+
+.hero-vista__portal-media .morph-backdrop__img,
+.hero-vista__portal-media .morph-backdrop__canvas {
+  transition: opacity 720ms var(--nav-easing), transform 720ms var(--nav-easing), filter 680ms var(--nav-easing);
+}
+
+.hero-vista__portal:hover .hero-vista__portal-media .morph-backdrop__img.is-active {
+  transform: scale(1.06);
+}
+
+.hero-vista__portal-loc {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgb(6 26 44 / .56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hero-vista__portal-loc .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.hero-vista__portal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.hero-vista__portal-foot strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.hero-vista__portal-foot span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.hero-vista__portal-go {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: transform 220ms var(--nav-easing), background-color 180ms ease;
+}
+
+.hero-vista__portal-go:hover {
+  background: var(--navy);
+  transform: translate(1px, -1px);
+}
+
+.hero-vista__portal-go .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Bottom interactive frosted filmstrip bar */
+.hero-vista__strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / .24);
+  border-radius: 22px;
+  background: rgb(8 30 48 / .42);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.hero-vista__thumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  min-width: 0;
+  transition: background-color 240ms ease, border-color 240ms ease, transform 240ms var(--nav-easing);
+}
+
+.hero-vista__thumb img {
+  width: 64px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: none;
+}
+
+.hero-vista__thumb-copy {
+  min-width: 0;
+}
+
+.hero-vista__thumb-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-vista__thumb-copy span {
+  display: block;
+  font-size: 11px;
+  color: rgb(255 255 255 / .76);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-vista__thumb.is-active {
+  background: rgb(255 255 255 / .18);
+  border-color: rgb(255 255 255 / .46);
+}
+
+.hero-vista__thumb:not(.is-active):hover {
+  background: rgb(255 255 255 / .1);
+  transform: translateY(-1px);
+}
+
+.hero-vista__scroll {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / .36);
+  background: rgb(255 255 255 / .14);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  margin-right: 4px;
+  transition: background-color 180ms ease, color 180ms ease, transform 200ms var(--nav-easing);
+}
+
+.hero-vista__scroll:hover {
+  background: #fff;
+  color: var(--navy);
+  transform: translateY(2px);
+}
+
+.hero-vista__scroll .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.jumbo-app .hero.hero-vista :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1120px) {
+  .hero-vista__overlay {
+    width: calc(100% - 48px);
+  }
+
+  .hero-vista__strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+
+  .hero-vista__thumb:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero-vista__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .hero-vista__portal {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .jumbo-app .hero.hero-vista {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    min-height: 520px;
+  }
+
+  .hero-vista__watermark {
+    top: 72px;
+    font-size: 22vw;
+  }
+
+  .hero-vista__overlay {
+    width: calc(100% - 36px);
+    padding: 82px 0 74px;
+    gap: 18px;
+  }
+
+  .jumbo-app .hero.hero-vista h1 {
+    font-size: clamp(34px, 10vw, 48px);
+  }
+
+  .hero-vista__strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .hero-vista__strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-vista__thumb {
+    flex: 0 0 auto;
+    max-width: 210px;
+    scroll-snap-align: start;
+  }
+
+  .hero-vista__scroll {
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-vista__portal {
+    animation: vista-float 7s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-vista__backdrop,
+  .hero-vista__copy-inner,
+  .hero-vista__portal,
+  .hero-vista__portal-media img,
+  .hero-vista__cta,
+  .hero-vista__thumb {
+    animation: none;
+    transition: none;
+  }
+}
+
+@keyframes vista-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vista-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}

@@ -1,0 +1,464 @@
+/* Design 3 (Horizon): Sunlit editorial canvas with sculpted stepped cutout bento cards. */
+.jumbo-app .hero.hero-horizon {
+  position: relative;
+  width: calc(100% - 24px);
+  max-width: none;
+  margin: 10px auto 24px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+.jumbo-app .hero.hero-horizon::after {
+  content: none;
+}
+
+.hero-horizon__frame {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #174b68;
+  min-height: clamp(540px, min(calc(100svh - 80px), 62vw), 920px);
+  display: grid;
+  align-items: end;
+}
+
+.hero-horizon__backdrops {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-horizon__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 42%;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 820ms var(--nav-easing), transform 1800ms var(--nav-easing);
+  pointer-events: none;
+}
+
+.hero-horizon__backdrop.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-horizon__backdrops::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(104deg, rgb(8 36 52 / .64) 0%, rgb(10 46 66 / .28) 50%, rgb(10 46 66 / .12) 100%),
+    linear-gradient(180deg, rgb(6 28 42 / .36) 0%, transparent 28%, transparent 62%, rgb(6 26 40 / .58) 100%);
+  pointer-events: none;
+}
+
+.hero-horizon__content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px;
+  padding: clamp(92px, 11svh, 128px) clamp(28px, 4.2vw, 56px) clamp(34px, 4vw, 48px);
+}
+
+.hero-horizon__copy {
+  max-width: 720px;
+}
+
+.hero-horizon__copy-inner {
+  animation: horizon-copy-in 620ms var(--nav-easing) both;
+}
+
+.hero-horizon__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / .92);
+  color: #0b2d48;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  box-shadow: 0 6px 18px rgb(6 24 40 / .14);
+}
+
+.jumbo-app .hero.hero-horizon h1 {
+  margin: 22px 0 0;
+  color: #fff;
+  font-size: clamp(42px, 5vw, 76px);
+  font-weight: 500;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+  text-shadow: 0 4px 24px rgb(5 22 36 / .28);
+}
+
+.jumbo-app .hero.hero-horizon h1 strong {
+  font-weight: 700;
+  color: #d6f4ff;
+}
+
+.hero-horizon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
+.hero-horizon__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+  padding: 13px 24px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgb(5 22 36 / .2);
+  transition: transform 240ms var(--nav-easing), background-color 180ms ease;
+}
+
+.hero-horizon__cta:hover {
+  background: #fff4ee;
+  transform: translateY(-2px);
+}
+
+.hero-horizon__cta .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--orange);
+  transition: transform 240ms var(--nav-easing);
+}
+
+.hero-horizon__cta:hover .icon {
+  transform: translate(2px, -2px);
+}
+
+.hero-horizon__aside {
+  justify-self: end;
+  align-self: center;
+  text-align: right;
+  color: rgb(255 255 255 / .92);
+  font-size: 13px;
+  line-height: 1.45;
+  padding-bottom: 185px;
+}
+
+.hero-horizon__aside strong {
+  display: block;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Stepped white cutout docked bottom-right into the hero canvas */
+.hero-horizon__cutout {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  width: min(67%, 856px);
+  padding: 20px 10px 6px 20px;
+  background: #fff;
+  border-top-left-radius: 40px;
+}
+
+.hero-horizon__cutout::before,
+.hero-horizon__cutout::after {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(circle at 0 0, transparent 32px, #fff 32.5px);
+}
+
+.hero-horizon__cutout::before {
+  right: 0;
+  top: -32px;
+}
+
+.hero-horizon__cutout::after {
+  left: -32px;
+  bottom: 0;
+}
+
+.hero-horizon__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hero-horizon__tile {
+  position: relative;
+  display: flex;
+  min-height: 178px;
+  border-radius: 20px;
+  overflow: visible;
+  background: #132c3d;
+  color: #fff;
+  transition: transform 300ms var(--nav-easing), background-color 260ms ease, box-shadow 300ms var(--nav-easing);
+}
+
+.hero-horizon__tile-trigger {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hero-horizon__tile-media {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-horizon__tile-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .72;
+  transition: opacity 420ms ease, transform 680ms var(--nav-easing);
+}
+
+.hero-horizon__tile-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(8 24 38 / .18) 0%, rgb(8 24 38 / .48) 50%, rgb(6 18 32 / .86) 100%);
+}
+
+.hero-horizon__tile.is-active .hero-horizon__tile-media img,
+.hero-horizon__tile:hover .hero-horizon__tile-media img {
+  opacity: .92;
+  transform: scale(1.06);
+}
+
+.hero-horizon__tile.is-active {
+  background: #132530;
+  box-shadow: 0 18px 38px rgb(8 26 42 / .2);
+}
+
+.hero-horizon__tile-icon {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .94);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+}
+
+.hero-horizon__tile-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.hero-horizon__tile-corner {
+  position: absolute;
+  z-index: 2;
+  top: -8px;
+  right: -8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #ec6d36;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(.8);
+  transition: opacity 260ms ease, transform 280ms var(--nav-easing);
+}
+
+.hero-horizon__tile.is-active .hero-horizon__tile-corner,
+.hero-horizon__tile:hover .hero-horizon__tile-corner {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-horizon__tile-corner .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.hero-horizon__tile-text {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-horizon__tile-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero-horizon__tile-text span {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: rgb(255 255 255 / .8);
+}
+
+.hero-horizon__foot {
+  width: min(33%, 440px);
+  padding: 18px 24px 62px 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.jumbo-app .hero.hero-horizon :focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1180px) {
+  .hero-horizon__cutout {
+    width: min(74%, 760px);
+  }
+
+  .hero-horizon__aside {
+    display: none;
+  }
+
+  .hero-horizon__foot {
+    width: min(26%, 340px);
+  }
+}
+
+@media (max-width: 980px) {
+  .jumbo-app .hero.hero-horizon {
+    width: calc(100% - 32px);
+    margin: 10px auto 18px;
+  }
+
+  .hero-horizon__frame {
+    min-height: clamp(440px, 60vw, 560px);
+  }
+
+  .hero-horizon__cutout {
+    position: static;
+    width: 100%;
+    padding: 14px 0 0;
+    border-radius: 0;
+  }
+
+  .hero-horizon__cutout::before,
+  .hero-horizon__cutout::after {
+    display: none;
+  }
+
+  .hero-horizon__foot {
+    width: 100%;
+    padding: 14px 4px 60px;
+  }
+
+  .hero-horizon__tile-corner {
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .jumbo-app .hero.hero-horizon {
+    width: calc(100% - 24px);
+    margin: 8px auto 14px;
+  }
+
+  .hero-horizon__frame {
+    min-height: 410px;
+    border-radius: 24px;
+  }
+
+  .hero-horizon__content {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 86px 20px 28px;
+  }
+
+  .hero-horizon__pill {
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+
+  .jumbo-app .hero.hero-horizon h1 {
+    margin-top: 16px;
+    font-size: clamp(32px, 9.2vw, 44px);
+  }
+
+  .hero-horizon__tiles {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 12px;
+    padding: 10px 2px 4px;
+  }
+
+  .hero-horizon__tiles::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-horizon__tile {
+    flex: 0 0 74%;
+    scroll-snap-align: start;
+    min-height: 158px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-horizon__backdrop,
+  .hero-horizon__copy-inner,
+  .hero-horizon__tile,
+  .hero-horizon__tile-media img,
+  .hero-horizon__tile-corner,
+  .hero-horizon__cta {
+    animation: none;
+    transition: none;
+  }
+}
+
+@keyframes horizon-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

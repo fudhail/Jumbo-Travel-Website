@@ -62,7 +62,7 @@
       "source": "User requested the same frontend design for agency staff content editing."
     },
     {
-      "decision": "Design 5 is the production public website. Keep the split hero, compact floating navigation with an orange call action, and phone and tablet layouts. Earlier prototypes are retained in the design review archive.",
+      "decision": "Design 5 established the public site's visual identity and responsive layouts. Its original split hero is documented in the design review archive.",
       "source": "User selected Design 5 for production."
     },
     {
@@ -74,8 +74,36 @@
       "source": "User requested editing the preview with changes visible immediately."
     },
     {
-      "decision": "Apply functional redesign improvements while retaining Design 5 sharp hero split, concise mobile proof strip, native validation and full untruncated package titles. See docs/REDESIGN_REVIEW.md.",
+      "decision": "Retain native validation and full untruncated package titles. See docs/REDESIGN_REVIEW.md for the earlier redesign review.",
       "source": "User requested evaluation and implementation of the supplied site_redesign_notes.md."
+    },
+    {
+      "decision": "The homepage opens with an illustrative, AI-generated coast and a traveler on the right. Use the open water on the left for a short headline and one primary holiday action. Overlay the navigation, subordinate the travel films link and use a single entrance transition with reduced-motion support. Destination comparisons and package details appear farther down the page.",
+      "source": "User requested a bright, spacious first impression with an emotional travel image and supplied Meridian, Peakvia, VAYORIA and Mount Bromo as visual references."
+    },
+    {
+      "decision": "Navigation follows the Vita Travel reference: a full-width transparent row over the hero, fine horizontal and vertical dividers, a compact logo at left, three right-aligned links and a separate text action with an arrow. The homepage keeps the same transparent row, white logo, white links and fine dividers while scrolling; mobile retains all links in a dark, scrollable menu.",
+      "source": "User provided https://vita-travel.webflow.io/ as the navigation reference. Public HTML and CSS inspected."
+    },
+    {
+      "decision": "The homepage navigation uses a consistent translucent blue glass surface with backdrop blur, white branding and fine dividers at every scroll position. Reduced-transparency and unsupported-blur environments use an opaque fallback.",
+      "source": "User requested the same navigation while scrolling, then requested a glass look."
+    },
+    {
+      "decision": "Retain the original generated coastal traveler photograph and Go somewhere that stays with you copy. Use a full-viewport landscape, lighter type, generous space, white primary action and quiet films link. Preserve the glass navigation at every scroll position. The temporary alpine and destination-led concepts are not selected.",
+      "source": "User requested restoring the previous image and text while trying a cleaner luxury layout."
+    },
+    {
+      "decision": "The latest top-only experiment uses a white navigation row above a wide rounded coastal photograph, oversized two-level heading and a white corner link to travel films. Preserve the coastal image and existing copy. All sections below the hero remain unchanged. This supersedes the edge-to-edge glass-header experiment.",
+      "source": "User supplied rounded scenic and aviation hero references and explicitly limited changes to the top."
+    },
+    {
+      "decision": "The hero uses a clean coastal background and separate transparent traveler. The traveler extends above and beside the rounded frame. Header and hero fill the initial viewport. Desktop scroll timelines move the background 40px and foreground -24px; reduced motion and unsupported browsers show static layers. Lower sections are unchanged.",
+      "source": "User requested the traveler sitting outside the frame, a parallax effect and full viewport height."
+    },
+    {
+      "decision": "Use the original coastal traveler photograph as a single image layer in the full-height rounded hero. Remove the separate traveler cutout and scroll-depth animations. Keep header and lower sections unchanged.",
+      "source": "User explicitly requested a single layer without a cutout."
     }
   ],
   "evidence": [
