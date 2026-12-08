@@ -41,6 +41,12 @@ function isSafeMediaUrl(
   }
 }
 
+function isSafeCategoryImage(value: unknown): value is string {
+  return typeof value === "string" &&
+    (/^\/images\/hero\/[a-z0-9-]+\.(?:jpg|png|webp)$/i.test(value) ||
+      isSafeMediaUrl(value, /\.(?:jpg|png|webp)$/i));
+}
+
 function isInstagramPermalink(value: string): boolean {
   return Boolean(getInstagramEmbed(value));
 }
@@ -115,7 +121,7 @@ export function parseCategorySettings(value: unknown): CategorySettings {
   const images: [string, string][] = [];
   for (const [name, image] of Object.entries(value.images)) {
     const category = categoryNames.get(name.trim().toLowerCase());
-    if (category && isSafeMediaUrl(image, /\.(?:jpg|png|webp)$/i)) images.push([category, image]);
+    if (category && isSafeCategoryImage(image)) images.push([category, image]);
   }
   return { categories, images: Object.fromEntries(images) };
 }

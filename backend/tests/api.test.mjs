@@ -473,6 +473,7 @@ test("staff can configure and persist homepage categories and filters", async (c
   const updatedImages = {
     Honeymoon: "/media/123e4567-e89b-12d3-a456-426614174000.jpg",
     Beach: "https://images.example.com/beach.webp",
+    "Winter escapes": "/images/hero/sunrise-ridge.webp",
   };
   const saved = (await api("/api/admin/categories", {
     method: "PUT",

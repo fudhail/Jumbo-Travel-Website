@@ -181,7 +181,9 @@ export function cleanCategoryImages(value, categories) {
     seen.add(category);
     const url = cleanText(rawUrl, `image for ${category}`, 2048);
     if (!url) continue;
-    validateAsset(url, "image", `image for ${category}`);
+    if (!/^\/images\/hero\/[a-z0-9-]+\.(?:jpg|png|webp)$/i.test(url)) {
+      validateAsset(url, "image", `image for ${category}`);
+    }
     images.push([category, url]);
   }
   return Object.fromEntries(images);

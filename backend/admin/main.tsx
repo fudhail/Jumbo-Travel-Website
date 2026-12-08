@@ -1,5 +1,5 @@
 import { usePagination, Pagination } from './Pagination';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { TravelFilm, TravelPackage, VideoFeedMode } from '../../src/types/travel';
 import { isVideoFeedMode } from '../../src/utils/videoFeedMode';
@@ -43,9 +43,12 @@ import { useConfirmation } from '../../src/components/ui/useConfirmation';
 import { getVideoSource } from '../../src/utils/videoSource';
 import type { VideoSource } from '../../src/utils/videoSource';
 import type { CategorySettings } from '../../src/services/packages';
+import { getDefaultCategoryHeroImage } from '../../src/data/categoryHeroImages';
 
 const safeImage = (value?: string) =>
   !!value && (/^https:\/\//i.test(value) || /^\/media\/[a-f0-9-]+\.(jpg|jpeg|png|webp)$/i.test(value));
+const safeCategoryImage = (value?: string) =>
+  safeImage(value) || (!!value && /^\/images\/hero\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(value));
 
 type Kind = 'packages' | 'videos';
 type Content = TravelPackage | TravelFilm;
@@ -206,7 +209,7 @@ function App() {
       const images: [string, string][] = [];
       if (categoryData.images && typeof categoryData.images === 'object' && !Array.isArray(categoryData.images)) {
         for (const [name, image] of Object.entries(categoryData.images)) {
-          if (categoryData.categories.includes(name) && typeof image === 'string' && safeImage(image)) images.push([name, image]);
+          if (categoryData.categories.includes(name) && typeof image === 'string' && safeCategoryImage(image)) images.push([name, image]);
         }
       }
       setCategoryImages(Object.fromEntries(images));
@@ -740,6 +743,12 @@ function App() {
     name.toLowerCase(),
     library.packages.filter((entry) => (entry.draft as TravelPackage).category.trim().toLowerCase() === name.toLowerCase()).length,
   ]));
+  const categoryDefaultImages = useMemo(() => Object.fromEntries(configuredCategories.map((name, index) => {
+    const packageImage = library.packages.find((entry) =>
+      entry.status !== 'draft' && (entry.draft as TravelPackage).category.trim().toLowerCase() === name.toLowerCase(),
+    )?.draft;
+    return [name, getDefaultCategoryHeroImage(name, index, packageImage && 'image' in packageImage ? packageImage.image : undefined)];
+  })), [configuredCategories, library.packages]);
 
   const saveCategorySettings = async (nextCategories: string[], nextImages: Record<string, string>): Promise<CategorySettings> => {
     setSavingCategories(true);
@@ -901,6 +910,7 @@ function App() {
         {inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} onCountChange={setEnquiryCount} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} viewMode={viewMode} onViewModeChange={setViewMode} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} onSummaryChange={setDestinationSummary} /> : categoriesTab ? <CategoryManager
           categories={configuredCategories}
           images={categoryImages}
+          defaultImages={categoryDefaultImages}
           packageCounts={packageCounts}
           saving={savingCategories}
           onDirtyChange={setCategorySettingsDirty}

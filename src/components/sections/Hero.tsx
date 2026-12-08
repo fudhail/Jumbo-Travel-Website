@@ -3,6 +3,7 @@ import { Arrow, ArrowDownIcon, CompassIcon, GlobeIcon, MapPinIcon, PlaneIcon, Pl
 import { categories as defaultFilterList } from "../../data/packages";
 import { experienceSlug } from "../../data/experiences";
 import { images } from "../../data/images";
+import { CATEGORY_HERO_IMAGES, FALLBACK_CATEGORY_HERO_IMAGES } from "../../data/categoryHeroImages";
 import { SOCIAL_LINKS } from "../../config/site";
 import type { TravelPackage } from "../../types/travel";
 import { MorphBackdrop, type MorphSlide } from "../ui/MorphBackdrop";
@@ -164,8 +165,7 @@ const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" |
     headingLight: "everywhere you go.",
     description:
       "Handpicked mountain lodges, sunrise routes, and unhurried winter stays tailored with personal care in Kuwait.",
-    backdrop: "/images/hero/sunrise-ridge.webp",
-    thumb: "/images/hero/sunrise-ridge-960.webp",
+    ...CATEGORY_HERO_IMAGES["winter escapes"],
     subtitle: "Highland retreats",
     caption: "Crisp highland air, scenic mountain passes, and warm boutique stays arranged end to end.",
   },
@@ -175,8 +175,7 @@ const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" |
     headingLight: "shared together.",
     description:
       "Connected rooms, scenic rail passes, theme parks, and unhurried family itineraries planned cleanly from day one.",
-    backdrop: "/images/hero/alpine-valley.webp",
-    thumb: "/images/hero/alpine-valley-960.webp",
+    ...CATEGORY_HERO_IMAGES.family,
     subtitle: "Family & valleys",
     caption: "Relaxed schedules built around families, with direct flights, transfers, and handpicked stays.",
   },
@@ -186,8 +185,7 @@ const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" |
     headingLight: "unhurried mornings.",
     description:
       "Turquoise coral reefs, quiet sandy islands, and coastal resorts shaped around families and couples.",
-    backdrop: "/images/hero/aerial-island.webp",
-    thumb: "/images/hero/aerial-island-960.webp",
+    ...CATEGORY_HERO_IMAGES.beach,
     subtitle: "Clear lagoons",
     caption: "Direct reef access, warm shallow bays, and sunlit beachfront villas shaped around your pace.",
   },
@@ -197,8 +195,7 @@ const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" |
     headingLight: "unforgettable.",
     description:
       "Walkable historic quarters, waterfront dining, and handpicked hotels across Europe, Türkiye, and beyond.",
-    backdrop: "/images/hero/coastal-journey.webp",
-    thumb: "/images/hero/coastal-journey-960.webp",
+    ...CATEGORY_HERO_IMAGES["city breaks"],
     subtitle: "Harbour & culture",
     caption: "Central stays close to neighbourhoods, galleries, and waterfront cafés at your own rhythm.",
   },
@@ -208,19 +205,11 @@ const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" |
     headingLight: "the destination.",
     description:
       "Wake up to new harbours and open horizons, with cabin selection, ports, and flights coordinated smoothly.",
-    backdrop: sizedImage(images.santorini, 1800),
-    thumb: sizedImage(images.cruise, 960),
+    ...CATEGORY_HERO_IMAGES.cruises,
     subtitle: "Multi-stop voyages",
     caption: "Family cruise sailings and Mediterranean voyages with transfers and cabin planning handled.",
   },
 };
-
-const FALLBACK_BACKDROPS = [
-  { backdrop: "/images/hero/aerial-island.webp", thumb: "/images/hero/aerial-island-960.webp" },
-  { backdrop: "/images/hero/alpine-valley.webp", thumb: "/images/hero/alpine-valley-960.webp" },
-  { backdrop: "/images/hero/sunrise-ridge.webp", thumb: "/images/hero/sunrise-ridge-960.webp" },
-  { backdrop: "/images/hero/coastal-journey.webp", thumb: "/images/hero/coastal-journey-960.webp" },
-];
 
 function categoryImageFor(category: string, categoryImages: Record<string, string>): string | undefined {
   const key = category.trim().toLowerCase();
@@ -245,7 +234,7 @@ function buildCategoryChapters(
     const preset = CATEGORY_VISUALS[key];
     const pkg = packages.find((item) => item.category.trim().toLowerCase() === key);
     const categoryImage = categoryImageFor(categoryName, categoryImages);
-    const fallback = FALLBACK_BACKDROPS[index % FALLBACK_BACKDROPS.length];
+    const fallback = FALLBACK_CATEGORY_HERO_IMAGES[index % FALLBACK_CATEGORY_HERO_IMAGES.length];
     if (preset) {
       return {
         id: `cat-${experienceSlug(categoryName) || index}`,

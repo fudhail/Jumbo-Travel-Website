@@ -12,6 +12,7 @@ type CategoryDraft = { name: string; image: string };
 type CategoryManagerProps = {
   categories: string[];
   images: Record<string, string>;
+  defaultImages: Record<string, string>;
   packageCounts: Record<string, number>;
   saving: boolean;
   onDirtyChange: (dirty: boolean) => void;
@@ -19,10 +20,10 @@ type CategoryManagerProps = {
   onUploadImage: (file: File) => Promise<string>;
 };
 
-const makeDrafts = (categories: string[], images: Record<string, string>): CategoryDraft[] =>
+const makeDrafts = (categories: string[], images: Record<string, string>, defaultImages: Record<string, string>): CategoryDraft[] =>
   categories.map((name) => {
     const image = images[name];
-    return { name, image: typeof image === 'string' ? image : '' };
+    return { name, image: typeof image === 'string' ? image : defaultImages[name] || '' };
   });
 
 const serializeDrafts = (drafts: CategoryDraft[]) =>
@@ -31,14 +32,15 @@ const serializeDrafts = (drafts: CategoryDraft[]) =>
 export function CategoryManager({
   categories,
   images,
+  defaultImages,
   packageCounts,
   saving,
   onDirtyChange,
   onSave,
   onUploadImage,
 }: CategoryManagerProps) {
-  const [drafts, setDrafts] = useState(() => makeDrafts(categories, images));
-  const [savedDrafts, setSavedDrafts] = useState(() => makeDrafts(categories, images));
+  const [drafts, setDrafts] = useState(() => makeDrafts(categories, images, defaultImages));
+  const [savedDrafts, setSavedDrafts] = useState(() => makeDrafts(categories, images, defaultImages));
   const [newCategory, setNewCategory] = useState('');
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -46,6 +48,13 @@ export function CategoryManager({
   const dirty = serializeDrafts(drafts) !== serializeDrafts(savedDrafts);
 
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+
+  useEffect(() => {
+    const fillDefaults = (items: CategoryDraft[]) =>
+      items.map((item) => item.image || !defaultImages[item.name] ? item : { ...item, image: defaultImages[item.name] });
+    setDrafts(fillDefaults);
+    setSavedDrafts(fillDefaults);
+  }, [defaultImages]);
 
   const addCategory = () => {
     const name = newCategory.trim();
@@ -124,7 +133,7 @@ export function CategoryManager({
     setNotice('');
     try {
       const saved = await onSave(names, categoryImages);
-      const next = makeDrafts(saved.categories, saved.images);
+      const next = makeDrafts(saved.categories, saved.images, defaultImages);
       setDrafts(next);
       setSavedDrafts(next);
       setNotice('Homepage categories and images saved.');
@@ -189,15 +198,15 @@ export function CategoryManager({
                       }}
                     />
                   </label>
-                  {item.image && (
+                  {item.image && item.image !== defaultImages[item.name] && (
                     <button
                       type="button"
                       className="category-remove-image"
                       disabled={saving || uploadingIndex !== null}
-                      aria-label={`Remove image for ${item.name}`}
-                      onClick={() => updateCategory(index, { image: '' })}
+                      aria-label={`Use default image for ${item.name}`}
+                      onClick={() => updateCategory(index, { image: defaultImages[item.name] || '' })}
                     >
-                      Remove image
+                      Use default image
                     </button>
                   )}
                 </div>

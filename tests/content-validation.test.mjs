@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseCategories, parseCategorySettings, parsePublishedContent } from "../src/services/packages.ts";
+import { getDefaultCategoryHeroImage } from "../src/data/categoryHeroImages.ts";
 import { seedPackages } from "../src/data/packages.ts";
 import { films } from "../src/data/films.ts";
 import { destinations } from "../src/data/destinations.ts";
@@ -66,13 +67,22 @@ test("category settings retain only safe images for configured categories", () =
   assert.deepEqual(parseCategorySettings({
     categories: ["Beach", "All"],
     images: {
-      Beach: "/media/12345678-1234-1234-1234-123456789abc.webp",
+      Beach: "/images/hero/aerial-island.webp",
       Unknown: "https://cdn.example.test/unknown.jpg",
       Family: "javascript:alert(1)",
     },
   }), {
     categories: ["Beach"],
-    images: { Beach: "/media/12345678-1234-1234-1234-123456789abc.webp" },
+    images: { Beach: "/images/hero/aerial-island.webp" },
   });
   assert.throws(() => parseCategorySettings({ categories: "Beach", images: {} }));
+});
+
+test("category hero defaults match existing imagery and package fallbacks", () => {
+  assert.equal(getDefaultCategoryHeroImage("Beach", 0), "/images/hero/aerial-island.webp");
+  assert.equal(
+    getDefaultCategoryHeroImage("Custom holiday", 0, "/media/12345678-1234-1234-1234-123456789abc.jpg"),
+    "/media/12345678-1234-1234-1234-123456789abc.jpg",
+  );
+  assert.equal(getDefaultCategoryHeroImage("Custom holiday", 0), "/images/hero/aerial-island.webp");
 });
