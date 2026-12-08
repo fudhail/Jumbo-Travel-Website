@@ -191,6 +191,12 @@ function App() {
   }, [!!form]);
 
   const current = selected && selected !== 'new' ? library[kind].find((item) => item.id === selected) : undefined;
+  const categoryDefaultImages = useMemo(() => Object.fromEntries(configuredCategories.map((name, index) => {
+    const packageImage = library.packages.find((entry) =>
+      entry.status !== 'draft' && (entry.draft as TravelPackage).category.trim().toLowerCase() === name.toLowerCase(),
+    )?.draft;
+    return [name, getDefaultCategoryHeroImage(name, index, packageImage && 'image' in packageImage ? packageImage.image : undefined)];
+  })), [configuredCategories, library.packages]);
 
   const refresh = useCallback(async () => {
     const [data, categoryData, feedSettings] = await Promise.all([
@@ -743,12 +749,6 @@ function App() {
     name.toLowerCase(),
     library.packages.filter((entry) => (entry.draft as TravelPackage).category.trim().toLowerCase() === name.toLowerCase()).length,
   ]));
-  const categoryDefaultImages = useMemo(() => Object.fromEntries(configuredCategories.map((name, index) => {
-    const packageImage = library.packages.find((entry) =>
-      entry.status !== 'draft' && (entry.draft as TravelPackage).category.trim().toLowerCase() === name.toLowerCase(),
-    )?.draft;
-    return [name, getDefaultCategoryHeroImage(name, index, packageImage && 'image' in packageImage ? packageImage.image : undefined)];
-  })), [configuredCategories, library.packages]);
 
   const saveCategorySettings = async (nextCategories: string[], nextImages: Record<string, string>): Promise<CategorySettings> => {
     setSavingCategories(true);
