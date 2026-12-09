@@ -8,3 +8,6 @@ Downloaded from Unsplash on 2026-12-09. Presentation replacements apply only to 
 - sri-lanka.webp: Tatiana Kachanovetskaia, Mirissa, https://unsplash.com/photos/F-URY4TcXNI (photo-1649923113200-732d6fefbb6a).
 
 Photographs depict destinations, not a promised hotel, excursion, ship or customer experience. Existing Disney and cruise defaults are retained; cruise imagery is representative, not a verified departure port.
+
+- family.webp: Disneyland Paris castle, https://images.unsplash.com/photo-1734555772459-dbed9a9f1dbf.
+- cruise.webp: representative cruise ships, https://images.unsplash.com/photo-1548574505-5e239809ee19.

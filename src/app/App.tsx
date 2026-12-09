@@ -9,6 +9,9 @@ import { PackageDialog } from "../components/packages/PackageDialog";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Hero, readInitialVariant, type HeroVariant } from "../components/sections/Hero";
+import { SitePreloader } from "../components/ui/SitePreloader";
+import { LOGO, WHITE_LOGO } from "../config/site";
+import { categoryHeroImage } from "../utils/categoryHeroSelection";
 import { designSevenPhoto } from "../utils/categoryHeroSelection";
 import { DesignEight } from "../components/design8/DesignEight";
 import { PackagesSection } from "../components/sections/PackagesSection";
@@ -37,6 +40,42 @@ export default function App() {
   const [selected, setSelected] = useState<TravelPackage | null>(null);
   const [loadError, setLoadError] = useState("");
   const [contentLoading, setContentLoading] = useState(true);
+  const [startupReady, setStartupReady] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setStartupReady(true), 8000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (contentLoading || startupReady) return;
+    let cancelled = false;
+    const sources = [...new Set([
+      LOGO, WHITE_LOGO,
+      ...configuredCategories.map(name => categoryHeroImage(name, packages, categoryImages)),
+      ...packages.slice(0, 3).map(item => designSevenPhoto(item.image)),
+    ])];
+    const images = sources.map(src => new Promise<void>(resolve => {
+      const photo = new Image();
+      photo.onload = () => { photo.decode().catch(() => undefined).finally(resolve); };
+      photo.onerror = () => resolve();
+      photo.src = src;
+    }));
+    let timeout: number;
+    const budget = new Promise<void>(resolve => { timeout = window.setTimeout(resolve, 5000); });
+    Promise.race([Promise.all(images), budget]).finally(() => {
+      window.clearTimeout(timeout);
+      if (!cancelled) setStartupReady(true);
+    });
+    return () => { cancelled = true; window.clearTimeout(timeout); };
+  }, [contentLoading, startupReady, configuredCategories, categoryImages, packages]);
+
+  useEffect(() => {
+    if (startupReady) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [startupReady]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -116,7 +155,9 @@ export default function App() {
   }
 
   return (
-    <div className={`jumbo-app${heroVariant === "9" ? " design-eight design-nine" : ""}`} data-input-modality={inputModality}
+    <>
+    {!startupReady && <SitePreloader />}
+    <div inert={!startupReady} aria-busy={!startupReady} className={`jumbo-app${heroVariant === "9" ? " design-eight design-nine" : ""}`} data-input-modality={inputModality}
       onPointerDownCapture={() => setInputModality("pointer")}
       onKeyDownCapture={event => {
         if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) {
@@ -164,6 +205,7 @@ export default function App() {
       <Footer hideExperiences={heroVariant === "9"} />
       <PackageDialog item={selected && heroVariant === "9" ? { ...selected, image: designSevenPhoto(selected.image) } : selected} onClose={() => setSelected(null)} />
     </div>
+    </>
   );
 }
 

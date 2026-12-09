@@ -66,3 +66,15 @@
 }
 
 @media(max-width:780px) { .hero-nine .hero-cascade__glass { display:none; } }
+
+@media(max-width:780px) {
+ .hero-nine .hero-cascade__lower { display:block; width:100%; min-width:0; flex-shrink:0; }
+ .hero-nine .hero-cascade__track { display:flex; min-height:calc(clamp(160px,48vw,190px) / 1.6 + 84px); }
+ .hero-nine .hero-cascade__tile { min-height:calc(clamp(160px,48vw,190px) / 1.6 + 64px); }
+ .hero-nine .hero-cascade__tile.is-active .hero-cascade__tile-media { height:calc(clamp(160px,48vw,190px) / 1.6); }
+}
+
+/* The long looping rail must never determine the hero grid's intrinsic width. */
+.jumbo-app .hero.hero-nine { grid-template-columns:minmax(0,1fr); }
+.hero-nine :is(.hero-cascade__overlay,.hero-cascade__lower,.hero-cascade__track,.hero-cascade__center) { min-width:0; }
+.hero-nine .hero-cascade__overlay { max-width:100%; }

@@ -7,6 +7,7 @@ import { designSevenPhoto } from "../../utils/categoryHeroSelection";
 import { questions } from "../sections/FaqSection";
 import { PackagesSection } from "../sections/PackagesSection";
 import { VideoSection } from "../sections/VideoSection";
+import { LoadingCards } from "../ui/LoadingCards";
 import { Arrow, SocialIcon } from "../ui/Icon";
 import "../../styles/design-eight.css";
 
@@ -91,7 +92,7 @@ export function DesignEight({ useDesign6Packages = false, packages, destinations
           </h2>
           <p className="d8-dest-subtitle">From mountain escapes to island stays and city breaks, crafted around your pace.</p>
         </header>
-        {loading ? <p className="d8-status" role="status">Loading destinations…</p> : loadError || places.length === 0 ? (
+        {loading ? <LoadingCards kind="packages" /> : loadError || places.length === 0 ? (
           <div className="d8-status">
             <p role="status">{loadError ? "Destinations are unavailable right now." : "Have somewhere in mind?"}</p>
             <a className="d8-text-action" href="#contact">Talk to our team <Arrow /></a>
@@ -99,6 +100,36 @@ export function DesignEight({ useDesign6Packages = false, packages, destinations
         ) : (
           <div className="d8-dest-carousel">
             <div className="d8-dest-viewport"
+              onPointerDown={event => {
+                if (event.pointerType !== "mouse" || event.button !== 0) return;
+                suppressDestinationClick.current = false;
+                destinationTouch.current = { x: event.clientX, y: event.clientY, dragging: false };
+              }}
+              onPointerMove={event => {
+                if (event.pointerType !== "mouse" || event.buttons !== 1) return;
+                const start = destinationTouch.current;
+                if (!start) return;
+                const dx = event.clientX - start.x;
+                if (Math.abs(dx) > 6 || start.dragging) {
+                  start.dragging = true;
+                  suppressDestinationClick.current = true;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  setDestinationDrag(Math.max(-246, Math.min(246, dx)));
+                }
+              }}
+              onPointerUp={event => {
+                if (event.pointerType !== "mouse") return;
+                const start = destinationTouch.current;
+                if (start?.dragging) {
+                  const dx = event.clientX - start.x;
+                  if (Math.abs(dx) >= 40) setActivePlace(current => (current + (dx < 0 ? 1 : -1) + places.length) % places.length);
+                }
+                destinationTouch.current = null;
+                setDestinationDrag(0);
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+              }}
+              onPointerCancel={() => { destinationTouch.current = null; setDestinationDrag(0); }}
+              onDragStart={event => event.preventDefault()}
               onTouchStart={event => {
                 suppressDestinationClick.current = false;
                 const touch = event.touches[0];
@@ -243,7 +274,7 @@ export function DesignEight({ useDesign6Packages = false, packages, destinations
             </select>
             {category !== "All" && <a className="d8-text-action" href={`/holidays/${experienceSlug(category)}`}>Explore this collection <Arrow /></a>}
           </div>
-          {loading ? <p className="d8-status" role="status">Loading holidays…</p> : loadError || !featured ? (
+          {loading ? <LoadingCards kind="packages" /> : loadError || !featured ? (
             <div className="d8-status">
               <p role="status">{loadError || "No holidays are listed in this style yet."}</p>
               {!loadError && category !== "All"

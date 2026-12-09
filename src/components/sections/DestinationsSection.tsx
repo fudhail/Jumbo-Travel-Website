@@ -1,3 +1,4 @@
+import { LoadingCards } from "../ui/LoadingCards";
 import { Arrow } from "../ui/Icon";
 import type { TravelDestination, TravelPackage } from "../../types/travel";
 import { WHATSAPP } from "../../config/site";
@@ -20,7 +21,7 @@ export function DestinationsSection({ destinations, packages, loading, loadError
 
         </div>
 
-        {loading ? <p role="status">Loading destinations...</p> : loadError ? <p role="status">Destinations are temporarily unavailable. <a className="text-link" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Ask our team</a></p> : <div className="destination-grid">
+        {loading ? <LoadingCards kind="packages" /> : loadError ? <p role="status">Destinations are temporarily unavailable. <a className="text-link" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Ask our team</a></p> : <div className="destination-grid">
           {destinations.map(destination => {
             const linkedPackage = packages.find(item => item.id === destination.packageId);
             if (!linkedPackage) return null;

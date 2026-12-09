@@ -1,3 +1,4 @@
+import { CATEGORY_HERO_IMAGES } from "../data/categoryHeroImages.ts";
 import { images } from "../data/images.ts";
 import type { TravelPackage } from "../types/travel.ts";
 
@@ -5,7 +6,7 @@ import type { TravelPackage } from "../types/travel.ts";
 const defaults: Record<string, { packageId: string; image: string }> = {
   "winter escapes": { packageId: "georgia", image: images.georgia },
   family: { packageId: "disney", image: images.disney },
-  beach: { packageId: "greece", image: images.greece },
+  beach: { packageId: "sri-lanka", image: images.sriLanka },
   "city breaks": { packageId: "istanbul", image: images.istanbul },
   cruises: { packageId: "cruise", image: images.cruise },
 };
@@ -37,6 +38,7 @@ export function categoryHeroImage(category: string, packages: TravelPackage[], c
   const key = category.trim().toLowerCase();
   const custom = Object.entries(configured).find(([name, image]) => name.trim().toLowerCase() === key && image.trim());
   if (custom) return custom[1];
+  if (CATEGORY_HERO_IMAGES[key]) return CATEGORY_HERO_IMAGES[key].backdrop;
   const matching = packages.filter(item => item.category.trim().toLowerCase() === key);
   const preferred = matching.find(item => item.id === defaults[key]?.packageId);
   return designSevenPhoto(preferred?.image || matching[0]?.image || defaults[key]?.image || "/images/hero/coastal-journey.webp");

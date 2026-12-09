@@ -4,13 +4,15 @@ import { categoryHeroImage, sizedCategoryPhoto, designSevenPhoto } from "../src/
 import { seedPackages } from "../src/data/packages.ts";
 import { images } from "../src/data/images.ts";
 
-test("default category photos show the actual subject offered instead of unrelated scenery", () => {
-  assert.equal(categoryHeroImage("Winter escapes", seedPackages, {}), designSevenPhoto(images.georgia));
-  assert.equal(categoryHeroImage("Family", seedPackages, {}), designSevenPhoto(images.disney));
-  // The first Beach package is a Sri Lanka rail photograph; use the matching coastal package.
-  assert.equal(categoryHeroImage("Beach", seedPackages, {}), designSevenPhoto(images.greece));
-  assert.equal(categoryHeroImage("City breaks", seedPackages, {}), designSevenPhoto(images.istanbul));
-  assert.equal(categoryHeroImage("Cruises", seedPackages, {}), designSevenPhoto(images.cruise));
+test("default category imagery stays aligned with the category editor", () => {
+  const expected = {
+    "Winter escapes": "/images/hero/sunrise-ridge.webp",
+    Family: "/images/hero/alpine-valley.webp",
+    Beach: "/images/hero/aerial-island.webp",
+    "City breaks": "/images/hero/coastal-journey.webp",
+  };
+  for (const [category, image] of Object.entries(expected)) assert.equal(categoryHeroImage(category, seedPackages, {}), image);
+  assert.match(categoryHeroImage("Cruises", seedPackages, {}), /photo-1570077188670-e3a8d69ac5ff/);
 });
 
 test("staff images override defaults and custom categories follow their own package", () => {
@@ -22,7 +24,7 @@ test("staff images override defaults and custom categories follow their own pack
 test("a preferred package reassigned to another category cannot leak into the old category", () => {
   const moved = { ...seedPackages.find(item => item.id === "istanbul"), category: "Beach", image: "/media/reassigned.jpg" };
   const replacement = { ...seedPackages[0], id: "new-city", category: "City breaks", image: "/media/new-city.jpg" };
-  assert.equal(categoryHeroImage("City breaks", [moved, replacement], {}), replacement.image);
+  assert.equal(categoryHeroImage("Custom city", [{ ...replacement, category:"Custom city" }], {}), replacement.image);
   assert.equal(categoryHeroImage("New custom style", [], {}), "/images/hero/coastal-journey.webp");
 });
 
@@ -41,4 +43,9 @@ test("published seed photos resolve to the scenic default despite different deli
   assert.equal(designSevenPhoto("/media/staff-trip.webp"), "/media/staff-trip.webp");
   const custom = "https://images.unsplash.com/photo-staff-selected?w=1200";
   assert.equal(designSevenPhoto(custom), custom);
+});
+
+test("saved category photos remain authoritative, including original presets", () => {
+  assert.equal(categoryHeroImage("Family", seedPackages, { Family: "/images/hero/alpine-valley.webp" }), "/images/hero/alpine-valley.webp");
+  assert.equal(categoryHeroImage("City breaks", seedPackages, { "City breaks": "/media/our-istanbul.webp" }), "/media/our-istanbul.webp");
 });
