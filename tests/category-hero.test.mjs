@@ -9,6 +9,7 @@ test("default category imagery stays aligned with the category editor", () => {
     "Winter escapes": "/images/hero/sunrise-ridge.webp",
     Family: "/images/hero/alpine-valley.webp",
     Beach: "/images/hero/aerial-island.webp",
+    Deserts: "/images/hero/deserts.jpg",
     "City breaks": "/images/hero/coastal-journey.webp",
   };
   for (const [category, image] of Object.entries(expected)) assert.equal(categoryHeroImage(category, seedPackages, {}), image);

@@ -449,7 +449,7 @@ test("staff can configure and persist homepage categories and filters", async (c
   const cookie = await login();
 
   const initial = (await api("/api/categories")).value;
-  assert.deepEqual(initial.categories, ["Winter escapes", "Family", "Beach", "City breaks", "Cruises"]);
+  assert.deepEqual(initial.categories, ["Winter escapes", "Family", "Beach", "City breaks", "Cruises", "Deserts"]);
   assert.deepEqual(initial.images, {});
 
   await api("/api/admin/categories", { status: 401 });

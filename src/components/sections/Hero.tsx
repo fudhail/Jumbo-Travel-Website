@@ -33,6 +33,15 @@ type CategoryChapter = {
 
 
 const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" | "title">> = {
+  deserts: {
+    badge: "Desert Escapes",
+    headingLead: "Wide open spaces,",
+    headingLight: "a different pace.",
+    description: "Explore desert landscapes with a journey tailored by our Kuwait team.",
+    ...CATEGORY_HERO_IMAGES.deserts,
+    subtitle: "Desert landscapes",
+    caption: "Discover dramatic landscapes and unhurried desert escapes, planned around you.",
+  },
   "winter escapes": {
     badge: "Golden Horizons",
     headingLead: "Golden horizons,",
