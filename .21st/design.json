@@ -120,6 +120,10 @@
     {
       "decision": "Design 9's carousel reaches the viewport's right edge and keeps its larger, elevated active card fully at the left of the rail, followed by 3-4 full portrait cards and a partially clipped next card. Auto-advance the rail as a seamless circular queue; keep Design 8 unchanged.",
       "source": "User requested a larger first card, 3-4 visible cards, a partial next card, and automatic circular movement for Design 9."
+    },
+    {
+      "decision": "Retain only Designs2and9. Design9default uses navy/white/Jumbo orange primary actions, one planning section, simple FAQ disclosure rows, country-matched destination enquiries, compact horizontal active and vertical inactive hero cards. Desktop two-card room-making; mobile one-card centered continuous loop.",
+      "source": "User requested Design9 cohesion review, orange action accents and removal of all variants except2and9."
     }
   ],
   "evidence": [

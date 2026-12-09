@@ -740,3 +740,77 @@
 .design-nine .hero-cascade__glass { min-height: 0; }
 .design-nine .site-footer { background: #0a1936; }
 .design-nine ::selection { background: #dce7f4; color: #0a1936; }
+
+.jumbo-app.design-nine .site-footer { background: #0a1936; }
+.jumbo-app.design-nine .video-section { background: #0a1936; }
+.design-nine .d8-contact-photo { display:block; position:absolute; inset:0; z-index:-2; }
+.design-nine .d8-contact-photo img { width:100%; height:100%; object-fit:cover; }
+.design-nine .d8-contact::before { content:none; }
+.design-nine .d8-contact::after { inset:0; width:auto; height:auto; border:0; border-radius:0; background:rgb(7 24 43 / .62); }
+
+/* Primary actions share one warm accent; questions stay calm and easy to scan. */
+.jumbo-app.design-nine .hero-cascade__cta,
+.jumbo-app.design-nine .hero-cascade__pill-btn,
+.jumbo-app.design-nine .header-phone,
+.jumbo-app.design-nine .filters button.active {
+  background: #c74322;
+  border-color: #c74322;
+  color: #fff;
+}
+.jumbo-app.design-nine .hero-cascade__cta-badge { background:#fff; color:#c74322; }
+.design-nine .d8-contact .d8-solid { background:#c74322; border-color:#c74322; color:#fff; }
+.design-nine .d8-contact .d8-outline { border-color:rgb(255 255 255 / .72); color:#fff; }
+.design-nine .d8-faq {
+  padding:clamp(32px,5vw,64px) 0 0;
+  margin-top:clamp(48px,7vw,96px);
+  border:0;
+  border-top:1px solid var(--d8-line);
+  border-radius:0;
+  background:transparent;
+  gap:clamp(32px,6vw,88px);
+  align-items:start;
+}
+.design-nine .d8-faq>div:first-child { max-width:38ch; }
+.design-nine .d8-faq h2 { margin-bottom:20px; }
+.design-nine .d8-faq details {
+  margin:0;
+  padding:0;
+  border:0;
+  border-bottom:1px solid var(--d8-line);
+  border-radius:0;
+  background:transparent;
+}
+.design-nine .d8-faq summary { min-height:68px; padding:18px 0; font-weight:600; }
+.design-nine .d8-faq summary>span { color:#c74322; }
+.design-nine .d8-faq details[open] summary { color:#c74322; }
+.design-nine .d8-faq details p { margin:0; padding:0 28px 22px 0; line-height:1.75; }
+@media(hover:hover) {
+ .jumbo-app.design-nine :is(.hero-cascade__cta,.hero-cascade__pill-btn,.header-phone):hover,
+ .design-nine .d8-contact .d8-solid:hover { background:#aa351b; border-color:#aa351b; color:#fff; }
+ .design-nine .d8-faq summary:hover { color:#c74322; }
+}
+
+/* Keep the secondary hero-card action in its original glass treatment. */
+.jumbo-app.design-nine .hero-cascade__pill-btn {
+  background: rgb(255 255 255 / .14);
+  border-color: rgb(255 255 255 / .38);
+  color: #fff;
+}
+@media(hover:hover) {
+ .jumbo-app.design-nine .hero-cascade__glass-actions:hover .hero-cascade__pill-btn {
+   background: rgb(255 255 255 / .24);
+   border-color: rgb(255 255 255 / .38);
+ }
+}
+
+/* Warm paper replaces stark white across Design 9's light sections. */
+.jumbo-app.design-nine { --d9-paper:#f6f3ed; --d9-card:#fcfaf6; background:var(--d9-paper); }
+.design-nine .d8-content { background:var(--d9-paper); }
+.design-nine .d8-planning { background:var(--d9-paper); }
+.design-nine .d8-content>.section,
+.design-nine .d8-destinations-section { background:var(--d9-paper); }
+.design-nine .package-card { background:var(--d9-card); }
+.design-nine .filters button:not(.active),
+.design-nine .carousel-controls button,
+.design-nine .d8-dest-nav-btn { background:var(--d9-card); }
+.design-nine .d8-faq details { background:transparent; }

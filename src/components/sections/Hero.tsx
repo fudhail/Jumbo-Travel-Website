@@ -387,7 +387,7 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
   useEffect(() => {
     if (!chapters.length) return;
     setDeckStart(current => current % chapters.length);
-    setMobilePosition(current => chapters.length + (current % chapters.length));
+    setMobilePosition(chapters.length + (carouselPosition % chapters.length));
     setCarouselPosition((current) => {
       return current >= chapters.length ? 0 : current;
     });

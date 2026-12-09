@@ -108,7 +108,7 @@ export function Header({ design }: { design?: string }) {
             className={menuOpen ? "navigation open" : "navigation"}
             aria-label="Main navigation"
           >
-            {NAVIGATION.filter(([, href]) => !(["7", "8"].includes(design ?? "") && href === "#experiences")).map(([label, href]) => {
+            {NAVIGATION.filter(([, href]) => !(design === "9" && href === "#experiences")).map(([label, href]) => {
               const id = href.slice(1);
               const isActive = activeId === id;
               return (

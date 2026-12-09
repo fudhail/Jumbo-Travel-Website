@@ -1,4 +1,3 @@
-import "../styles/navigation-eight.css";
 import { experiences, experienceSlug } from "../data/experiences";
 import { HolidayCollection } from "../components/packages/HolidayCollection";
 import { useEffect, useMemo, useState } from "react";
@@ -125,7 +124,7 @@ export default function App() {
         }
       }}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Header design={heroVariant === "9" ? "6" : heroVariant} />
+      <Header design={heroVariant} />
       <main id="main" tabIndex={-1}>
         {collection ? <HolidayCollection experience={collection} categories={configuredCategories} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero
@@ -162,7 +161,7 @@ export default function App() {
         </>}
         </>}
       </main>
-      <Footer />
+      <Footer hideExperiences={heroVariant === "9"} />
       <PackageDialog item={selected && heroVariant === "9" ? { ...selected, image: designSevenPhoto(selected.image) } : selected} onClose={() => setSelected(null)} />
     </div>
   );
