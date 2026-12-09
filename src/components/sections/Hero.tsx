@@ -6,18 +6,23 @@ import { CATEGORY_HERO_IMAGES, FALLBACK_CATEGORY_HERO_IMAGES } from "../../data/
 import { SOCIAL_LINKS } from "../../config/site";
 import type { TravelPackage } from "../../types/travel";
 import { MorphBackdrop, type MorphSlide } from "../ui/MorphBackdrop";
+import { categoryHeroImage, sizedCategoryPhoto } from "../../utils/categoryHeroSelection";
 import "../../styles/hero-refresh.css";
 import "../../styles/hero-explorer.css";
 import "../../styles/hero-summit.css";
 import "../../styles/hero-cascade.css";
+import "../../styles/hero-seven.css";
+import "../../styles/hero-eight.css";
 
-type HeroVariant = "1" | "2" | "5" | "6";
+const HERO_VARIANTS = ["1", "2", "5", "6", "7", "8"] as const;
+export type HeroVariant = (typeof HERO_VARIANTS)[number];
 
 type HeroProps = {
   categories?: string[];
   categoryImages?: Record<string, string>;
   packages?: TravelPackage[];
   onSelectCategory?: (category: string) => void;
+  onVariantChange?: (variant: HeroVariant) => void;
 };
 
 type CategoryChapter = {
@@ -142,17 +147,18 @@ function buildCategoryChapters(
   });
 }
 
-function readInitialVariant(): HeroVariant {
-  if (typeof window === "undefined") return "6";
+export function readInitialVariant(): HeroVariant {
+  if (typeof window === "undefined") return "8";
   const param = new URLSearchParams(window.location.search).get("hero");
-  if (param === "1" || param === "2" || param === "5" || param === "6") return param;
+  const requested = HERO_VARIANTS.find((id) => id === param);
+  if (requested) return requested;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "1" || saved === "2" || saved === "5" || saved === "6") return saved;
+    return HERO_VARIANTS.find((id) => id === saved) ?? "8";
   } catch {
     // Ignore restricted storage contexts.
   }
-  return "6";
+  return "8";
 }
 
 function CoastalHero({ categories = [], categoryImages = {} }: HeroProps) {
@@ -476,8 +482,16 @@ function SummitHero({ categories = [], categoryImages = {}, packages = [], onSel
   );
 }
 
-function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
-  const chapters = useMemo(() => buildCategoryChapters(categories, packages, categoryImages), [categories, categoryImages, packages]);
+function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory, eight = false }: HeroProps & { eight?: boolean }) {
+  const chapters = useMemo(() => {
+    const base = buildCategoryChapters(categories, packages, categoryImages);
+    return eight ? base.map((chapter) => {
+      const image = categoryHeroImage(chapter.category, packages, categoryImages);
+      const winter = chapter.category.trim().toLowerCase() === "winter escapes";
+      return { ...chapter, backdrop: image, thumb: sizedCategoryPhoto(image, 480),
+        ...(winter ? { headingLead: "A little winter,", headingLight: "a different world." } : {}) };
+    }) : base;
+  }, [categories, categoryImages, packages, eight]);
   const morphSlides = useMemo<MorphSlide[]>(
     () =>
       chapters.map((chapter) => ({
@@ -490,6 +504,7 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const tileScrollBehavior = useRef<ScrollBehavior>("auto");
 
   useEffect(() => {
     setActiveIndex((current) => (current >= chapters.length ? 0 : current));
@@ -512,9 +527,9 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     track.scrollTo({
       left: Math.max(0, Math.min(maxScroll, targetLeft)),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : eight ? tileScrollBehavior.current : "smooth",
     });
-  }, [activeIndex, chapters.length]);
+  }, [activeIndex, chapters.length, eight]);
 
   const active = chapters[activeIndex] ?? chapters[0];
 
@@ -527,7 +542,7 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
 
   return (
     <section
-      className="hero hero-cascade"
+      className={`hero hero-cascade${eight ? " hero-eight" : ""}`}
       id="top"
       aria-labelledby="hero-title"
       onMouseEnter={() => setPaused(true)}
@@ -537,21 +552,27 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
       }}
     >
-      <MorphBackdrop
-        className="hero-cascade__backdrops"
-        slides={morphSlides}
-        activeIndex={activeIndex}
-      />
+      {eight ? (
+        <div className="hero-cascade__backdrops" aria-hidden="true">
+          <img className="hero-eight__photo" src={active.backdrop} alt="" fetchPriority="high" onError={(event) => {
+            if (!event.currentTarget.src.endsWith("/images/hero/coastal-journey.webp")) {
+              event.currentTarget.src = "/images/hero/coastal-journey.webp";
+            }
+          }} />
+        </div>
+      ) : (
+        <MorphBackdrop className="hero-cascade__backdrops" slides={morphSlides} activeIndex={activeIndex} />
+      )}
 
       <div className="hero-cascade__overlay">
         <div className="hero-cascade__center">
-          <span className="hero-cascade__eyebrow">{active.badge}</span>
+          {!eight && <span className="hero-cascade__eyebrow">{active.badge}</span>}
           <h1 id="hero-title" key={active.id}>
             {active.headingLead}
             <span>{active.headingLight}</span>
           </h1>
           <p key={`${active.id}-lead`} className="hero-cascade__lead">
-            {active.description}
+            {eight ? "Your holiday, planned with personal care by our Kuwait team." : active.description}
           </p>
           <a className="hero-cascade__cta" href="#holidays" onClick={handleExplore}>
             <span>Explore {active.category.toLowerCase()}</span>
@@ -563,7 +584,7 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
 
         <div className="hero-cascade__lower">
           <div className="hero-cascade__glass">
-            <div className="hero-cascade__trust">
+            {!eight && <div className="hero-cascade__trust">
               <div className="hero-cascade__avatars" aria-hidden="true">
                 <img className="hero-cascade__avatar" src={chapters[0]?.thumb || "/images/hero/coastal-journey-960.webp"} alt="" />
                 <img className="hero-cascade__avatar" src={chapters[1]?.thumb || "/images/hero/alpine-valley-960.webp"} alt="" />
@@ -571,14 +592,14 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
                 <span className="hero-cascade__avatar-badge">70s</span>
               </div>
               <span className="hero-cascade__trust-text">Kuwait · Since 1970s</span>
-            </div>
+            </div>}
 
             <p>
-              Travel through sunlit coastlines, mountain peaks, and tailored stays shaped around you in Kuwait.
+              {eight ? "Discover a holiday shaped around the way you want to travel." : "Travel through sunlit coastlines, mountain peaks, and tailored stays shaped around you in Kuwait."}
             </p>
 
             <a className="hero-cascade__glass-actions" href="#holidays" onClick={handleExplore}>
-              <span className="hero-cascade__pill-btn">Book now</span>
+              <span className="hero-cascade__pill-btn">{eight ? "View holidays" : "Book now"}</span>
               <span className="hero-cascade__circle-btn" aria-hidden="true">
                 <Arrow />
               </span>
@@ -595,7 +616,10 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
                   className={`hero-cascade__tile${isActive ? " is-active" : ""}`}
                   aria-pressed={isActive}
                   aria-label={`Select ${chapter.title}`}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={(event) => {
+                    if (eight) tileScrollBehavior.current = event.detail > 0 ? "smooth" : "auto";
+                    setActiveIndex(index);
+                  }}
                 >
                   <span className="hero-cascade__tile-media">
                     <img src={chapter.thumb} alt="" />
@@ -622,28 +646,150 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
   );
 }
 
-export function Hero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
+function sevenBackdropSrcSet({ backdrop, thumb }: CategoryChapter) {
+  if (backdrop.startsWith("/images/hero/") && thumb === backdrop.replace(/\.webp$/, "-960.webp")) {
+    return `${thumb} 960w, ${backdrop} 1536w`;
+  }
+  if (backdrop.startsWith("https://images.unsplash.com/")) {
+    return `${sizedCategoryPhoto(backdrop, 960)} 960w, ${sizedCategoryPhoto(backdrop, 1800)} 1800w`;
+  }
+}
+
+function SevenHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
+  const chapters = useMemo(() => buildCategoryChapters(categories, packages, categoryImages).map(chapter => {
+    const image = categoryHeroImage(chapter.category, packages, categoryImages);
+    const winter = chapter.category.trim().toLowerCase() === "winter escapes";
+    return { ...chapter, backdrop: image, thumb: sizedCategoryPhoto(image, 480),
+      ...(winter ? { headingLead: "A little winter,", headingLight: "a different world." } : {}) };
+  }), [categories, categoryImages, packages]);
+  const [selectedCategory, setSelectedCategory] = useState(chapters[0].category);
+  const active = chapters.find((chapter) => chapter.category === selectedCategory) ?? chapters[0];
+  const [loadedPhoto, setLoadedPhoto] = useState<CategoryChapter | null>(null);
+  const [previousPhoto, setPreviousPhoto] = useState<CategoryChapter | null>(null);
+  const [crossfade, setCrossfade] = useState(false);
+
+  const waitingForPhoto = loadedPhoto?.backdrop !== active.backdrop;
+  const underlay = waitingForPhoto ? loadedPhoto : previousPhoto;
+
+  return (
+    <section className="hero hero-seven" id="top" aria-labelledby="hero-title">
+      <div className="hero-seven__scene" aria-hidden="true">
+        {underlay && (
+          <img
+            key={`underlay-${underlay.backdrop}`}
+            className="hero-seven__photograph"
+            alt=""
+            src={underlay.backdrop}
+            srcSet={sevenBackdropSrcSet(underlay)}
+            sizes="100vw"
+          />
+        )}
+        <img
+          key={active.backdrop}
+          className="hero-seven__photograph"
+          data-photo-state={waitingForPhoto && loadedPhoto ? "pending" : previousPhoto ? "fading" : undefined}
+          alt=""
+          src={active.backdrop}
+          srcSet={sevenBackdropSrcSet(active)}
+          sizes="100vw"
+          fetchPriority={loadedPhoto ? "auto" : "high"}
+          onLoad={() => {
+            if (!waitingForPhoto) return;
+            setPreviousPhoto(crossfade ? loadedPhoto : null);
+            setLoadedPhoto(active);
+          }}
+          onError={(event) => {
+            if (loadedPhoto) {
+              setSelectedCategory(loadedPhoto.category);
+              setPreviousPhoto(null);
+            } else if (!event.currentTarget.src.endsWith("/images/hero/coastal-journey.webp")) {
+              event.currentTarget.srcset = "";
+              event.currentTarget.src = "/images/hero/coastal-journey.webp";
+            }
+          }}
+          onAnimationEnd={() => setPreviousPhoto(null)}
+        />
+      </div>
+
+      <div className="hero-seven__layout">
+        <div className="hero-seven__copy">
+          <h1 id="hero-title">
+            {active.headingLead}{" "}<span>{active.headingLight}</span>
+          </h1>
+          <p>Your holiday, planned with personal care by our Kuwait team.</p>
+          <a
+            className="hero-seven__cta"
+            href="#holidays"
+            onClick={(event) => {
+              if (onSelectCategory) {
+                event.preventDefault();
+                onSelectCategory(active.category);
+              }
+            }}
+          >
+            Explore {active.title}
+            <Arrow />
+          </a>
+        </div>
+
+        <div className="hero-seven__rail" role="group" aria-label="Holiday categories">
+          {chapters.map((chapter) => (
+            <button
+              key={chapter.id}
+              type="button"
+              className="hero-seven__tile"
+              aria-pressed={active.category === chapter.category}
+              onClick={(event) => {
+                setCrossfade(event.detail > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+                setSelectedCategory(chapter.category);
+              }}
+            >
+              <img src={chapter.thumb} alt="" loading="lazy" decoding="async" />
+              <span>{chapter.title}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Hero({ categories = [], categoryImages = {}, packages = [], onSelectCategory, onVariantChange }: HeroProps) {
   const [variant, setVariant] = useState<HeroVariant>(readInitialVariant);
   const switcherRef = useRef<HTMLDivElement>(null);
+  const switcherBehavior = useRef<ScrollBehavior>("auto");
 
   useEffect(() => {
-    const activeButton = switcherRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
-    activeButton?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
+    const switcher = switcherRef.current;
+    const activeButton = switcher?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!switcher || !activeButton || !activeButton.offsetWidth || switcher.scrollWidth <= switcher.clientWidth) return;
+
+    const switcherBounds = switcher.getBoundingClientRect();
+    const buttonBounds = activeButton.getBoundingClientRect();
+    const left = buttonBounds.left - switcherBounds.left;
+    const right = buttonBounds.right - switcherBounds.right;
+    const delta = left < 0 ? left : Math.max(0, right);
+    if (delta) switcher.scrollTo({ left: switcher.scrollLeft + delta, behavior: switcherBehavior.current });
   }, [variant]);
 
-  function chooseVariant(next: HeroVariant) {
+  useEffect(() => {
+    onVariantChange?.(variant);
+  }, [onVariantChange, variant]);
+
+  function chooseVariant(next: HeroVariant, pointer = false) {
+    switcherBehavior.current = pointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
     setVariant(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Ignore restricted storage contexts.
+    }
+    try {
       const url = new URL(window.location.href);
       url.searchParams.set("hero", next);
-      window.history.replaceState(null, "", url);
+      window.history.replaceState(window.history.state, "", url);
     } catch {
-      // Ignore restricted history/storage contexts.
+      // Ignore restricted history contexts.
     }
   }
 
@@ -655,22 +801,35 @@ export function Hero({ categories = [], categoryImages = {}, packages = [], onSe
         <ExplorerHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       ) : variant === "5" ? (
         <SummitHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
+      ) : variant === "6" || variant === "8" ? (
+        <CascadeHero key={variant} eight={variant === "8"} categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       ) : (
-        <CascadeHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
+        <SevenHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       )}
 
       <div ref={switcherRef} className="hero-switcher" role="group" aria-label="Hero style selector">
-        {(["1", "2", "5", "6"] as const).map((id) => (
+        {HERO_VARIANTS.map((id) => (
           <button
             key={id}
             type="button"
             className="hero-switcher__btn"
             aria-pressed={variant === id}
-            onClick={() => chooseVariant(id)}
+            onClick={(event) => chooseVariant(id, event.detail > 0)}
           >
             Design {id}
           </button>
         ))}
+        <select
+          className="hero-switcher__select"
+          aria-label="Hero design"
+          value={variant}
+          onChange={(event) => {
+            const next = HERO_VARIANTS.find((id) => id === event.target.value);
+            if (next) chooseVariant(next);
+          }}
+        >
+          {HERO_VARIANTS.map((id) => <option key={id} value={id}>Design {id}</option>)}
+        </select>
       </div>
     </>
   );

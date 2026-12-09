@@ -5,11 +5,12 @@ import type { TravelFilm } from "../../types/travel";
 import { UploadedStory } from "./UploadedStory";
 import "../../styles/video.css";
 
-export function VideoSection({ films, loading, loadError, instagramLoadError = false }: {
+export function VideoSection({ films, loading, loadError, instagramLoadError = false, compact = false }: {
   films: TravelFilm[];
   loading: boolean;
   loadError: string;
   instagramLoadError?: boolean;
+  compact?: boolean;
 }) {
   const [activePhoto, setActivePhoto] = useState<TravelFilm | null>(null);
   const [expandedVideoIds, setExpandedVideoIds] = useState<Record<string, boolean>>({});
@@ -59,7 +60,7 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
     };
   }, [films.length, loading, loadError]);
 
-  function move(direction: number) {
+  function move(direction: number, instant = false) {
     const element = trackRef.current;
     if (!element) return;
 
@@ -76,7 +77,7 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
 
     element.scrollTo({
       left: next,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }
 
@@ -86,15 +87,13 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
         <div className="section-heading">
           <div>
             <h2 id="films-heading">
-              A little travel
-              <br />
-              <em>inspiration. On repeat.</em>
+              {compact ? "Travel, in motion." : <>A little travel<br /><em>inspiration. On repeat.</em></>}
             </h2>
           </div>
-          <p>
+          {!compact && <p>
             Destination highlights, holiday ideas and more from Jumbo Travel.
             Follow the journey on Instagram.
-          </p>
+          </p>}
         </div>
 
         <div className="social-row">
@@ -108,14 +107,14 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
           </p>
         )}
 
-        {loadError ? (
+        {loadError && films.length === 0 ? (
           <div className="section-feedback dark" role="status">
             <p>{loadError}</p>
             <button type="button" className="button white" onClick={() => window.location.reload()}>
               Try again
             </button>
           </div>
-        ) : loading ? (
+        ) : loading && films.length === 0 ? (
           <div className="video-grid video-loading-grid" role="status" aria-label="Loading travel films">
             <span className="sr-only">Loading travel films…</span>
             {[0, 1, 2].map((index) => (
@@ -126,13 +125,13 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
           <p role="status">No travel films are available right now.</p>
         ) : (
           <div className="video-carousel" role="region" aria-roledescription="carousel" aria-label="Travel films">
-            {scrollState.canScroll && (
+            {scrollState.canScroll && (!compact || films.length > 1) && (
               <div className="slider-toolbar video-toolbar">
-                <span>{films.length} {films.length === 1 ? "story" : "stories"} to explore</span>
+                {!compact && <span>{films.length} {films.length === 1 ? "story" : "stories"} to explore</span>}
                 <div className="slider-controls">
-                  <div className="slider-progress" aria-hidden="true">
+                  {!compact && <div className="slider-progress" aria-hidden="true">
                     <span style={{ transform: `scaleX(${Math.max(0.25, scrollState.progress)})` }} />
-                  </div>
+                  </div>}
                   <div className="slider-buttons">
                     <button
                       type="button"
@@ -163,12 +162,12 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
                 if (event.target !== event.currentTarget) return;
                 if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
                   event.preventDefault();
-                  move(event.key === "ArrowRight" ? 1 : -1);
+                  move(event.key === "ArrowRight" ? 1 : -1, true);
                 }
               }}
             >
               {films.map((film) => (
-                  <article className="film-card" key={film.id} aria-label={`${film.title}. ${film.location}. ${film.subtitle}`}>
+                  <article className="film-card" key={film.id} aria-label={compact ? `${film.title}. ${film.location}` : `${film.title}. ${film.location}. ${film.subtitle}`}>
                     <div className="film-visual">
                       {film.src ? (
                         <>
@@ -253,6 +252,11 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
               <span>{activePhoto.location}</span>
               <h3 id="story-dialog-title">{activePhoto.title}</h3>
               <p>{activePhoto.subtitle}</p>
+              {activePhoto.instagramUrl && (
+                <a className="film-instagram-link" href={activePhoto.instagramUrl} target="_blank" rel="noopener noreferrer">
+                  View on Instagram <Arrow />
+                </a>
+              )}
             </div>
           </div>
         )}

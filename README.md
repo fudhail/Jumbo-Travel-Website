@@ -1,6 +1,6 @@
 ﻿# Jumbo Travel
 
-Jumbo Travel's public website and self-hosted staff content panel. Design 5 is the single active design. Previous prototypes are preserved for review in [delete/design-review](delete/design-review/README.md); they are not bundled or served in production.
+Jumbo Travel's public website and self-hosted staff content panel. Design 8 is the current homepage redesign (`/?hero=8`). Designs 6 and 7 remain selectable for comparison (`/?hero=6`, `/?hero=7`), alongside the other retained hero designs. Previous prototypes are preserved for review in [delete/design-review](delete/design-review/README.md); they are not bundled or served in production.
 
 ## Local setup
 

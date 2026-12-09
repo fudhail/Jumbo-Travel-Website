@@ -1,3 +1,4 @@
+import "../styles/navigation-eight.css";
 import { experiences, experienceSlug } from "../data/experiences";
 import { HolidayCollection } from "../components/packages/HolidayCollection";
 import { useEffect, useMemo, useState } from "react";
@@ -8,7 +9,10 @@ import { categories as categoryOrder } from "../data/packages";
 import { PackageDialog } from "../components/packages/PackageDialog";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
-import { Hero } from "../components/sections/Hero";
+import { Hero, readInitialVariant, type HeroVariant } from "../components/sections/Hero";
+import { designSevenPhoto } from "../utils/categoryHeroSelection";
+import { DesignEight, DesignEightFooter } from "../components/design8/DesignEight";
+import { DesignSeven, DesignSevenFooter } from "../components/design7/DesignSeven";
 import { PackagesSection } from "../components/sections/PackagesSection";
 import { DestinationsSection } from "../components/sections/DestinationsSection";
 import { VideoSection } from "../components/sections/VideoSection";
@@ -19,6 +23,7 @@ import { FaqSection } from "../components/sections/FaqSection";
 import { ContactSection } from "../components/sections/ContactSection";
 
 export default function App() {
+  const [heroVariant, setHeroVariant] = useState<HeroVariant>(readInitialVariant);
   const [inputModality, setInputModality] = useState<"pointer" | "keyboard">("pointer");
   const [packages, setPackages] = useState<TravelPackage[]>([]);
   const [destinations, setDestinations] = useState<TravelDestination[]>([]);
@@ -105,13 +110,15 @@ export default function App() {
 
   function selectCategoryFromHero(targetCategory: string) {
     setCategory(targetCategory);
-    document.getElementById("holidays")?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    const section = document.getElementById("holidays");
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({
+      behavior: inputModality === "keyboard" || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }
 
   return (
-    <div className="jumbo-app" data-input-modality={inputModality}
+    <div className={`jumbo-app${heroVariant === "8" ? " design-eight" : heroVariant === "7" ? " design-seven" : ""}`} data-input-modality={inputModality}
       onPointerDownCapture={() => setInputModality("pointer")}
       onKeyDownCapture={event => {
         if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) {
@@ -119,7 +126,7 @@ export default function App() {
         }
       }}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Header />
+      <Header design={heroVariant} />
       <main id="main" tabIndex={-1}>
         {collection ? <HolidayCollection experience={collection} categories={configuredCategories} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero
@@ -127,7 +134,19 @@ export default function App() {
           categoryImages={categoryImages}
           packages={packages}
           onSelectCategory={selectCategoryFromHero}
+          onVariantChange={setHeroVariant}
         />
+        {heroVariant === "8" ? <DesignEight
+          packages={packages} destinations={destinations} films={displayedVideos}
+          categories={packageCategories} category={category} setCategory={setCategory}
+          onSelect={setSelected} loading={contentLoading} loadError={loadError}
+          instagramLoadError={instagramLoadError}
+        /> : heroVariant === "7" ? <DesignSeven
+          packages={packages} destinations={destinations} films={displayedVideos}
+          categories={packageCategories} category={category} setCategory={setCategory}
+          onSelect={setSelected} loading={contentLoading} loadError={loadError}
+          instagramLoadError={instagramLoadError}
+        /> : <>
         <PackagesSection
           category={category}
           setCategory={setCategory}
@@ -146,9 +165,10 @@ export default function App() {
         <FaqSection />
         <ContactSection />
         </>}
+        </>}
       </main>
-      <Footer />
-      <PackageDialog item={selected} onClose={() => setSelected(null)} />
+      {heroVariant === "8" ? <DesignEightFooter /> : heroVariant === "7" ? <DesignSevenFooter /> : <Footer />}
+      <PackageDialog item={selected && (heroVariant === "7" || heroVariant === "8") ? { ...selected, image: designSevenPhoto(selected.image) } : selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

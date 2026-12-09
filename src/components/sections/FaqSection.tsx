@@ -1,6 +1,6 @@
 import { WHATSAPP } from "../../config/site";
 
-const questions = [
+export const questions = [
   ["How do I enquire about a holiday?", "Choose a package and select Enquire now. Submit your travel details to save the enquiry for our team and receive a reference. You can then optionally open a WhatsApp draft to send yourself. An enquiry does not confirm a booking."],
   ["Can I customise a trip?", "Tell us your preferred dates, destination, group size and what you would like to experience. Our team can discuss a tailored itinerary and the available options with you."],
   ["Are flights and transfers included?", "Inclusions differ by package. Check the listed highlights and ask our team for the full itinerary, flight arrangements, transfers and any extras before confirming."],
