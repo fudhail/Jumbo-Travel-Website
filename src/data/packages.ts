@@ -203,4 +203,5 @@ export const categories = [
   "Beach",
   "City breaks",
   "Cruises",
+  "Deserts",
 ];

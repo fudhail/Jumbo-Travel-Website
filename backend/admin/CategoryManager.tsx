@@ -42,6 +42,7 @@ export function CategoryManager({
   onUploadImage,
 }: CategoryManagerProps) {
   const nextKey = useRef(0);
+  const newCategoryInput = useRef<HTMLInputElement>(null);
   const [drafts, setDrafts] = useState(() => makeDrafts(categories, images, defaultImages));
   const [savedDrafts, setSavedDrafts] = useState(() => makeDrafts(categories, images, defaultImages));
   const [newCategory, setNewCategory] = useState('');
@@ -261,7 +262,8 @@ export function CategoryManager({
         </div>
 
         <div className="category-add-row">
-          <input
+          <label className="sr-only" htmlFor="new-category-name">New category name</label>
+          <input ref={newCategoryInput} id="new-category-name"
             type="text"
             placeholder="Add a category (e.g. Honeymoon, Luxury, Safari)"
             value={newCategory}
@@ -281,6 +283,10 @@ export function CategoryManager({
           </button>
         </div>
       </section>
+      <button type="button" className="primary staff-add-action category-add-shortcut" disabled={saving || uploadingIndex !== null} onClick={() => {
+        newCategoryInput.current?.focus();
+        newCategoryInput.current?.scrollIntoView({ block:"center", behavior:"auto" });
+      }}><PlusIcon /><span>Add category</span></button>
     </div>
   );
 }

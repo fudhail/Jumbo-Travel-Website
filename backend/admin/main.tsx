@@ -57,7 +57,7 @@ type Library = Record<Kind, Entry[]>;
 
 const empty: Library = { packages: [], videos: [] };
 const labels: Record<Kind, string> = { packages: 'Holidays', videos: 'Stories' };
-const DEFAULT_CATEGORIES = ['Winter escapes', 'Family', 'Beach', 'City breaks', 'Cruises'];
+const DEFAULT_CATEGORIES = ['Winter escapes', 'Family', 'Beach', 'City breaks', 'Cruises', 'Deserts'];
 const VIDEO_FEED_OPTIONS: ReadonlyArray<{ value: VideoFeedMode; label: string; description: string }> = [
   { value: 'api', label: 'Instagram API', description: 'Latest reels from Jumbo Travel' },
   { value: 'upload', label: 'Uploads', description: 'Staff videos and photo stories' },

@@ -169,6 +169,26 @@ export function openStore(dbPath) {
 
   return {
     close: () => db.close(),
+    resetWebsiteContent({ packages, videos, destinations, categories, images = {}, videoFeedMode = "both" }) {
+      if (!isVideoFeedMode(videoFeedMode)) throw new HttpError(400, "Invalid video feed mode.");
+      return transaction(() => {
+        db.exec("DELETE FROM content; DELETE FROM destination_content;");
+        for (const [kind, entries] of [["packages", packages], ["videos", videos]]) {
+          entries.forEach((entry, position) => {
+            const body = JSON.stringify(entry);
+            insertContent.run(kind, entry.id, body, body, position);
+          });
+        }
+        destinations.forEach((entry, position) => {
+          const body = JSON.stringify(entry);
+          insertDestination.run(entry.id, body, body, position);
+        });
+        for (const key of ["seeded", "destinations_seeded", "demo_packages_v2"]) upsertSetting.run(key, "1");
+        upsertSetting.run("package_categories", JSON.stringify(categories));
+        upsertSetting.run("package_category_images", JSON.stringify(images));
+        upsertSetting.run("video_feed_mode", videoFeedMode);
+      });
+    },
     seed(seedData) {
       if (setting.get("seeded")) return;
       transaction(() => {

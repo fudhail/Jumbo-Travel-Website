@@ -3955,3 +3955,6 @@ body { margin: 0; }
  .staff-app :is(input,textarea,select) { font-size:16px; }
  .staff-app :is(.icon-btn,.order-controls button,.view-toggle button) { min-width:44px; min-height:44px; }
 }
+
+.staff-app .category-add-shortcut { display:none; }
+@media(max-width:640px) { .staff-app .category-add-shortcut { display:inline-flex; } }

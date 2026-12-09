@@ -6,6 +6,7 @@ const sizedImage = (src: string, width: number) => {
   return url.href;
 };
 export const CATEGORY_HERO_IMAGES: Record<string, { backdrop: string; thumb: string }> = {
+  deserts: { backdrop:"/images/hero/deserts.jpg", thumb:"/images/hero/deserts.jpg" },
   "winter escapes": { backdrop:"/images/hero/sunrise-ridge.webp", thumb:"/images/hero/sunrise-ridge-960.webp" },
   family: { backdrop:"/images/hero/alpine-valley.webp", thumb:"/images/hero/alpine-valley-960.webp" },
   beach: { backdrop:"/images/hero/aerial-island.webp", thumb:"/images/hero/aerial-island-960.webp" },
