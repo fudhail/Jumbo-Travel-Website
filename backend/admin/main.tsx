@@ -732,7 +732,9 @@ function App() {
   const matchesStatus = (entry: Entry, targetFilter = filter) =>
     targetFilter === 'all' || (targetFilter === 'published' ? entry.status !== 'draft' : entry.status === targetFilter);
   const matchesCategory = (entry: Entry) =>
-    kind !== 'packages' || categoryFilter === 'All' || (entry.draft as TravelPackage).category === categoryFilter;
+    kind !== 'packages' ||
+    categoryFilter === 'All' ||
+    (entry.draft as TravelPackage).category.trim().toLowerCase() === categoryFilter.trim().toLowerCase();
   const filtered = list.filter(
     (item) => matchesStatus(item) && matchesCategory(item) && Object.values(item.draft).join(' ').toLowerCase().includes(query.toLowerCase()),
   );
@@ -1068,7 +1070,7 @@ function App() {
                   const count =
                     cat === 'All'
                       ? list.length
-                      : list.filter((entry) => (entry.draft as TravelPackage).category === cat).length;
+                      : list.filter((entry) => (entry.draft as TravelPackage).category.trim().toLowerCase() === cat.trim().toLowerCase()).length;
                   return (
                     <button
                       key={cat}

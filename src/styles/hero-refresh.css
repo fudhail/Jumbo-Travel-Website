@@ -5,8 +5,8 @@
   display: grid;
   width: calc(100% - 64px);
   max-width: 1536px;
-  margin: 10px auto 16px;
-  min-height: clamp(540px, min(calc(100svh - 24px), 62vw), 940px);
+  margin: 2px auto 16px;
+  min-height: clamp(500px, min(calc(100svh - var(--header-height) - 20px), 61vw), 940px);
   height: auto;
   max-height: none;
   border-radius: 36px;
@@ -53,7 +53,7 @@
   display: flex;
   align-items: center;
   min-height: 100%;
-  padding: clamp(92px, 10.5svh, 124px) clamp(36px, 5vw, 88px) clamp(64px, 7vw, 96px);
+  padding: clamp(44px, 6vw, 88px) clamp(36px, 5vw, 88px) clamp(64px, 7vw, 96px);
 }
 
 .hero-refresh__copy {

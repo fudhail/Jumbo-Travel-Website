@@ -32,7 +32,7 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:600;line-height:1.12;letter-spacin
 .slider-buttons button:hover:not(:disabled){background:var(--navy);border-color:var(--navy);color:#fff}
 .slider-buttons button:disabled{opacity:.35;cursor:default}
 .package-track{position:relative;display:flex;align-items:stretch;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#8eb5c1 #edf4f5;padding:4px 3px 20px}
-.package-card{flex:0 0 calc((100% - 48px)/3);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;border:1px solid #e0e9eb;border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--shadow-card);transition:border-color 280ms var(--nav-easing),transform 320ms var(--nav-easing),box-shadow 320ms var(--nav-easing)}
+.package-card{flex:0 0 calc((100% - 48px)/3);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;border:1px solid #e0e9eb;border-radius:var(--radius-card);overflow:hidden;background:#fff;box-shadow:var(--shadow-card);transition:border-color 280ms var(--nav-easing),transform 320ms var(--nav-easing),box-shadow 320ms var(--nav-easing)}
 @media(hover:hover) and (pointer:fine){
  .package-card:hover{border-color:#c7d7e6;transform:translateY(-3px);box-shadow:var(--shadow-floating)}
 }

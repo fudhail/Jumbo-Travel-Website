@@ -1,20 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Arrow, ArrowDownIcon, CompassIcon, GlobeIcon, MapPinIcon, PlaneIcon, PlayIcon, SocialIcon } from "../ui/Icon";
+import { Arrow, PlayIcon, SocialIcon } from "../ui/Icon";
 import { categories as defaultFilterList } from "../../data/packages";
 import { experienceSlug } from "../../data/experiences";
-import { images } from "../../data/images";
 import { CATEGORY_HERO_IMAGES, FALLBACK_CATEGORY_HERO_IMAGES } from "../../data/categoryHeroImages";
 import { SOCIAL_LINKS } from "../../config/site";
 import type { TravelPackage } from "../../types/travel";
 import { MorphBackdrop, type MorphSlide } from "../ui/MorphBackdrop";
 import "../../styles/hero-refresh.css";
 import "../../styles/hero-explorer.css";
-import "../../styles/hero-horizon.css";
-import "../../styles/hero-vista.css";
 import "../../styles/hero-summit.css";
 import "../../styles/hero-cascade.css";
 
-type HeroVariant = "1" | "2" | "3" | "4" | "5" | "6";
+type HeroVariant = "1" | "2" | "5" | "6";
 
 type HeroProps = {
   categories?: string[];
@@ -38,125 +35,6 @@ type CategoryChapter = {
 };
 
 const STORAGE_KEY = "jumbo-hero-variant";
-
-const sizedImage = (src: string, width: number) => {
-  const url = new URL(src);
-  url.searchParams.set("w", String(width));
-  return url.href;
-};
-
-const horizonChapters = [
-  {
-    id: "island",
-    badge: "Jumbo Travel · Kuwait",
-    headingLine1: "Go further to find",
-    headingHighlight: "brighter coastlines",
-    asideTitle: "Tailored travel",
-    asideDetail: "From Kuwait, since the early 1970s.",
-    image: "/images/hero/aerial-island.webp",
-    tileTitle: "Island Escapes",
-    tileBody: "White-sand reefs, turquoise bays, and sunlit stays tailored around your schedule.",
-    category: "Beach",
-    icon: <CompassIcon />,
-  },
-  {
-    id: "alpine",
-    badge: "Handpicked Routes",
-    headingLine1: "Every detail planned for",
-    headingHighlight: "unhurried journeys",
-    asideTitle: "Beyond the map",
-    asideDetail: "Alpine valleys, rail & lakes.",
-    image: "/images/hero/alpine-valley.webp",
-    tileTitle: "Alpine & Rail",
-    tileBody: "Mountain passes, emerald lakes, and family-friendly routes without the stress.",
-    category: "Family",
-    icon: <GlobeIcon />,
-  },
-  {
-    id: "sunrise",
-    badge: "Voyages & Skies",
-    headingLine1: "Awaken every morning",
-    headingHighlight: "somewhere unforgettable",
-    asideTitle: "Curated escapes",
-    asideDetail: "Cruises, peaks & cities.",
-    image: "/images/hero/sunrise-ridge.webp",
-    tileTitle: "Sunrise & Seas",
-    tileBody: "Above the clouds or out on open water — crafted to feel effortless from day one.",
-    category: "Cruises",
-    icon: <PlaneIcon />,
-  },
-] as const;
-
-const vistaChapters = [
-  {
-    id: "vista-island",
-    pill: "Brighter horizons",
-    titleLine1: "Travel Beyond",
-    titleHighlight: "the Everyday.",
-    description:
-      "Lagoon afternoons, mountain air, and thoughtful stays arranged around how you actually love to travel.",
-    backdrop: "/images/hero/aerial-island.webp",
-    portalImage: "/images/hero/coastal-journey-960.webp",
-    thumbImage: "/images/hero/aerial-island-960.webp",
-    location: "Mediterranean & Tropics",
-    portalTitle: "Sunlit Coasts",
-    portalSub: "Beach & island escapes",
-    thumbTitle: "Island Lagoons",
-    thumbSub: "Turquoise bays & sun",
-    category: "Beach",
-  },
-  {
-    id: "vista-alpine",
-    pill: "Mountains & Lakes",
-    titleLine1: "Fresh Air",
-    titleHighlight: "Farther Afield.",
-    description:
-      "Clear glacial waters, wildflower peaks, and scenic rail links across Europe’s most iconic valleys.",
-    backdrop: "/images/hero/alpine-valley.webp",
-    portalImage: sizedImage(images.switzerland, 960),
-    thumbImage: "/images/hero/alpine-valley-960.webp",
-    location: "Alpine Peaks",
-    portalTitle: "Valley Overlook",
-    portalSub: "Lakes & scenic rail",
-    thumbTitle: "Alpine Valleys",
-    thumbSub: "Peaks & green trails",
-    category: "Family",
-  },
-  {
-    id: "vista-sunrise",
-    pill: "Golden Horizons",
-    titleLine1: "Start Where",
-    titleHighlight: "the Day Begins.",
-    description:
-      "Volcanic lookouts above sea clouds, warm coastal sunrises, and custom itineraries shaped by specialists.",
-    backdrop: "/images/hero/sunrise-ridge.webp",
-    portalImage: "/images/hero/sunrise-ridge-960.webp",
-    thumbImage: "/images/hero/sunrise-ridge-960.webp",
-    location: "Highland Lookouts",
-    portalTitle: "Sunrise Peaks",
-    portalSub: "Winter & hill escapes",
-    thumbTitle: "Sunrise Ridges",
-    thumbSub: "Cloud seas & hikes",
-    category: "Winter escapes",
-  },
-  {
-    id: "vista-cruise",
-    pill: "Days at Sea",
-    titleLine1: "Make the Way",
-    titleHighlight: "the Destination.",
-    description:
-      "Wake up to new skylines from coastal harbours and reef waters with every transfer handled quietly.",
-    backdrop: sizedImage(images.santorini, 1800),
-    portalImage: sizedImage(images.maldives, 960),
-    thumbImage: "/images/hero/coastal-journey-960.webp",
-    location: "Aegean & Beyond",
-    portalTitle: "Blue Horizons",
-    portalSub: "Cruises & city coasts",
-    thumbTitle: "Cruises & Ports",
-    thumbSub: "Multi-stop voyages",
-    category: "Cruises",
-  },
-] as const;
 
 const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" | "title">> = {
   "winter escapes": {
@@ -267,10 +145,10 @@ function buildCategoryChapters(
 function readInitialVariant(): HeroVariant {
   if (typeof window === "undefined") return "6";
   const param = new URLSearchParams(window.location.search).get("hero");
-  if (param === "1" || param === "2" || param === "3" || param === "4" || param === "5" || param === "6") return param;
+  if (param === "1" || param === "2" || param === "5" || param === "6") return param;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "1" || saved === "2" || saved === "3" || saved === "4" || saved === "5" || saved === "6") return saved;
+    if (saved === "1" || saved === "2" || saved === "5" || saved === "6") return saved;
   } catch {
     // Ignore restricted storage contexts.
   }
@@ -474,267 +352,6 @@ function ExplorerHero({ categories = [], categoryImages = {}, packages = [], onS
               <SocialIcon network={item.icon} />
             </a>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HorizonHero({ categoryImages = {} }: HeroProps) {
-  const chapters = useMemo(
-    () => horizonChapters.map((chapter) => ({
-      ...chapter,
-      image: categoryImageFor(chapter.category, categoryImages) || chapter.image,
-    })),
-    [categoryImages],
-  );
-  const morphSlides = useMemo<MorphSlide[]>(
-    () => chapters.map((chapter) => ({
-      id: chapter.id,
-      image: chapter.image,
-      position: [0.65, 0.42],
-    })),
-    [chapters],
-  );
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % chapters.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [paused, activeIndex, chapters.length]);
-
-  const active = chapters[activeIndex];
-
-  return (
-    <section
-      className="hero hero-horizon"
-      id="top"
-      aria-labelledby="hero-title"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
-      <div className="hero-horizon__frame">
-        <MorphBackdrop
-          className="hero-horizon__backdrops"
-          slides={morphSlides}
-          activeIndex={activeIndex}
-        />
-
-        <div className="hero-horizon__content">
-          <div className="hero-horizon__copy">
-            <div key={active.id} className="hero-horizon__copy-inner">
-              <span className="hero-horizon__pill">{active.badge}</span>
-              <h1 id="hero-title">
-                {active.headingLine1}
-                <br />
-                <strong>{active.headingHighlight}</strong>
-              </h1>
-              <div className="hero-horizon__actions">
-                <a className="hero-horizon__cta" href="#holidays">
-                  <span>Explore journeys</span>
-                  <Arrow />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <p className="hero-horizon__aside">
-            <strong>{active.asideTitle}</strong>
-            <span>{active.asideDetail}</span>
-          </p>
-        </div>
-
-        <div className="hero-horizon__cutout">
-          <div className="hero-horizon__tiles">
-            {chapters.map((chapter, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <div
-                  key={chapter.id}
-                  className={`hero-horizon__tile${isActive ? " is-active" : ""}`}
-                >
-                  <button
-                    type="button"
-                    className="hero-horizon__tile-trigger"
-                    aria-pressed={isActive}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => setActiveIndex(index)}
-                  >
-                    <div className="hero-horizon__tile-media" aria-hidden="true">
-                      <img src={chapter.image} alt="" />
-                    </div>
-                    <span className="hero-horizon__tile-icon" aria-hidden="true">
-                      {chapter.icon}
-                    </span>
-                    <div className="hero-horizon__tile-text">
-                      <strong>{chapter.tileTitle}</strong>
-                      <span>{chapter.tileBody}</span>
-                    </div>
-                  </button>
-                  <a
-                    className="hero-horizon__tile-corner"
-                    href={`/holidays/${experienceSlug(chapter.category)}`}
-                    aria-label={`Open ${chapter.tileTitle}`}
-                  >
-                    <Arrow />
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <p className="hero-horizon__foot">
-        Flights, stays, ocean cruises, and bespoke itineraries — tailored in Kuwait for every season
-        of travel.
-      </p>
-    </section>
-  );
-}
-
-function VistaHero({ categoryImages = {} }: HeroProps) {
-  const chapters = useMemo(
-    () => vistaChapters.map((chapter) => {
-      const image = categoryImageFor(chapter.category, categoryImages);
-      return image ? { ...chapter, backdrop: image, portalImage: image, thumbImage: image } : chapter;
-    }),
-    [categoryImages],
-  );
-  const morphSlides = useMemo<MorphSlide[]>(
-    () => chapters.map((chapter) => ({
-      id: chapter.id,
-      image: chapter.backdrop,
-      position: [0.5, 0.45],
-    })),
-    [chapters],
-  );
-  const portalSlides = useMemo<MorphSlide[]>(
-    () => chapters.map((chapter) => ({
-      id: `${chapter.id}-portal`,
-      image: chapter.portalImage,
-      position: [0.5, 0.45],
-    })),
-    [chapters],
-  );
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % chapters.length);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, [paused, activeIndex, chapters.length]);
-
-  const active = chapters[activeIndex];
-
-  return (
-    <section
-      className="hero hero-vista"
-      id="top"
-      aria-labelledby="hero-title"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
-      <MorphBackdrop
-        className="hero-vista__backdrops"
-        slides={morphSlides}
-        activeIndex={activeIndex}
-      />
-
-      <span className="hero-vista__watermark" aria-hidden="true">
-        JUMBO
-      </span>
-
-      <div className="hero-vista__overlay">
-        <div className="hero-vista__main">
-          <div className="hero-vista__copy">
-            <div key={active.id} className="hero-vista__copy-inner">
-              <h1 id="hero-title">
-                {active.titleLine1}
-                <em>{active.titleHighlight}</em>
-              </h1>
-              <p className="hero-vista__lead">{active.description}</p>
-              <div className="hero-vista__actions">
-                <a className="hero-vista__cta" href="#holidays">
-                  <span>Explore journeys</span>
-                  <span className="hero-vista__cta-dot" aria-hidden="true">
-                    <Arrow />
-                  </span>
-                </a>
-                <a className="hero-vista__film-btn" href="#films">
-                  <span className="hero-vista__film-circle" aria-hidden="true">
-                    <PlayIcon />
-                  </span>
-                  <span>Travel films</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-vista__portal">
-            <div className="hero-vista__portal-media">
-              <MorphBackdrop slides={portalSlides} activeIndex={activeIndex} />
-              <span className="hero-vista__portal-loc">
-                <MapPinIcon />
-                <span>{active.location}</span>
-              </span>
-            </div>
-            <div className="hero-vista__portal-foot">
-              <div>
-                <strong>{active.portalTitle}</strong>
-                <span>{active.portalSub}</span>
-              </div>
-              <a
-                className="hero-vista__portal-go"
-                href={`/holidays/${experienceSlug(active.category)}`}
-                aria-label={`Explore ${active.portalTitle}`}
-              >
-                <Arrow />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-vista__strip" role="group" aria-label="Travel highlights">
-          {chapters.map((chapter, index) => (
-            <button
-              key={chapter.id}
-              type="button"
-              className={`hero-vista__thumb${index === activeIndex ? " is-active" : ""}`}
-              aria-pressed={index === activeIndex}
-              onClick={() => setActiveIndex(index)}
-            >
-              <img src={chapter.thumbImage} alt="" />
-              <div className="hero-vista__thumb-copy">
-                <strong>{chapter.thumbTitle}</strong>
-                <span>{chapter.thumbSub}</span>
-              </div>
-            </button>
-          ))}
-          <a
-            className="hero-vista__scroll"
-            href="#holidays"
-            aria-label="Scroll down to holidays"
-          >
-            <ArrowDownIcon />
-          </a>
         </div>
       </div>
     </section>
@@ -1036,10 +653,6 @@ export function Hero({ categories = [], categoryImages = {}, packages = [], onSe
         <CoastalHero categories={categories} categoryImages={categoryImages} />
       ) : variant === "2" ? (
         <ExplorerHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
-      ) : variant === "3" ? (
-        <HorizonHero categoryImages={categoryImages} />
-      ) : variant === "4" ? (
-        <VistaHero categoryImages={categoryImages} />
       ) : variant === "5" ? (
         <SummitHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
       ) : (
@@ -1047,7 +660,7 @@ export function Hero({ categories = [], categoryImages = {}, packages = [], onSe
       )}
 
       <div ref={switcherRef} className="hero-switcher" role="group" aria-label="Hero style selector">
-        {(["1", "2", "3", "4", "5", "6"] as const).map((id) => (
+        {(["1", "2", "5", "6"] as const).map((id) => (
           <button
             key={id}
             type="button"

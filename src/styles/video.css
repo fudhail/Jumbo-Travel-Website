@@ -29,8 +29,8 @@
   aspect-ratio: 9 / 16;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / .24);
-  border-radius: 18px;
-  background: #102754;
+  border-radius: 20px;
+  background: #0b2638;
   isolation: isolate;
 }
 
@@ -59,7 +59,7 @@
 
 .jumbo-app .video-section .film-visual .film-shade {
   z-index: 2;
-  background: linear-gradient(0deg, rgb(6 18 44 / .88) 0%, rgb(6 18 44 / .48) 28%, transparent 56%);
+  background: linear-gradient(0deg, rgb(6 22 34 / .88) 0%, rgb(6 22 34 / .46) 28%, transparent 56%);
   pointer-events: none;
 }
 

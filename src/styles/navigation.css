@@ -1,4 +1,4 @@
-/* Floating frosted-glass capsule navbar matching reference layout, with light capsule on scroll/subpages. */
+/* Tailored navbars per hero design: Design 6 keeps the dark smoked frosted-glass capsule; Designs 1, 2, 5 each get a matched layout. */
 .jumbo-app {
   --header-height: 78px;
   --anchor-offset: 96px;
@@ -18,6 +18,11 @@
   display: none;
 }
 
+.jumbo-app:has(.hero-refresh) .header-reserve {
+  display: block;
+  height: var(--header-height);
+}
+
 .jumbo-app:has(.hero) > main {
   padding-top: 0;
 }
@@ -34,11 +39,7 @@
   background: transparent;
   border: 0;
   pointer-events: none;
-  transition: padding-top var(--nav-duration) var(--nav-easing);
-}
-
-.jumbo-app:has(:is(.hero-refresh, .hero-horizon)) .site-header:not(.is-scrolled) {
-  padding-top: 22px;
+  transition: padding-top var(--nav-duration) var(--nav-easing), background-color var(--nav-duration) var(--nav-easing), border-color var(--nav-duration) ease;
 }
 
 .header-inner {
@@ -63,7 +64,8 @@
     background-color 260ms var(--nav-easing),
     border-color 260ms ease,
     box-shadow 260ms var(--nav-easing),
-    color 240ms ease;
+    color 240ms ease,
+    border-radius 240ms var(--nav-easing);
 }
 
 .logo {
@@ -110,7 +112,7 @@
   white-space: nowrap;
   opacity: .88;
   text-underline-offset: 6px;
-  transition: opacity 160ms ease, color 160ms ease;
+  transition: opacity 160ms ease, color 160ms ease, background-color 160ms ease;
 }
 
 .navigation > a.is-active {
@@ -137,7 +139,7 @@
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 4px 14px rgb(4 16 28 / .18);
-  transition: transform 200ms var(--nav-easing), background-color 180ms ease, color 180ms ease, box-shadow 200ms ease;
+  transition: transform 200ms var(--nav-easing), background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 200ms ease;
 }
 
 .header-phone .icon {
@@ -169,8 +171,8 @@
   outline-offset: 2px;
 }
 
-/* Lighter translucent frosted glass when directly over a scenic hero */
-.jumbo-app:has(.hero) .site-header:not(.is-scrolled) .header-inner {
+/* Lighter translucent frosted glass capsule over Design 6 hero */
+.jumbo-app:has(.hero-cascade) .site-header:not(.is-scrolled) .header-inner {
   background: linear-gradient(105deg, rgb(8 32 42 / .56) 0%, rgb(14 48 60 / .44) 55%, rgb(255 255 255 / .18) 100%);
   border-color: rgb(255 255 255 / .24);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 14px 36px rgb(4 16 28 / .24);
@@ -201,9 +203,228 @@
   }
 }
 
+/* ==========================================================================
+   Design 1 (CoastalHero): Clean white architectural bar above framed hero
+   ========================================================================== */
+.jumbo-app:has(.hero-refresh) .site-header {
+  padding-top: 0;
+  background: rgb(255 255 255 / .96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  pointer-events: auto;
+}
+
+.jumbo-app:has(.hero-refresh) .header-inner {
+  width: calc(100% - 64px);
+  max-width: 1536px;
+  min-height: var(--header-height);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--navy);
+}
+
+.jumbo-app:has(.hero-refresh) .logo-color {
+  display: block;
+}
+
+.jumbo-app:has(.hero-refresh) .logo-white {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .jumbo-app:has(.hero-refresh) .navigation > a {
+    color: var(--navy);
+    text-shadow: none;
+  }
+}
+
+.jumbo-app:has(.hero-refresh) .header-phone {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: none;
+}
+
+.jumbo-app:has(.hero-refresh) .menu-button {
+  background: rgb(28 52 121 / .08);
+  color: var(--navy);
+}
+
+.jumbo-app:has(.hero-refresh) .site-header :is(a, button):focus-visible {
+  outline-color: var(--orange);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jumbo-app:has(.hero-refresh) .header-phone:hover {
+    background: #17366f;
+    box-shadow: 0 6px 18px rgb(28 52 121 / .2);
+  }
+
+  .jumbo-app:has(.hero-refresh) .menu-button:hover {
+    background: rgb(28 52 121 / .14);
+  }
+}
+
+/* ==========================================================================
+   Design 2 (ExplorerHero): Full-width hairline bar, tracked uppercase links & glass outline CTA
+   ========================================================================== */
+.jumbo-app:has(.hero-explorer) .site-header {
+  padding-top: 0;
+  background: rgb(8 32 42 / .92);
+  border-bottom: 1px solid rgb(255 255 255 / .16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.jumbo-app:has(.hero-explorer) .site-header:not(.is-scrolled) {
+  background: transparent;
+  border-bottom-color: rgb(255 255 255 / .18);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.jumbo-app:has(.hero-explorer) .header-inner {
+  width: calc(100% - 72px);
+  max-width: 1680px;
+  min-height: 70px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (min-width: 901px) {
+  .jumbo-app:has(.hero-explorer) .navigation {
+    gap: clamp(18px, 2vw, 30px);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+}
+
+.jumbo-app:has(.hero-explorer) .header-phone {
+  background: rgb(8 28 38 / .28);
+  border: 1px solid rgb(255 255 255 / .46);
+  color: #fff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jumbo-app:has(.hero-explorer) .header-phone:hover {
+    background: #fff;
+    border-color: #fff;
+    color: #0b3444;
+  }
+}
+
+/* ==========================================================================
+   Design 5 (SummitHero): Split floating glass nav pill + coral CTA, pearl bar on scroll
+   ========================================================================== */
+.jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .header-inner {
+  width: calc(100% - 72px);
+  max-width: 1680px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (min-width: 901px) {
+  .jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .navigation {
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgb(8 24 40 / .44);
+    border: 1px solid rgb(255 255 255 / .24);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 10px 26px rgb(4 14 28 / .2);
+  }
+
+  .jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .navigation > a {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    text-shadow: none;
+  }
+
+  .jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .navigation > a.is-active {
+    background: #fff;
+    color: var(--navy);
+    text-decoration: none;
+  }
+
+  .jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .navigation > a:not(.is-active):hover {
+    background: rgb(255 255 255 / .14);
+    text-decoration: none;
+  }
+}
+
+.jumbo-app:has(.hero-summit) .site-header .header-phone {
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 0 8px 22px rgb(199 67 34 / .36);
+}
+
+.jumbo-app:has(.hero-summit) .site-header.is-scrolled .header-inner {
+  background: linear-gradient(155deg, rgb(255 255 255 / .96), rgb(242 247 252 / .94));
+  border-color: rgb(16 45 58 / .12);
+  color: var(--navy);
+  box-shadow: 0 14px 36px rgb(4 16 32 / .14);
+}
+
+.jumbo-app:has(.hero-summit) .site-header.is-scrolled .logo-color {
+  display: block;
+}
+
+.jumbo-app:has(.hero-summit) .site-header.is-scrolled .logo-white {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .jumbo-app:has(.hero-summit) .site-header.is-scrolled .navigation > a {
+    color: var(--navy);
+    text-shadow: none;
+  }
+}
+
+.jumbo-app:has(.hero-summit) .site-header.is-scrolled .menu-button {
+  background: rgb(16 45 58 / .08);
+  color: var(--navy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jumbo-app:has(.hero-summit) .site-header .header-phone:hover {
+    background: #b1391c;
+    color: #fff;
+  }
+}
+
 @media (max-width: 1120px) {
-  .header-inner {
+  .header-inner,
+  .jumbo-app:has(.hero-refresh) .header-inner,
+  .jumbo-app:has(.hero-explorer) .header-inner,
+  .jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .header-inner {
     width: calc(100% - 48px);
+  }
+
+  .header-inner {
     padding-left: 20px;
     gap: 12px;
   }
@@ -232,6 +453,11 @@
   .header-inner {
     padding: 6px 8px 6px 18px;
     min-height: 54px;
+  }
+
+  .jumbo-app:has(.hero-refresh) .header-inner,
+  .jumbo-app:has(.hero-explorer) .header-inner {
+    padding: 0;
   }
 
   .logo {
@@ -332,14 +558,23 @@
     padding-top: 10px;
   }
 
-  .jumbo-app:has(:is(.hero-refresh, .hero-horizon)) .site-header:not(.is-scrolled) {
-    padding-top: 16px;
+  .jumbo-app:has(:is(.hero-refresh, .hero-explorer)) .site-header {
+    padding-top: 0;
+  }
+
+  .header-inner,
+  .jumbo-app:has(.hero-explorer) .header-inner,
+  .jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .header-inner {
+    width: calc(100% - 28px);
+    min-height: 50px;
   }
 
   .header-inner {
-    width: calc(100% - 28px);
-    min-height: 50px;
     padding: 5px 6px 5px 16px;
+  }
+
+  .jumbo-app:has(.hero-refresh) .header-inner {
+    width: calc(100% - 36px);
   }
 
   .logo {
@@ -370,9 +605,21 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .header-inner {
-    background: #0d2b38;
+  .header-inner,
+  .jumbo-app:has(.hero-refresh) .site-header,
+  .jumbo-app:has(.hero-explorer) .site-header,
+  .jumbo-app:has(.hero-summit) .site-header:not(.is-scrolled) .navigation {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  .header-inner,
+  .jumbo-app:has(.hero-explorer) .site-header {
+    background: #0d2b38;
+  }
+
+  .jumbo-app:has(.hero-refresh) .site-header,
+  .jumbo-app:has(.hero-summit) .site-header.is-scrolled .header-inner {
+    background: #fff;
   }
 }

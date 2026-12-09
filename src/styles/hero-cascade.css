@@ -33,9 +33,9 @@
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(180deg, rgb(6 22 36 / .58) 0%, rgb(8 24 40 / .24) 22%, transparent 46%),
-    radial-gradient(ellipse 68% 44% at 50% 42%, rgb(6 20 34 / .42) 0%, transparent 100%),
-    linear-gradient(180deg, transparent 58%, rgb(6 18 30 / .56) 100%);
+    linear-gradient(180deg, rgb(6 22 36 / .46) 0%, rgb(8 24 40 / .16) 24%, transparent 48%),
+    radial-gradient(ellipse 68% 42% at 50% 42%, rgb(6 20 34 / .36) 0%, transparent 100%),
+    linear-gradient(180deg, transparent 54%, rgb(6 18 30 / .42) 100%);
   pointer-events: none;
 }
 
@@ -48,8 +48,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(28px, 3.8vw, 44px);
-  padding: clamp(104px, 12svh, 140px) 0 clamp(84px, 9svh, 110px);
+  gap: clamp(36px, 4.8vw, 56px);
+  padding: clamp(112px, 13svh, 148px) 0 clamp(88px, 10svh, 118px);
 }
 
 .hero-cascade__center {
@@ -60,7 +60,7 @@
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 16px;
+  gap: 20px;
   margin-block: auto;
 }
 
@@ -114,14 +114,14 @@
   align-items: center;
   gap: 14px;
   min-height: 50px;
-  margin-top: 4px;
+  margin-top: 8px;
   padding: 6px 6px 6px 24px;
   border-radius: 999px;
   background: #fff;
   color: var(--navy);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 14px 36px rgb(4 12 24 / .36);
+  box-shadow: 0 10px 26px rgb(4 12 24 / .24);
   transition: transform 240ms var(--nav-easing), background-color 180ms ease;
 }
 
@@ -171,13 +171,13 @@
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   color: #fff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), 0 22px 48px rgb(4 12 24 / .36);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), 0 14px 34px rgb(4 12 24 / .22);
 }
 
 .hero-cascade__trust {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .hero-cascade__avatars {
@@ -196,7 +196,7 @@
 
 .hero-cascade__avatar + .hero-cascade__avatar,
 .hero-cascade__avatar-badge {
-  margin-left: -8px;
+  margin-left: -6px;
 }
 
 .hero-cascade__avatar-badge {
@@ -255,7 +255,7 @@
   place-items: center;
   background: #fff;
   color: var(--navy);
-  box-shadow: 0 6px 18px rgb(4 12 24 / .28);
+  box-shadow: 0 4px 12px rgb(4 12 24 / .18);
   transition: transform 220ms var(--nav-easing), background-color 180ms ease;
 }
 
@@ -276,17 +276,17 @@
 /* Borderless sequential carousel slider extending cleanly to the right viewport edge */
 .hero-cascade__track {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: flex-start;
   width: fit-content;
-  max-width: 100%;
-  margin-left: auto;
+  max-width: calc(100% + 24px);
+  margin: -24px 0 -28px auto;
   gap: 14px;
   min-width: 0;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
-  padding: 6px 24px 4px 2px;
+  padding: 24px 28px 28px 24px;
 }
 
 .hero-cascade__track::-webkit-scrollbar {
@@ -317,12 +317,14 @@
   position: relative;
   display: block;
   width: 100%;
-  height: clamp(232px, 19vw, 268px);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
   border-radius: 20px;
   border: 0;
   overflow: hidden;
   background: #102a3d;
-  box-shadow: 0 18px 38px rgb(4 12 24 / .36);
+  box-shadow: 0 8px 20px rgb(4 12 24 / .22);
   transition:
     height 460ms var(--nav-easing),
     border-radius 420ms var(--nav-easing),
@@ -330,9 +332,10 @@
 }
 
 .hero-cascade__tile.is-active .hero-cascade__tile-media {
+  flex: none;
   height: clamp(152px, 12.6vw, 182px);
   border-radius: 22px;
-  box-shadow: 0 26px 52px rgb(4 12 24 / .48);
+  box-shadow: 0 10px 24px rgb(4 12 24 / .28);
 }
 
 .hero-cascade__tile-media img {
@@ -346,7 +349,7 @@
 .hero-cascade__tile-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 58%, rgb(4 14 26 / .72) 100%);
+  background: linear-gradient(180deg, transparent 48%, rgb(4 14 26 / .56) 100%);
   pointer-events: none;
 }
 
@@ -411,9 +414,11 @@
   }
 
   .hero-cascade__track {
-    width: 100%;
-    margin-left: 0;
-    padding-right: 20px;
+    width: calc(100% + 20px);
+    max-width: none;
+    margin: -20px 0 -24px -20px;
+    padding: 20px 20px 24px 20px;
+    scroll-padding-left: 20px;
   }
 
   .hero-cascade__glass {
@@ -431,7 +436,6 @@
     order: -1;
     scroll-snap-type: x mandatory;
     gap: 12px;
-    padding-bottom: 4px;
   }
 
   .hero-cascade__tile {
@@ -440,10 +444,6 @@
 
   .hero-cascade__tile.is-active {
     flex-basis: 218px;
-  }
-
-  .hero-cascade__tile-media {
-    height: 176px;
   }
 
   .hero-cascade__tile.is-active .hero-cascade__tile-media {
@@ -457,41 +457,43 @@
 
 @media (max-width: 600px) {
   .hero-cascade__overlay {
-    padding: 84px 0 76px;
-    gap: 16px;
+    padding: 96px 0 44px;
+    gap: 28px;
   }
 
   .hero-cascade__center {
     width: calc(100% - 32px);
-    gap: 12px;
+    gap: 16px;
   }
 
   .hero-cascade__lower {
-    gap: 12px;
-    padding-left: 12px;
+    gap: 22px;
+    padding-left: 16px;
   }
 
   .hero-cascade__track {
-    gap: 8px;
-    padding-right: 12px;
+    width: calc(100% + 16px);
+    gap: 12px;
+    margin: -18px 0 -22px -16px;
+    padding: 18px 16px 22px 16px;
+    scroll-padding-left: 16px;
   }
 
   .hero-cascade__tile {
-    flex-basis: 96px;
+    flex-basis: 106px;
   }
 
   .hero-cascade__tile.is-active {
-    flex-basis: 164px;
+    flex-basis: 184px;
   }
 
   .hero-cascade__tile-media {
-    height: 128px;
-    border-radius: 14px;
+    border-radius: 16px;
   }
 
   .hero-cascade__tile.is-active .hero-cascade__tile-media {
-    height: 112px;
-    border-radius: 16px;
+    height: 118px;
+    border-radius: 18px;
   }
 
   .hero-cascade__tile-caption {
@@ -499,18 +501,19 @@
   }
 
   .hero-cascade__tile-caption strong {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .hero-cascade__tile-caption span {
-    display: none;
+    font-size: 11px;
+    -webkit-line-clamp: 1;
   }
 
   .hero-cascade__tile-label {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    font-size: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    font-size: 10.5px;
   }
 
   .jumbo-app .hero.hero-cascade h1 {
@@ -525,21 +528,37 @@
   .hero-cascade__glass {
     flex-direction: row;
     align-items: center;
-    justify-content: center;
-    gap: 0;
-    margin-right: 12px;
-    padding: 10px 14px;
-    border-radius: 16px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-right: 16px;
+    padding: 12px 14px;
+    border-radius: 18px;
   }
 
-  .hero-cascade__avatars,
-  .hero-cascade__glass > p,
-  .hero-cascade__glass-actions {
+  .hero-cascade__glass > p {
     display: none;
   }
 
+  .hero-cascade__avatar,
+  .hero-cascade__avatar-badge {
+    width: 24px;
+    height: 24px;
+    font-size: 8.5px;
+  }
+
   .hero-cascade__trust-text {
-    font-size: 10px;
+    font-size: 11px;
+  }
+
+  .hero-cascade__pill-btn {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 11.5px;
+  }
+
+  .hero-cascade__circle-btn {
+    width: 34px;
+    height: 34px;
   }
 }
 

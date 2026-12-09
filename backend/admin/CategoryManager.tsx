@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CategorySettings } from '../../src/services/packages';
 import {
+  AlertIcon,
+  CheckIcon,
   ImageIcon,
   OrderArrow,
   PlusIcon,
   TrashIcon,
 } from './AdminIcons';
 
-type CategoryDraft = { name: string; image: string };
+type CategoryDraft = { key: string; name: string; image: string };
 
 type CategoryManagerProps = {
   categories: string[];
@@ -21,9 +23,9 @@ type CategoryManagerProps = {
 };
 
 const makeDrafts = (categories: string[], images: Record<string, string>, defaultImages: Record<string, string>): CategoryDraft[] =>
-  categories.map((name) => {
+  categories.map((name, index) => {
     const image = images[name];
-    return { name, image: typeof image === 'string' ? image : defaultImages[name] || '' };
+    return { key: `cat-${index}-${name}`, name, image: typeof image === 'string' ? image : defaultImages[name] || '' };
   });
 
 const serializeDrafts = (drafts: CategoryDraft[]) =>
@@ -39,6 +41,7 @@ export function CategoryManager({
   onSave,
   onUploadImage,
 }: CategoryManagerProps) {
+  const nextKey = useRef(0);
   const [drafts, setDrafts] = useState(() => makeDrafts(categories, images, defaultImages));
   const [savedDrafts, setSavedDrafts] = useState(() => makeDrafts(categories, images, defaultImages));
   const [newCategory, setNewCategory] = useState('');
@@ -71,7 +74,8 @@ export function CategoryManager({
       setError('You can add up to 20 holiday categories.');
       return;
     }
-    setDrafts((old) => [...old, { name, image: '' }]);
+    nextKey.current += 1;
+    setDrafts((old) => [...old, { key: `custom-${nextKey.current}`, name, image: '' }]);
     setNewCategory('');
     setError('');
     setNotice('');
@@ -151,13 +155,39 @@ export function CategoryManager({
           <h1>Categories &amp; imagery</h1>
           <p>Set the holiday filters and photos used in the homepage hero.</p>
         </div>
-        <button type="button" className="primary add-cta" disabled={saving || uploadingIndex !== null || !dirty} onClick={() => void save()}>
-          <span>{saving ? 'Saving...' : 'Save categories'}</span>
-        </button>
+        <div className="category-manager-actions">
+          {dirty && (
+            <button
+              type="button"
+              className="secondary-btn"
+              disabled={saving || uploadingIndex !== null}
+              onClick={() => {
+                setDrafts(savedDrafts);
+                setError('');
+                setNotice('');
+              }}
+            >
+              Discard changes
+            </button>
+          )}
+          <button type="button" className="primary add-cta" disabled={saving || uploadingIndex !== null || !dirty} onClick={() => void save()}>
+            <span>{saving ? 'Saving...' : 'Save categories'}</span>
+          </button>
+        </div>
       </div>
 
-      {error && <div className="alert error" role="alert"><span>{error}</span></div>}
-      {notice && <div className="alert success" role="status"><span>{notice}</span></div>}
+      {error && (
+        <div className="alert error" role="alert">
+          <AlertIcon />
+          <span>{error}</span>
+        </div>
+      )}
+      {notice && (
+        <div className="alert success" role="status">
+          <CheckIcon />
+          <span>{notice}</span>
+        </div>
+      )}
 
       <section className="category-manager" aria-label="Homepage categories and images">
         <div className="category-manager-head">
@@ -169,7 +199,7 @@ export function CategoryManager({
 
         <div className="category-list">
           {drafts.map((item, index) => (
-            <div className="category-row category-image-row" key={index}>
+            <div className="category-row category-image-row" key={item.key}>
               <span className="category-order-index">{index + 1}</span>
               <div className="category-image-preview">
                 {item.image ? <img src={item.image} alt="" /> : <><ImageIcon /><span>No custom image</span></>}

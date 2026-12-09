@@ -2664,7 +2664,8 @@ body { margin: 0; }
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .staff-app .source-options {
+  .staff-app .source-options,
+  .staff-app .video-feed-setting .source-options {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -3935,5 +3936,15 @@ body { margin: 0; }
 
   .staff-app .category-count {
     display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .staff-app .category-row-controls {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
   }
 }
