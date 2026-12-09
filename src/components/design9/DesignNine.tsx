@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
+import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
 import type { TravelDestination, TravelFilm, TravelPackage } from "../../types/travel";
 import { designSevenPhoto } from "../../utils/categoryHeroSelection";
 import { questions } from "../../data/faq";
@@ -247,6 +247,7 @@ export function DesignNine({ packages, destinations, films, categories, category
           <div className="d8-contact-actions">
             <a className="d8-solid" href={WHATSAPP} target="_blank" rel="noopener noreferrer"><SocialIcon network="whatsapp" /> Chat on WhatsApp</a>
             <a className="d8-outline" href={`tel:${PHONE}`}>Call {PHONE_DISPLAY}</a>
+            <a className="d8-outline" href={`mailto:${EMAIL}`}>Email {EMAIL}</a>
           </div>
         </div>
       </section>
