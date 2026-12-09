@@ -1,3 +1,4 @@
+import { designSevenPhoto } from "../../utils/categoryHeroSelection";
 import { Arrow } from "../ui/Icon";
 import type { TravelPackage } from "../../types/travel";
 
@@ -14,7 +15,7 @@ export function PackageCard({
   return (
     <article className="package-card package-card-clickable">
       <div className="package-image">
-        <img src={item.image} alt="" loading="lazy" />
+        <img src={designSevenPhoto(item.image)} alt="" loading="lazy" />
         <span className="badge">{item.badge}</span>
         <span className="image-arrow">
           <Arrow />

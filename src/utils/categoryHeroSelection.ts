@@ -17,6 +17,8 @@ export function designSevenPhoto(image: string): string {
     [images.istanbul]: "/images/design7/city.webp",
     [images.greece]: "/images/design7/beach.webp",
     [images.sriLanka]: "/images/design7/sri-lanka.webp",
+    [images.disney]: "/images/design7/family.webp",
+    [images.cruise]: "/images/design7/cruise.webp",
   };
   if (scenic[image]) return scenic[image];
   try {

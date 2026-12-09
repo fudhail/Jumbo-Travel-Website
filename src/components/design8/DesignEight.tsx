@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ADDRESS, BRANCHES, EMAIL, HOURS, LOGO, PHONE, PHONE_DISPLAY, SOCIAL_LINKS, WHATSAPP } from "../../config/site";
 import { experienceSlug } from "../../data/experiences";
 import { destinations as defaultDestinations } from "../../data/destinations";
@@ -48,6 +48,9 @@ function PackageTile({ item, onSelect, featured = false }: {
 export function DesignEight({ useDesign6Packages = false, packages, destinations, films, categories, category, setCategory, onSelect, loading, loadError, instagramLoadError }: Props) {
   const [holidayLimit, setHolidayLimit] = useState({ category: "", count: 5 });
   const [activePlace, setActivePlace] = useState(2);
+  const [destinationDrag, setDestinationDrag] = useState(0);
+  const destinationTouch = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
+  const suppressDestinationClick = useRef(false);
   const filtered = category === "All" ? packages : packages.filter(item => item.category === category);
   const [featured, ...otherPackages] = filtered;
   const count = holidayLimit.category === category ? holidayLimit.count : 5;
@@ -95,10 +98,43 @@ export function DesignEight({ useDesign6Packages = false, packages, destinations
           </div>
         ) : (
           <div className="d8-dest-carousel">
-            <div className="d8-dest-viewport">
+            <div className="d8-dest-viewport"
+              onTouchStart={event => {
+                suppressDestinationClick.current = false;
+                const touch = event.touches[0];
+                destinationTouch.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, dragging: false } : null;
+              }}
+              onTouchMove={event => {
+                const start = destinationTouch.current;
+                if (!start || event.touches.length !== 1) return;
+                const dx = event.touches[0].clientX - start.x;
+                const dy = event.touches[0].clientY - start.y;
+                if (!start.dragging && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+                  destinationTouch.current = null;
+                  return;
+                }
+                if (Math.abs(dx) > 8 || start.dragging) {
+                  start.dragging = true;
+                  suppressDestinationClick.current = true;
+                  setDestinationDrag(Math.max(-246, Math.min(246, dx)));
+                }
+              }}
+              onTouchEnd={event => {
+                const start = destinationTouch.current;
+                if (start?.dragging) {
+                  const dx = event.changedTouches[0].clientX - start.x;
+                  if (Math.abs(dx) >= 40) setActivePlace(current => (current + (dx < 0 ? 1 : -1) + places.length) % places.length);
+                }
+                destinationTouch.current = null;
+                setDestinationDrag(0);
+              }}
+              onTouchCancel={() => { destinationTouch.current = null; setDestinationDrag(0); }}
+              onClickCapture={event => {
+                if (suppressDestinationClick.current) { event.preventDefault(); event.stopPropagation(); suppressDestinationClick.current = false; }
+              }}>
               <div
                 className="d8-dest-track"
-                style={{ transform: `translate3d(calc(50% - 115px - ${places.length + safeActivePlace} * 246px), 0, 0)` }}
+                style={{ transform: `translate3d(calc(50% - 115px - ${places.length + safeActivePlace} * 246px + ${destinationDrag}px), 0, 0)`, transition: destinationDrag ? "none" : undefined }}
               >
                 {[...places, ...places, ...places].map(({ destination, item }, rawIndex) => {
                   const index = rawIndex % places.length;

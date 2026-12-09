@@ -6,11 +6,11 @@ import { images } from "../src/data/images.ts";
 
 test("default category photos show the actual subject offered instead of unrelated scenery", () => {
   assert.equal(categoryHeroImage("Winter escapes", seedPackages, {}), designSevenPhoto(images.georgia));
-  assert.equal(categoryHeroImage("Family", seedPackages, {}), images.disney);
+  assert.equal(categoryHeroImage("Family", seedPackages, {}), designSevenPhoto(images.disney));
   // The first Beach package is a Sri Lanka rail photograph; use the matching coastal package.
   assert.equal(categoryHeroImage("Beach", seedPackages, {}), designSevenPhoto(images.greece));
   assert.equal(categoryHeroImage("City breaks", seedPackages, {}), designSevenPhoto(images.istanbul));
-  assert.equal(categoryHeroImage("Cruises", seedPackages, {}), images.cruise);
+  assert.equal(categoryHeroImage("Cruises", seedPackages, {}), designSevenPhoto(images.cruise));
 });
 
 test("staff images override defaults and custom categories follow their own package", () => {
