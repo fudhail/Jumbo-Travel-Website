@@ -1,7 +1,25 @@
-/* Design 8 keeps the Cascade controls over one full-bleed scenic photograph. */
+/* Design 8 follows the BromoRise composition with the site's own imagery and controls. */
 .jumbo-app .hero.hero-eight {
-  min-height: 100svh;
+  width: 100%;
+  min-height: clamp(620px, 100svh, 1060px);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
+
+.hero-eight .hero-cascade__bottom {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(24px, 4vw, 56px) 0;
+  margin-inline: 0;
+}
+
+.hero-eight .hero-cascade__deck {
+  padding-right: 0;
+  margin-right: 0;
+  justify-content: flex-end;
+}
+
 .hero-eight__photo {
   display: block;
   width: 100%;
@@ -9,39 +27,236 @@
   object-fit: cover;
   object-position: center 42%;
 }
+
 .hero-eight .hero-cascade__backdrops::after {
   background: linear-gradient(180deg, rgb(7 24 38 / .35), rgb(7 24 38 / .14) 36%, rgb(7 24 38 / .3) 100%);
 }
+
 .hero-eight .hero-cascade__overlay {
-  min-height: 100svh;
+  min-height: inherit;
+  gap: clamp(24px, 3.5vh, 40px);
+  padding: clamp(104px, 14vh, 132px) 0 clamp(24px, 4vh, 36px);
 }
+
+.hero-eight .hero-cascade__center {
+  width: min(calc(100% - 48px), 880px);
+  gap: clamp(12px, 1.7vh, 16px);
+  margin-block: auto;
+}
+
+.jumbo-app .hero.hero-eight h1 {
+  max-width: 20ch;
+  font-size: clamp(40px, 4.2vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  animation: none;
+  font-weight: 400;
+}
+
+.hero-eight .hero-cascade__lead {
+  max-width: 46ch;
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.55;
+}
+
+.hero-eight .hero-cascade__cta {
+  min-height: 50px;
+  margin-top: 6px;
+}
+
 .hero-eight .hero-cascade__glass {
-  min-height: 180px;
-  background: rgb(25 48 61 / .24);
-  border-color: rgb(255 255 255 / .35);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  min-height: 176px;
+  padding: clamp(16px, 1.8vw, 22px);
+  background: linear-gradient(145deg, rgb(255 255 255 / .2), rgb(10 26 40 / .38));
+  border-color: rgb(255 255 255 / .32);
 }
-.hero-eight .hero-cascade__glass p {
+
+.hero-eight .hero-cascade__lower {
+  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 32px);
+  padding: 0 clamp(20px, 4vw, 52px);
+}
+
+.hero-eight .hero-cascade__track {
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  gap: clamp(10px, 1vw, 14px);
+  padding: 10px 0 14px;
+}
+
+.hero-eight .hero-cascade__tile {
+  flex-basis: clamp(100px, 9vw, 132px);
+  gap: 10px;
+}
+
+.hero-eight .hero-cascade__tile.is-active {
+  flex-basis: clamp(190px, 19vw, 252px);
+}
+
+.hero-eight .hero-cascade__tile-media {
+  flex: none;
+  height: clamp(184px, 27vh, 222px);
+  aspect-ratio: auto;
+  border-radius: 16px;
+}
+
+.hero-eight .hero-cascade__tile.is-active .hero-cascade__tile-media {
+  height: auto;
+  aspect-ratio: 1.45;
+  border-radius: 18px;
+}
+
+.hero-eight .hero-cascade__tile-caption {
+  gap: 5px;
+}
+
+.hero-eight .hero-cascade__tile-caption strong {
   font-size: 15px;
-  line-height: 1.6;
 }
-@media (max-width: 600px) {
+
+.hero-eight .hero-cascade__tile-caption span {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.design-eight[data-input-modality="keyboard"] .hero-eight :is(.hero-cascade__tile,.hero-cascade__tile-media,.hero-cascade__lead) {
+  transition: none;
+  animation: none;
+}
+
+@media (max-width: 1120px) {
+  .hero-eight .hero-cascade__lower {
+    grid-template-columns: minmax(215px, 250px) minmax(0, 1fr);
+    gap: 18px;
+    padding-inline: 24px;
+  }
+
+  .hero-eight .hero-cascade__track {
+    gap: 10px;
+  }
+
+  .hero-eight .hero-cascade__tile {
+    flex-basis: clamp(104px, 10.5vw, 120px);
+  }
+
+  .hero-eight .hero-cascade__tile.is-active {
+    flex-basis: clamp(185px, 19vw, 210px);
+  }
+
+  .hero-eight .hero-cascade__tile-media {
+    height: clamp(168px, 24vh, 198px);
+  }
+}
+
+@media (max-width: 780px) {
+  .jumbo-app .hero.hero-eight {
+    min-height: clamp(620px, calc(100svh - 16px), 900px);
+  }
+
+  .hero-eight .hero-cascade__overlay {
+    padding: 96px 0 24px;
+    gap: 20px;
+  }
+
+  .hero-eight .hero-cascade__center {
+    width: calc(100% - 32px);
+    gap: 12px;
+  }
+
+  .jumbo-app .hero.hero-eight h1 {
+    font-size: clamp(36px, 7vw, 48px);
+    line-height: 1.03;
+  }
+
+  .hero-eight .hero-cascade__lead {
+    max-width: 34ch;
+    font-size: 13px;
+  }
+
+  .hero-eight .hero-cascade__lower {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 0 16px;
+  }
+
+  .hero-eight .hero-cascade__track {
+    order: -1;
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0;
+    padding: 8px 0 12px;
+    gap: 10px;
+    scroll-padding-inline: 16px;
+  }
+
+  .hero-eight .hero-cascade__tile {
+    flex-basis: 110px;
+  }
+
+  .hero-eight .hero-cascade__tile.is-active {
+    flex-basis: 190px;
+  }
+
+  .hero-eight .hero-cascade__tile-media {
+    height: clamp(150px, 24vh, 190px);
+  }
+
+  .hero-eight .hero-cascade__tile.is-active .hero-cascade__tile-media {
+    height: auto;
+    aspect-ratio: 1.45;
+  }
+
   .hero-eight .hero-cascade__glass {
+    max-width: none;
     min-height: 0;
   }
 }
 
-.hero-eight .hero-cascade__tile { flex-basis: clamp(170px, 14vw, 210px); }
-.hero-eight .hero-cascade__tile.is-active { flex-basis: clamp(270px, 23vw, 340px); }
-.hero-eight .hero-cascade__tile-media,
-.hero-eight .hero-cascade__tile.is-active .hero-cascade__tile-media { flex: none; height: auto; aspect-ratio: 16 / 9; }
 @media (max-width: 600px) {
-  .hero-eight .hero-cascade__tile { flex-basis: 150px; }
-  .hero-eight .hero-cascade__tile.is-active { flex-basis: 230px; }
+  .jumbo-app .hero.hero-eight {
+    min-height: clamp(600px, calc(100svh - 16px), 860px);
+  }
+
+  .hero-eight .hero-cascade__overlay {
+    padding-top: 88px;
+    padding-bottom: 20px;
+    gap: 16px;
+  }
+
+  .hero-eight .hero-cascade__center {
+    width: calc(100% - 28px);
+    gap: 10px;
+  }
+
+  .jumbo-app .hero.hero-eight h1 {
+    font-size: clamp(34px, 9.5vw, 42px);
+  }
+
+  .hero-eight .hero-cascade__tile {
+    flex-basis: 96px;
+  }
+
+  .hero-eight .hero-cascade__tile.is-active {
+    flex-basis: 168px;
+  }
+
+  .hero-eight .hero-cascade__tile-media {
+    height: clamp(138px, 20vh, 168px);
+  }
+
+  .hero-eight .hero-cascade__tile.is-active .hero-cascade__tile-media {
+    height: auto;
+    aspect-ratio: 1.45;
+  }
+
+  .hero-eight .hero-cascade__tile-caption strong {
+    font-size: 13px;
+  }
+
+  .hero-eight .hero-cascade__tile-caption span {
+    -webkit-line-clamp: 1;
+    font-size: 11px;
+  }
 }
-
-@media(max-width:600px) { .hero-eight .hero-cascade__glass { display:none; } }
-
-.jumbo-app .hero.hero-eight h1 { letter-spacing:-.038em; animation:none; font-weight:400; }
-.design-eight[data-input-modality="keyboard"] .hero-eight :is(.hero-cascade__tile,.hero-cascade__tile-media,.hero-cascade__lead) { transition:none; animation:none; }

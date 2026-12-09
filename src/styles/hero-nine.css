@@ -1,0 +1,66 @@
+.hero-nine .hero-cascade__lower { padding-right: 0; }
+.hero-nine .hero-cascade__overlay { padding-bottom: clamp(24px, 4vh, 36px); }
+
+.hero-nine .hero-cascade__track {
+  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  padding-right: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  overflow-anchor: none;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+.hero-nine .hero-cascade__tile { scroll-snap-align: none; align-self: stretch; }
+.hero-nine .hero-cascade__tile.is-active { transform: none; }
+.hero-nine .hero-cascade__tile.is-active .hero-cascade__tile-media {
+  flex: none;
+  height: auto;
+  aspect-ratio: 1.6;
+}
+.hero-nine .hero-cascade__tile:not(.is-active) .hero-cascade__tile-media {
+  flex: 1 1 0;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+@media (min-width: 1121px) {
+  .hero-nine .hero-cascade__lower { gap: clamp(64px, 6vw, 112px); }
+}
+@media (min-width: 781px) and (max-width: 1120px) {
+  .hero-nine .hero-cascade__lower { gap: 48px; }
+}
+@media (min-width: 781px) {
+  .hero-nine .hero-cascade__track { width: min(82%, 760px); margin-left: auto; margin-right: 0; }
+  .hero-nine .hero-cascade__tile { flex-basis: clamp(100px, 8.3vw, 120px); }
+  .hero-nine .hero-cascade__tile.is-active { flex-basis: clamp(160px, 13.3vw, 192px); }
+}
+
+/* Mobile uses a centered, fixed-order rail, independent of desktop recycling. */
+@media (max-width: 780px) {
+  .hero-nine .hero-cascade__lower { padding-inline: 0; gap: 14px; }
+  .hero-nine .hero-cascade__track {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-inline: calc((100% - clamp(160px, 48vw, 190px)) / 2);
+    scroll-padding-inline: calc((100% - clamp(160px, 48vw, 190px)) / 2);
+    touch-action: pan-x pan-y;
+  }
+  .hero-nine .hero-cascade__tile { flex-basis: 120px; }
+  .hero-nine .hero-cascade__tile.is-active { flex-basis: clamp(160px, 48vw, 190px); }
+  .hero-nine .hero-cascade__tile:not(.is-active) .hero-cascade__tile-media { height: auto; }
+}
+
+.hero-nine .hero-cascade__track.is-recentering :is(.hero-cascade__tile,.hero-cascade__tile-media) { transition: none !important; }
+
+.hero-switcher__select { display: none; }
+.hero-switcher__btn { min-height: 44px; }
+@media(max-width:600px) {
+ .hero-switcher { right:auto; max-width:calc(100vw - 24px); bottom:max(12px, env(safe-area-inset-bottom)); }
+ .hero-switcher__btn { display:none; }
+ .hero-switcher__select { display:block; min-height:44px; padding:5px 9px 5px 12px; border:0; border-radius:999px; background:transparent; color:var(--navy); font:inherit; font-size:12px; font-weight:700; }
+ .hero-switcher__select:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+}

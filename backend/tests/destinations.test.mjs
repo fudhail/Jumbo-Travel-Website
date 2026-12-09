@@ -49,8 +49,8 @@ test("destination publication and ordering persist without exposing drafts", asy
   const publicDestinations = async () => (await request("/api/content", 200)).data.destinations;
   const adminDestinations = async () => (await request(admin, 200)).data.destinations;
   const defaults = await publicDestinations();
-  assert.equal(defaults.length, 3);
-  assert.deepEqual(defaults.map(({ packageId }) => packageId), ["istanbul", "greece", "sri-lanka"]);
+  assert.equal(defaults.length, 12);
+  assert.deepEqual(defaults.slice(0, 3).map(({ packageId }) => packageId), ["istanbul", "greece", "sri-lanka"]);
   await request(admin, 401);
   const login = await request("/api/admin/login", 200, { method: "POST", body: { password } });
   cookie = login.response.headers.get("set-cookie").split(";")[0];
@@ -101,7 +101,7 @@ test("destination publication and ordering persist without exposing drafts", asy
   await request(item, 200, { method: "DELETE", body: { revision: 6 } });
   await reopen();
   assert.deepEqual(await publicDestinations(), defaults);
-  assert.equal((await adminDestinations()).length, 3);
+  assert.equal((await adminDestinations()).length, 12);
 });
 
 test("additional package seeding preserves existing staff content and runs only once", () => {

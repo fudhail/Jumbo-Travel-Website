@@ -1,14 +1,17 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { ADDRESS, BRANCHES, EMAIL, HOURS, LOGO, PHONE, PHONE_DISPLAY, SOCIAL_LINKS, WHATSAPP } from "../../config/site";
 import { experienceSlug } from "../../data/experiences";
+import { destinations as defaultDestinations } from "../../data/destinations";
 import type { TravelDestination, TravelFilm, TravelPackage } from "../../types/travel";
 import { designSevenPhoto } from "../../utils/categoryHeroSelection";
 import { questions } from "../sections/FaqSection";
+import { PackagesSection } from "../sections/PackagesSection";
 import { VideoSection } from "../sections/VideoSection";
 import { Arrow, SocialIcon } from "../ui/Icon";
 import "../../styles/design-eight.css";
 
 type Props = {
+  useDesign6Packages?: boolean;
   packages: TravelPackage[];
   destinations: TravelDestination[];
   films: TravelFilm[];
@@ -42,24 +45,48 @@ function PackageTile({ item, onSelect, featured = false }: {
   );
 }
 
-export function DesignEight({ packages, destinations, films, categories, category, setCategory, onSelect, loading, loadError, instagramLoadError }: Props) {
+export function DesignEight({ useDesign6Packages = false, packages, destinations, films, categories, category, setCategory, onSelect, loading, loadError, instagramLoadError }: Props) {
   const [holidayLimit, setHolidayLimit] = useState({ category: "", count: 5 });
-  const [placeLimit, setPlaceLimit] = useState(3);
+  const [activePlace, setActivePlace] = useState(2);
   const filtered = category === "All" ? packages : packages.filter(item => item.category === category);
   const [featured, ...otherPackages] = filtered;
   const count = holidayLimit.category === category ? holidayLimit.count : 5;
   const packagesById = new Map(packages.map(item => [item.id, item]));
+  const matchesPlace = (destination: TravelDestination, item: TravelPackage) => {
+    const place = `${destination.name} ${destination.country}`.toLowerCase();
+    const location = item.destination.toLowerCase();
+    const aliases: Record<string, string[]> = {
+      georgia: ["georgia", "caucasus"], "sri lanka": ["sri lanka"], france: ["france", "paris"],
+      greece: ["greece", "greek", "santorini"], singapore: ["singapore"],
+      "t?rkiye": ["t?rkiye", "turkey", "istanbul"], turkey: ["t?rkiye", "turkey", "istanbul"],
+    };
+    const names = aliases[location] ?? Object.entries(aliases).find(([name]) => location.includes(name))?.[1];
+    return !names || names.some(name => place.includes(name));
+  };
   const places = destinations.flatMap(destination => {
     const item = packagesById.get(destination.packageId);
-    return item ? [{ destination, item }] : [];
+    return item && matchesPlace(destination, item) ? [{ destination, item }] : [];
   });
+  if (places.length < 6) {
+    const seen = new Set(places.map(p => p.destination.id));
+    for (const fallback of defaultDestinations) {
+      if (seen.has(fallback.id)) continue;
+      const item = packagesById.get(fallback.packageId);
+      if (item && matchesPlace(fallback, item)) {
+        places.push({ destination: fallback, item });
+        seen.add(fallback.id);
+      }
+    }
+  }
+  const safeActivePlace = places.length > 0 ? Math.min(activePlace, places.length - 1) : 0;
 
-  return (
-    <div className="d8-content">
-      <section className="d8-shell d8-section" id="destinations" aria-labelledby="d8-destinations-title" tabIndex={-1}>
-        <header className="d8-heading">
-          <h2 id="d8-destinations-title">Somewhere<br />you’ll love.</h2>
-          <p>From mountain escapes to island stays and city breaks.</p>
+  const destinationsSection = (
+    <section className="d8-section d8-destinations-section" id="destinations" aria-labelledby="d8-destinations-title" tabIndex={-1}>
+        <header className="d8-dest-header">
+          <h2 id="d8-destinations-title" className="d8-dest-title">
+            Somewhere <span className="d8-dest-title-muted">you’ll love</span>
+          </h2>
+          <p className="d8-dest-subtitle">From mountain escapes to island stays and city breaks, crafted around your pace.</p>
         </header>
         {loading ? <p className="d8-status" role="status">Loading destinations…</p> : loadError || places.length === 0 ? (
           <div className="d8-status">
@@ -67,32 +94,107 @@ export function DesignEight({ packages, destinations, films, categories, categor
             <a className="d8-text-action" href="#contact">Talk to our team <Arrow /></a>
           </div>
         ) : (
-          <>
-            <div className="d8-destination-grid">
-              {places.slice(0, placeLimit).map(({ destination, item }) => (
-                <button className="d8-destination" type="button" key={destination.id} onClick={() => onSelect(item)} aria-label={`View holiday details for ${destination.name}`}>
-                  <img src={designSevenPhoto(destination.image)} alt="" loading="eager" decoding="async" />
-                  <span className="d8-destination-caption">
-                    <span>
-                      {destination.country !== destination.name && <span className="d8-destination-country">{destination.country}</span>}
-                      <strong>{destination.name}</strong>
-                    </span>
-                    <span className="d8-destination-arrow"><Arrow /></span>
-                  </span>
-                </button>
-              ))}
+          <div className="d8-dest-carousel">
+            <div className="d8-dest-viewport">
+              <div
+                className="d8-dest-track"
+                style={{ transform: `translate3d(calc(50% - 115px - ${places.length + safeActivePlace} * 246px), 0, 0)` }}
+              >
+                {[...places, ...places, ...places].map(({ destination, item }, rawIndex) => {
+                  const index = rawIndex % places.length;
+                  const isActive = rawIndex === places.length + safeActivePlace;
+                  return (
+                    <article
+                      key={`${destination.id}-${rawIndex}`}
+                      className={`d8-dest-card${isActive ? " is-active" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className="d8-dest-photo-btn"
+                        onClick={() => {
+                          if (isActive) onSelect(item);
+                          else setActivePlace(index);
+                        }}
+                        aria-label={isActive ? `View holiday details for ${destination.name}` : `Focus ${destination.name}`}
+                      >
+                        <img src={designSevenPhoto(destination.image)} alt={destination.name} loading="eager" decoding="async" />
+                      </button>
+                      {isActive && (
+                        <div className="d8-dest-active-meta">
+                          <div className="d8-dest-active-copy">
+                            <h3>{destination.name}</h3>
+                            <p>{destination.description}</p>
+                          </div>
+                          <button
+                            type="button"
+                            className="d8-dest-open-btn"
+                            onClick={() => onSelect(item)}
+                            aria-label={`Explore ${destination.name}`}
+                          >
+                            <Arrow />
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
             </div>
-            {places.length > placeLimit && (
-              <button className="d8-outline d8-more" type="button" onClick={() => setPlaceLimit(limit => limit + 3)}>More destinations <Arrow /></button>
-            )}
-          </>
+            <div className="d8-dest-controls" role="group" aria-label="Destinations carousel controls">
+              <button
+                type="button"
+                className="d8-dest-nav-btn"
+                onClick={() => setActivePlace(prev => (prev - 1 + places.length) % places.length)}
+                aria-label="Previous destination"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <div className="d8-dest-progress" aria-hidden="true">
+                <span
+                  className="d8-dest-progress-fill"
+                  style={{ width: `${((safeActivePlace + 1) / places.length) * 100}%` }}
+                />
+              </div>
+              <button
+                type="button"
+                className="d8-dest-nav-btn"
+                onClick={() => setActivePlace(prev => (prev + 1) % places.length)}
+                aria-label="Next destination"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
         )}
       </section>
+  );
 
+  return (
+    <div className="d8-content">
+      {!useDesign6Packages && destinationsSection}
+
+      {useDesign6Packages ? (
+        <>
+          <PackagesSection
+            filtered={filtered}
+            category={category}
+            setCategory={setCategory}
+            onSelect={onSelect}
+            loadError={loadError}
+            loading={loading}
+            categories={categories}
+          />
+          {destinationsSection}
+        </>
+      ) : (
       <section className="d8-section d8-holidays" id="holidays" aria-labelledby="d8-holidays-title" tabIndex={-1}>
         <div className="d8-shell">
           <header className="d8-heading">
-            <h2 id="d8-holidays-title">Holidays to make your own</h2>
+            <h2 id="d8-holidays-title"><strong>Holidays</strong> <span className="d8-light">to make your own</span></h2>
             <p>Start with an itinerary and tell us how you’d like to spend your time away.</p>
           </header>
           <div className="d8-category" id="experiences">
@@ -132,8 +234,10 @@ export function DesignEight({ packages, destinations, films, categories, categor
           )}
         </div>
       </section>
+      )}
 
-      <VideoSection compact films={films} loading={loading && films.length === 0} loadError={loadError} instagramLoadError={instagramLoadError} />
+      <VideoSection films={films} loading={loading && films.length === 0} loadError={loadError} instagramLoadError={instagramLoadError} />
+
 
       <section className="d8-section d8-planning" id="about" aria-labelledby="d8-about-title" tabIndex={-1}>
         <div className="d8-shell d8-planning-grid">
@@ -142,7 +246,7 @@ export function DesignEight({ packages, destinations, films, categories, categor
             <img src="/images/hero/coastal-journey.webp" alt="" loading="eager" decoding="async" />
           </picture>
           <div className="d8-planning-copy">
-            <h2 id="d8-about-title">Plan your trip with Jumbo Travel</h2>
+            <h2 id="d8-about-title"><strong>Plan your trip</strong> <span className="d8-light">with Jumbo Travel</span></h2>
             <p>Our Kuwait team has been helping travellers plan holidays and business trips since the early 1970s.</p>
             <ol className="d8-steps">
               <li><div><h3>Choose a starting point</h3><p>Explore our holidays or come to us with a place you already have in mind.</p></div></li>
@@ -154,7 +258,7 @@ export function DesignEight({ packages, destinations, films, categories, categor
         </div>
         <div className="d8-shell d8-faq" id="faq" aria-labelledby="d8-faq-title">
           <div>
-            <h2 id="d8-faq-title">Before you go</h2>
+            <h2 id="d8-faq-title"><strong>Before</strong> <span className="d8-light">you go</span></h2>
             <p>We can help with flights, hotels, transfers, visas and travel insurance, as well as holidays, activities, cruises and rail.</p>
             <p>For business, we offer corporate travel with BCD Travel, event management and private jet charters.</p>
           </div>
@@ -175,7 +279,7 @@ export function DesignEight({ packages, destinations, films, categories, categor
           <img src="/images/hero/aerial-island.webp" alt="" loading="eager" decoding="async" />
         </picture>
         <div className="d8-contact-copy">
-          <h2 id="d8-contact-title">Where would you like to go?</h2>
+          <h2 id="d8-contact-title"><strong>Where would you</strong> <span className="d8-light">like to go?</span></h2>
           <p>Share your ideas with our Kuwait travel team.</p>
           <div className="d8-contact-actions">
             <a className="d8-solid" href={WHATSAPP} target="_blank" rel="noopener noreferrer"><SocialIcon network="whatsapp" /> Chat on WhatsApp</a>

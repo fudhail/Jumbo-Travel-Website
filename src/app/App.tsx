@@ -11,8 +11,7 @@ import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Hero, readInitialVariant, type HeroVariant } from "../components/sections/Hero";
 import { designSevenPhoto } from "../utils/categoryHeroSelection";
-import { DesignEight, DesignEightFooter } from "../components/design8/DesignEight";
-import { DesignSeven, DesignSevenFooter } from "../components/design7/DesignSeven";
+import { DesignEight } from "../components/design8/DesignEight";
 import { PackagesSection } from "../components/sections/PackagesSection";
 import { DestinationsSection } from "../components/sections/DestinationsSection";
 import { VideoSection } from "../components/sections/VideoSection";
@@ -118,7 +117,7 @@ export default function App() {
   }
 
   return (
-    <div className={`jumbo-app${heroVariant === "8" ? " design-eight" : heroVariant === "7" ? " design-seven" : ""}`} data-input-modality={inputModality}
+    <div className={`jumbo-app${heroVariant === "9" ? " design-eight design-nine" : ""}`} data-input-modality={inputModality}
       onPointerDownCapture={() => setInputModality("pointer")}
       onKeyDownCapture={event => {
         if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) {
@@ -126,7 +125,7 @@ export default function App() {
         }
       }}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Header design={heroVariant} />
+      <Header design={heroVariant === "9" ? "6" : heroVariant} />
       <main id="main" tabIndex={-1}>
         {collection ? <HolidayCollection experience={collection} categories={configuredCategories} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero
@@ -136,12 +135,8 @@ export default function App() {
           onSelectCategory={selectCategoryFromHero}
           onVariantChange={setHeroVariant}
         />
-        {heroVariant === "8" ? <DesignEight
-          packages={packages} destinations={destinations} films={displayedVideos}
-          categories={packageCategories} category={category} setCategory={setCategory}
-          onSelect={setSelected} loading={contentLoading} loadError={loadError}
-          instagramLoadError={instagramLoadError}
-        /> : heroVariant === "7" ? <DesignSeven
+        {heroVariant === "9" ? <DesignEight
+          useDesign6Packages={heroVariant === "9"}
           packages={packages} destinations={destinations} films={displayedVideos}
           categories={packageCategories} category={category} setCategory={setCategory}
           onSelect={setSelected} loading={contentLoading} loadError={loadError}
@@ -167,8 +162,8 @@ export default function App() {
         </>}
         </>}
       </main>
-      {heroVariant === "8" ? <DesignEightFooter /> : heroVariant === "7" ? <DesignSevenFooter /> : <Footer />}
-      <PackageDialog item={selected && (heroVariant === "7" || heroVariant === "8") ? { ...selected, image: designSevenPhoto(selected.image) } : selected} onClose={() => setSelected(null)} />
+      <Footer />
+      <PackageDialog item={selected && heroVariant === "9" ? { ...selected, image: designSevenPhoto(selected.image) } : selected} onClose={() => setSelected(null)} />
     </div>
   );
 }
