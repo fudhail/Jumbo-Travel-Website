@@ -212,7 +212,11 @@ export function createApplication(options = {}) {
         try {
           return json(response, 200, { mode, reels: await loadInstagramReels() });
         } catch (error) {
-          console.error("Could not load Instagram reels from InstaGapi.", error);
+          if (!error?.suppressLog) {
+            console.error("Could not load Instagram reels from InstaGapi.", error);
+            if (error instanceof Error) error.suppressLog = true;
+          }
+          if (Number.isFinite(error?.retryAfterSeconds)) response.setHeader("Retry-After", String(error.retryAfterSeconds));
           return json(response, 503, { error: "Latest Instagram reels are temporarily unavailable.", mode });
         }
       }

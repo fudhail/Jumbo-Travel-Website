@@ -1,26 +1,20 @@
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
-import { Arrow, SocialIcon } from "../ui/Icon";
+import { Arrow } from "../ui/Icon";
 import { categories as defaultFilterList } from "../../data/packages";
 import { experienceSlug } from "../../data/experiences";
 import { CATEGORY_HERO_IMAGES, FALLBACK_CATEGORY_HERO_IMAGES } from "../../data/categoryHeroImages";
-import { SOCIAL_LINKS } from "../../config/site";
 import type { TravelPackage } from "../../types/travel";
 import { MorphBackdrop, type MorphSlide } from "../ui/MorphBackdrop";
 import { categoryHeroImage, sizedCategoryPhoto } from "../../utils/categoryHeroSelection";
-import "../../styles/hero-explorer.css";
-import "../../styles/hero-cascade.css";
-import "../../styles/hero-eight.css";
+import "../../styles/hero-carousel.css";
+import "../../styles/hero-layout.css";
 import "../../styles/hero-nine.css";
-
-const HERO_VARIANTS = ["2", "9"] as const;
-export type HeroVariant = (typeof HERO_VARIANTS)[number];
 
 type HeroProps = {
   categories?: string[];
   categoryImages?: Record<string, string>;
   packages?: TravelPackage[];
   onSelectCategory?: (category: string) => void;
-  onVariantChange?: (variant: HeroVariant) => void;
 };
 
 type CategoryChapter = {
@@ -37,7 +31,6 @@ type CategoryChapter = {
   category: string;
 };
 
-const STORAGE_KEY = "jumbo-hero-variant";
 
 const CATEGORY_VISUALS: Record<string, Omit<CategoryChapter, "id" | "category" | "title">> = {
   "winter escapes": {
@@ -139,179 +132,6 @@ function buildCategoryChapters(
       category: categoryName,
     };
   });
-}
-
-export function readInitialVariant(): HeroVariant {
-  if (typeof window === "undefined") return "9";
-  const param = new URLSearchParams(window.location.search).get("hero");
-  const requested = HERO_VARIANTS.find((id) => id === param);
-  if (requested) return requested;
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    return HERO_VARIANTS.find((id) => id === saved) ?? "9";
-  } catch {
-    // Ignore restricted storage contexts.
-  }
-  return "9";
-}
-
-function ExplorerHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory }: HeroProps) {
-  const slides = useMemo(() => {
-    const categoryChapters = buildCategoryChapters(categories, packages, categoryImages);
-    return categoryChapters.map((chapter) => ({
-      id: chapter.id,
-      kicker: "Explore",
-      title: chapter.title,
-      region: chapter.subtitle,
-      description: chapter.description,
-      image: chapter.backdrop,
-      mobileImage: chapter.thumb,
-      cardLabel: chapter.title,
-      category: chapter.category,
-      cta: `Explore ${chapter.title.toLowerCase()}`,
-    }));
-  }, [categories, categoryImages, packages]);
-
-  const morphSlides = useMemo<MorphSlide[]>(
-    () =>
-      slides.map((slide) => ({
-        id: slide.id,
-        image: slide.image,
-        position: [0.5, 0.45],
-      })),
-    [slides],
-  );
-
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    setActiveIndex((current) => (current >= slides.length ? 0 : current));
-  }, [slides.length]);
-
-  useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % slides.length);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, [paused, activeIndex, slides.length]);
-
-  const active = slides[activeIndex] ?? slides[0];
-  const visibleOffsets = slides.length >= 3 ? [0, 1, 2] : slides.map((_, idx) => idx);
-
-  const moveBy = (delta: number) => {
-    setActiveIndex((current) => (current + delta + slides.length) % slides.length);
-  };
-
-  return (
-    <section
-      className="hero hero-explorer"
-      id="top"
-      aria-labelledby="hero-title"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
-      <MorphBackdrop
-        className="hero-explorer__backdrops"
-        slides={morphSlides}
-        activeIndex={activeIndex}
-      />
-
-      <div className="hero-explorer__stage">
-        <div className="hero-explorer__copy">
-          <div key={active.id} className="hero-explorer__copy-inner">
-            <p className="hero-explorer__kicker">{active.kicker}</p>
-            <h1 id="hero-title">{active.title}</h1>
-            <p className="hero-explorer__lead">{active.description}</p>
-            <div className="hero-explorer__actions">
-              <a
-                className="hero-explorer__cta"
-                href="#holidays"
-                onClick={(event) => {
-                  if (onSelectCategory) {
-                    event.preventDefault();
-                    onSelectCategory(active.category);
-                  }
-                }}
-              >
-                <span>{active.cta}</span>
-                <Arrow direction="right" />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-explorer__deck">
-          <div className="hero-explorer__controls">
-            <button
-              className="hero-explorer__nav-btn"
-              type="button"
-              aria-label="Previous destination"
-              onClick={() => moveBy(-1)}
-            >
-              <Arrow direction="left" />
-            </button>
-            <button
-              className="hero-explorer__nav-btn"
-              type="button"
-              aria-label="Next destination"
-              onClick={() => moveBy(1)}
-            >
-              <Arrow direction="right" />
-            </button>
-            <span className="hero-explorer__counter" aria-live="polite">
-              {String(activeIndex + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
-            </span>
-          </div>
-
-          <div className="hero-explorer__cards">
-            {visibleOffsets.map((offset) => {
-              const index = (activeIndex + offset) % slides.length;
-              const slide = slides[index];
-              const featured = offset === 0;
-              return (
-                <button
-                  key={`${slide.id}-${offset}`}
-                  type="button"
-                  className={`hero-explorer__card${featured ? " is-featured" : ""}`}
-                  aria-pressed={featured}
-                  aria-label={`Preview ${slide.title}`}
-                  onClick={() => setActiveIndex(index)}
-                >
-                  <img src={slide.mobileImage} alt="" />
-                  <span className="hero-explorer__card-scrim" aria-hidden="true" />
-                  <span className="hero-explorer__card-label">
-                    {slide.cardLabel}
-                    <small>{slide.region}</small>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="hero-explorer__socials" aria-label="Jumbo Travel channels">
-          {SOCIAL_LINKS.map((item) => (
-            <a
-              key={item.name}
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={item.name}
-            >
-              <SocialIcon network={item.icon} />
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
 }
 
 function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSelectCategory, eight = false, nine = false }: HeroProps & { eight?: boolean; nine?: boolean }) {
@@ -557,7 +377,9 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
               {eight ? "Discover a holiday shaped around the way you want to travel." : "Travel through sunlit coastlines, mountain peaks, and tailored stays shaped around you in Kuwait."}
             </p>
 
-            <a className="hero-cascade__glass-actions" href="#holidays" onClick={handleExplore}>
+            <a className="hero-cascade__glass-actions" href="#holidays" onClick={event => {
+              if (onSelectCategory) { event.preventDefault(); onSelectCategory("All"); }
+            }}>
               <span className="hero-cascade__pill-btn">{eight ? "View holidays" : "Book now"}</span>
               <span className="hero-cascade__circle-btn" aria-hidden="true">
                 <Arrow />
@@ -620,77 +442,6 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
   );
 }
 
-export function Hero({ categories = [], categoryImages = {}, packages = [], onSelectCategory, onVariantChange }: HeroProps) {
-  const [variant, setVariant] = useState<HeroVariant>(readInitialVariant);
-  const switcherRef = useRef<HTMLDivElement>(null);
-  const switcherBehavior = useRef<ScrollBehavior>("auto");
-
-  useEffect(() => {
-    const switcher = switcherRef.current;
-    const activeButton = switcher?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
-    if (!switcher || !activeButton || !activeButton.offsetWidth || switcher.scrollWidth <= switcher.clientWidth) return;
-
-    const switcherBounds = switcher.getBoundingClientRect();
-    const buttonBounds = activeButton.getBoundingClientRect();
-    const left = buttonBounds.left - switcherBounds.left;
-    const right = buttonBounds.right - switcherBounds.right;
-    const delta = left < 0 ? left : Math.max(0, right);
-    if (delta) switcher.scrollTo({ left: switcher.scrollLeft + delta, behavior: switcherBehavior.current });
-  }, [variant]);
-
-  useEffect(() => {
-    onVariantChange?.(variant);
-  }, [onVariantChange, variant]);
-
-  function chooseVariant(next: HeroVariant, pointer = false) {
-    switcherBehavior.current = pointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
-    setVariant(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore restricted storage contexts.
-    }
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set("hero", next);
-      window.history.replaceState(window.history.state, "", url);
-    } catch {
-      // Ignore restricted history contexts.
-    }
-  }
-
-  return (
-    <>
-      {variant === "2" ? (
-        <ExplorerHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} />
-      ) : (
-        <CascadeHero categories={categories} categoryImages={categoryImages} packages={packages} onSelectCategory={onSelectCategory} eight nine />
-      )}
-
-      <div ref={switcherRef} className="hero-switcher" role="group" aria-label="Hero style selector">
-        {HERO_VARIANTS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className="hero-switcher__btn"
-            aria-pressed={variant === id}
-            onClick={(event) => chooseVariant(id, event.detail > 0)}
-          >
-            Design {id}
-          </button>
-        ))}
-        <select
-          className="hero-switcher__select"
-          aria-label="Hero design"
-          value={variant}
-          onChange={(event) => {
-            const next = HERO_VARIANTS.find((id) => id === event.target.value);
-            if (next) chooseVariant(next);
-          }}
-        >
-          {HERO_VARIANTS.map((id) => <option key={id} value={id}>Design {id}</option>)}
-        </select>
-      </div>
-    </>
-  );
+export function Hero(props: HeroProps) {
+  return <CascadeHero {...props} eight nine />;
 }

@@ -66,13 +66,13 @@ export function ContentPreview({ item, locked, uploading, errors, onChange, onUp
     <aside className="live-preview" aria-label="Live content preview">
       <div className="live-preview-heading">
         <div>
-          <strong>Live website preview</strong>
+          <strong>Website preview</strong>
           <span>
             {packageItem
               ? previewTab === "card"
                 ? "Matches homepage carousel · click card to edit directly"
                 : "Matches customer enquiry modal"
-              : "Matches “Jumbo, in motion” story card"}
+              : "Matches “Stories” story card"}
           </span>
         </div>
 

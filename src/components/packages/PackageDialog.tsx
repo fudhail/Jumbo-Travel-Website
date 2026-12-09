@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useConfirmation } from "../ui/useConfirmation";
 import { CloseIcon } from "../ui/Icon";
 import type { TravelPackage } from "../../types/travel";
+import "../../styles/enquiry-dialog.css";
 import { EnquiryForm } from "./EnquiryForm";
 
 export function PackageDialog({
@@ -132,7 +133,7 @@ export function PackageDialog({
             onPointerUp={endSheetDrag}
             onPointerCancel={endSheetDrag}
           >
-            <span className="dialog-mobile-label">PACKAGE ENQUIRY</span>
+            <span className="dialog-mobile-label">Your enquiry</span>
             <button
               type="button"
               className="sheet-grabber-btn"

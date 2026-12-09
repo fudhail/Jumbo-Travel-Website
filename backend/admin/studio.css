@@ -3948,3 +3948,10 @@ body { margin: 0; }
     border-top: 1px solid var(--line);
   }
 }
+
+@media(max-width:640px) {
+ .staff-app .content { padding-bottom:96px; }
+ .staff-app .staff-add-action { position:fixed; right:16px; bottom:max(16px,env(safe-area-inset-bottom)); z-index:35; width:auto; min-width:0; min-height:52px; padding:14px 20px; border-radius:999px; box-shadow:0 8px 24px rgb(14 29 72 / .2); }
+ .staff-app :is(input,textarea,select) { font-size:16px; }
+ .staff-app :is(.icon-btn,.order-controls button,.view-toggle button) { min-width:44px; min-height:44px; }
+}

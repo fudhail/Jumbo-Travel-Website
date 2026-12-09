@@ -8,23 +8,23 @@ import { categories as categoryOrder } from "../data/packages";
 import { PackageDialog } from "../components/packages/PackageDialog";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
-import { Hero, readInitialVariant, type HeroVariant } from "../components/sections/Hero";
+import { Hero } from "../components/sections/Hero";
 import { SitePreloader } from "../components/ui/SitePreloader";
 import { LOGO, WHITE_LOGO } from "../config/site";
 import { categoryHeroImage } from "../utils/categoryHeroSelection";
 import { designSevenPhoto } from "../utils/categoryHeroSelection";
-import { DesignEight } from "../components/design8/DesignEight";
-import { PackagesSection } from "../components/sections/PackagesSection";
-import { DestinationsSection } from "../components/sections/DestinationsSection";
-import { VideoSection } from "../components/sections/VideoSection";
-import { ExperiencesSection } from "../components/sections/ExperiencesSection";
-import { CruiseSpotlight } from "../components/sections/CruiseSpotlight";
-import { AboutSection } from "../components/sections/AboutSection";
-import { FaqSection } from "../components/sections/FaqSection";
-import { ContactSection } from "../components/sections/ContactSection";
+import { DesignNine } from "../components/design9/DesignNine";
 
 export default function App() {
-  const [heroVariant, setHeroVariant] = useState<HeroVariant>(readInitialVariant);
+  useEffect(() => {
+    // Old bookmarks and saved prototype choices now resolve to the sole homepage.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("hero")) {
+      url.searchParams.delete("hero");
+      window.history.replaceState(window.history.state, "", url);
+    }
+    try { window.localStorage.removeItem("jumbo-hero-variant"); } catch { /* Restricted storage. */ }
+  }, []);
   const [inputModality, setInputModality] = useState<"pointer" | "keyboard">("pointer");
   const [packages, setPackages] = useState<TravelPackage[]>([]);
   const [destinations, setDestinations] = useState<TravelDestination[]>([]);
@@ -84,6 +84,7 @@ export default function App() {
       .then(({ reels, mode }) => {
         setInstagramVideos(reels);
         setVideoFeedMode(mode);
+        setInstagramLoadError(false);
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -140,11 +141,6 @@ export default function App() {
     "All",
     ...configuredCategories,
   ];
-  const filtered =
-    category === "All"
-      ? packages
-      : packages.filter((item) => item.category === category);
-
   function selectCategoryFromHero(targetCategory: string) {
     setCategory(targetCategory);
     const section = document.getElementById("holidays");
@@ -157,7 +153,7 @@ export default function App() {
   return (
     <>
     {!startupReady && <SitePreloader />}
-    <div inert={!startupReady} aria-busy={!startupReady} className={`jumbo-app${heroVariant === "9" ? " design-eight design-nine" : ""}`} data-input-modality={inputModality}
+    <div inert={!startupReady} aria-busy={!startupReady} className="jumbo-app design-eight design-nine" data-input-modality={inputModality}
       onPointerDownCapture={() => setInputModality("pointer")}
       onKeyDownCapture={event => {
         if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) {
@@ -165,7 +161,7 @@ export default function App() {
         }
       }}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Header design={heroVariant} />
+      <Header />
       <main id="main" tabIndex={-1}>
         {collection ? <HolidayCollection experience={collection} categories={configuredCategories} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero
@@ -173,37 +169,17 @@ export default function App() {
           categoryImages={categoryImages}
           packages={packages}
           onSelectCategory={selectCategoryFromHero}
-          onVariantChange={setHeroVariant}
         />
-        {heroVariant === "9" ? <DesignEight
-          useDesign6Packages={heroVariant === "9"}
+        <DesignNine
           packages={packages} destinations={destinations} films={displayedVideos}
           categories={packageCategories} category={category} setCategory={setCategory}
           onSelect={setSelected} loading={contentLoading} loadError={loadError}
           instagramLoadError={instagramLoadError}
-        /> : <>
-        <PackagesSection
-          category={category}
-          setCategory={setCategory}
-          filtered={filtered}
-          onSelect={setSelected}
-          loadError={loadError}
-          loading={contentLoading}
-          categories={packageCategories}
         />
-        <DestinationsSection destinations={destinations} packages={packages} loading={contentLoading} loadError={loadError} onSelect={setSelected} />
-        <VideoSection films={displayedVideos} loading={contentLoading} loadError={loadError}
-          instagramLoadError={instagramLoadError} />
-        <ExperiencesSection />
-        <CruiseSpotlight />
-        <AboutSection />
-        <FaqSection />
-        <ContactSection />
-        </>}
         </>}
       </main>
-      <Footer hideExperiences={heroVariant === "9"} />
-      <PackageDialog item={selected && heroVariant === "9" ? { ...selected, image: designSevenPhoto(selected.image) } : selected} onClose={() => setSelected(null)} />
+      <Footer />
+      <PackageDialog item={selected ? { ...selected, image: designSevenPhoto(selected.image) } : selected} onClose={() => setSelected(null)} />
     </div>
     </>
   );

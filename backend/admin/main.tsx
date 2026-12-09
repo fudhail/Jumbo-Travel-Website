@@ -56,7 +56,7 @@ type Entry = { id: string; draft: Content; status: 'draft' | 'published' | 'modi
 type Library = Record<Kind, Entry[]>;
 
 const empty: Library = { packages: [], videos: [] };
-const labels: Record<Kind, string> = { packages: 'Packages', videos: 'Videos & stories' };
+const labels: Record<Kind, string> = { packages: 'Holidays', videos: 'Stories' };
 const DEFAULT_CATEGORIES = ['Winter escapes', 'Family', 'Beach', 'City breaks', 'Cruises'];
 const VIDEO_FEED_OPTIONS: ReadonlyArray<{ value: VideoFeedMode; label: string; description: string }> = [
   { value: 'api', label: 'Instagram API', description: 'Latest reels from Jumbo Travel' },
@@ -247,7 +247,7 @@ function App() {
       }
       setVideoFeedMode(saved.mode);
       setApiConfigured(saved.apiConfigured);
-      setNotice('Public video source saved.');
+      setNotice('Website story source saved.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save the video source.');
     } finally {
@@ -853,7 +853,7 @@ function App() {
         <div className="side-bottom">
           <div className="side-tip">
             <strong>Private drafts</strong>
-            <p>Saves stay private here until you publish to the live site.</p>
+            <p>Holiday and story drafts stay private until published. Category and story-source settings apply when saved.</p>
           </div>
           <a href="/" target="_blank" rel="noreferrer" className="side-link" aria-label="View live site" title="View live site">
             <GlobeIcon />
@@ -929,10 +929,10 @@ function App() {
               <p>
                 {kind === 'packages'
                   ? 'Create, arrange, and publish the holiday packages shown on your homepage.'
-                  : 'Choose Instagram reels, staff uploads, or both for the Film section.'}
+                  : 'Choose Instagram reels, staff uploads, or both for the Stories section.'}
               </p>
             </div>
-            <button className="primary add-cta" disabled={locked} onClick={() => select(null)}>
+            <button className="primary add-cta staff-add-action" disabled={locked} onClick={() => select(null)}>
               <PlusIcon />
               <span>Add {kind === 'packages' ? 'package' : 'story'}</span>
             </button>
@@ -955,13 +955,13 @@ function App() {
             <section className="video-feed-setting library" aria-labelledby="video-feed-heading">
               <div className="library-head">
                 <div>
-                  <h2 id="video-feed-heading">Public video source</h2>
-                  <p>Choose what appears in the Film section on your website.</p>
+                  <h2 id="video-feed-heading">Website story source</h2>
+                  <p>Choose what appears in the Stories section. This setting applies immediately.</p>
                 </div>
               </div>
               <fieldset className="content-source video-feed-options" disabled={savingVideoFeedMode}>
                 <legend className="sr-only">Choose the public video source</legend>
-                <div className="source-options" role="group" aria-label="Public video source">
+                <div className="source-options" role="group" aria-label="Website story source">
                   {VIDEO_FEED_OPTIONS.map(({ value, label, description }) => (
                     <button
                       type="button"
@@ -1477,7 +1477,7 @@ function App() {
               onClick={() => setMobileTab('preview')}
             >
               <EyeIcon />
-              <span>Live preview</span>
+              <span>Website preview</span>
             </button>
           </div>
 
@@ -1567,7 +1567,7 @@ function App() {
                 Close
               </button>
               <span className="footer-status">
-                {dirty ? 'Unsaved edits · Ctrl+S to save draft' : alreadyLive ? 'Up to date on live website' : 'Ready to publish'}
+                {dirty ? 'Unsaved edits · Ctrl+S to save draft' : alreadyLive ? 'Up to date on live website' : current?.status === 'modified' ? 'Saved changes are not live yet' : current ? 'Draft saved privately' : 'New draft ? not saved'}
               </span>
             </div>
             <div className="save-actions">

@@ -20,10 +20,10 @@ export const ADDRESS = [
 export const BRANCHES = ["Also at The Avenues, Al Rai", "and Faiza Center, Khaitan."];
 export const NAVIGATION = [
   ["Holidays", "#holidays"],
-  ["Destinations", "#destinations"],
-  ["Films", "#films"],
-  ["Experiences", "#experiences"],
-  ["About", "#about"],
+  ["Plan a trip", "#destinations"],
+  ["Stories", "#stories"],
+  ["How it works", "#about"],
+  ["Contact", "#contact"],
 ] as const;
 
 // Public profiles linked by Jumbo Travel's official social directory.

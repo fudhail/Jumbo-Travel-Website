@@ -1,0 +1,71 @@
+/* Keep the dialog's rounded shell fixed; scroll only its content panes. */
+.jumbo-app .enquiry-dialog {
+  width:min(1120px,calc(100vw - 40px));
+  max-width:1120px;
+  height:min(800px,calc(100dvh - 40px));
+  max-height:calc(100dvh - 40px);
+  margin:auto;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  border-radius:24px;
+  background:#fff;
+  color:#0a1936;
+}
+.jumbo-app .enquiry-dialog[open] { display:grid; grid-template-rows:48px minmax(0,1fr); }
+.jumbo-app .enquiry-dialog .dialog-close-bar {
+  position:relative; top:auto; height:48px; min-height:48px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:4px 12px 4px 24px; background:#fff;
+  border-bottom:1px solid #d5e0e8; pointer-events:auto;
+}
+.jumbo-app .enquiry-dialog .dialog-mobile-label { display:block; color:#586b7e; font-size:13px; font-weight:500; letter-spacing:0; }
+.jumbo-app .enquiry-dialog .close-button { width:40px; height:40px; min-width:40px; min-height:40px; box-shadow:none; }
+.jumbo-app .enquiry-dialog .enquiry-layout { min-height:0; height:100%; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:stretch; }
+.jumbo-app .enquiry-dialog .enquiry-summary { overflow-y:auto; overscroll-behavior:contain; background:#f0f3f5; }
+.jumbo-app .enquiry-dialog .summary-top>img { height:clamp(140px,23dvh,210px); }
+.jumbo-app .enquiry-dialog .summary-header { padding:20px 24px 0; }
+.jumbo-app .enquiry-dialog .summary-header h2 { margin:0 0 10px; font-size:clamp(22px,2.2vw,30px); font-weight:600; letter-spacing:-.03em; line-height:1.2; }
+.jumbo-app .enquiry-dialog .summary-content { padding:8px 24px 24px; }
+.jumbo-app .enquiry-dialog .summary-content :is(p,li) { line-height:1.65; }
+.jumbo-app .enquiry-dialog .enquiry-panel { display:flex; flex-direction:column; min-height:0; padding:20px 24px; overflow:hidden; }
+.jumbo-app .enquiry-dialog .enquiry-panel h3 { flex:none; margin:0 0 8px; font-size:clamp(23px,2.3vw,29px); line-height:1.2; }
+.jumbo-app .enquiry-dialog .enquiry-panel>.muted { flex:none; margin:0 0 14px; line-height:1.5; }
+.jumbo-app .enquiry-dialog .enquiry-form { display:flex; flex-direction:column; flex:1; min-height:0; gap:0; }
+.jumbo-app .enquiry-dialog .enquiry-form>.field:first-child { display:none; }
+.jumbo-app .enquiry-dialog .enquiry-form>fieldset { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding-right:4px !important; }
+.jumbo-app .enquiry-dialog .form-grid { gap:12px; margin-top:0; }
+.jumbo-app .enquiry-dialog .field { gap:6px; }
+.jumbo-app .enquiry-dialog .field input { min-height:44px; padding:9px 11px; }
+.jumbo-app .enquiry-dialog .field textarea { min-height:72px; height:76px; max-height:160px; padding:10px 11px; }
+.jumbo-app .enquiry-dialog .email-note { flex:none; margin:12px 0; font-size:11px; line-height:1.55; }
+.jumbo-app .enquiry-dialog .form-actions { flex:none; display:flex; flex-wrap:wrap; gap:8px; padding-top:12px; border-top:1px solid #d5e0e8; background:#fff; }
+.jumbo-app .enquiry-dialog .form-actions .button { min-height:44px; padding:11px 14px; font-size:12px; }
+.jumbo-app .enquiry-dialog .copy-button { min-height:32px; }
+.jumbo-app .enquiry-dialog .form-status { flex:none; max-height:72px; overflow:auto; margin:8px 0 0; line-height:1.5; }
+@media(min-width:701px) {
+ .jumbo-app .enquiry-dialog .form-grid>.field.full:first-child,
+ .jumbo-app .enquiry-dialog .form-grid>.field:has(input[type="date"]) { grid-column:auto; }
+}
+@media(max-width:700px) {
+ .jumbo-app .enquiry-dialog { inset:auto 0 0; width:calc(100vw - 16px); max-width:none; height:90dvh; max-height:calc(100dvh - 16px); margin:auto auto 8px; border-radius:22px; }
+ .jumbo-app .enquiry-dialog.is-expanded { height:calc(100dvh - 16px); }
+ .jumbo-app .enquiry-dialog .dialog-close-bar { display:grid; grid-template-columns:1fr auto 1fr; padding:4px 12px; }
+ .jumbo-app .enquiry-dialog .sheet-grabber-btn { display:grid; min-height:40px; }
+ .jumbo-app .enquiry-dialog .enquiry-layout { display:flex; flex-direction:column; }
+ .jumbo-app .enquiry-dialog .enquiry-summary { flex:none; max-height:30%; padding:12px 16px; }
+ .jumbo-app .enquiry-dialog .summary-top { grid-template-columns:64px minmax(0,1fr); gap:12px; }
+ .jumbo-app .enquiry-dialog .summary-top>img { width:64px; height:64px; border-radius:12px; }
+ .jumbo-app .enquiry-dialog .summary-header { padding:0; }
+ .jumbo-app .enquiry-dialog .summary-header h2 { font-size:18px; margin:0 0 4px; }
+ .jumbo-app .enquiry-dialog .summary-meta { font-size:11px; margin-bottom:3px; }
+ .jumbo-app .enquiry-dialog .summary-price { font-size:12px; }
+ .jumbo-app .enquiry-dialog .summary-content { padding:0; }
+ .jumbo-app .enquiry-dialog .enquiry-panel { flex:1; padding:16px; }
+ .jumbo-app .enquiry-dialog .enquiry-panel h3 { font-size:22px; }
+ .jumbo-app .enquiry-dialog .enquiry-panel>.muted { font-size:12px; margin-bottom:10px; }
+ .jumbo-app .enquiry-dialog .form-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+ .jumbo-app .enquiry-dialog .form-actions .button { width:100%; padding:10px 8px; font-size:11px; }
+ .jumbo-app .enquiry-dialog .copy-button { grid-column:1/-1; }
+ .jumbo-app .enquiry-dialog .email-note { font-size:10px; margin:8px 0; }
+}

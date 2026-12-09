@@ -24,7 +24,7 @@ export function VideoFields({ film, locked, onSource, field }: Props) {
     <>
       <section className="form-section" aria-labelledby="story-source-heading">
         <h3 id="story-source-heading">Story format</h3>
-        <p>Choose how this story is presented in the “Jumbo, in motion” section.</p>
+        <p>Choose how this story is presented in the “Stories” section.</p>
         <fieldset className="content-source" disabled={locked}>
           <legend className="sr-only">Choose a story type</legend>
           <div className="source-options">

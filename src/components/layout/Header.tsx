@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, WHATSAPP, WHITE_LOGO } from "../../config/site";
 import { CloseIcon, MenuIcon, PhoneIcon, SocialIcon } from "../ui/Icon";
 
-export function Header({ design }: { design?: string }) {
+export function Header() {
   const homePrefix = window.location.pathname === "/" ? "" : "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -57,7 +57,7 @@ export function Header({ design }: { design?: string }) {
       mutations.disconnect();
       observer.disconnect();
     };
-  }, [design]);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -83,7 +83,7 @@ export function Header({ design }: { design?: string }) {
       <div className="header-reserve" aria-hidden="true" />
       <header
         ref={headerRef}
-        className={`site-header${design === "8" ? " design-eight" : ""}${scrolled ? " is-scrolled" : ""}`}
+        className={`site-header${scrolled ? " is-scrolled" : ""}`}
         onKeyDown={(event) => {
           if (menuOpen && event.key === "Escape") {
             setMenuOpen(false);
@@ -108,7 +108,7 @@ export function Header({ design }: { design?: string }) {
             className={menuOpen ? "navigation open" : "navigation"}
             aria-label="Main navigation"
           >
-            {NAVIGATION.filter(([, href]) => !(design === "9" && href === "#experiences")).map(([label, href]) => {
+            {NAVIGATION.map(([label, href]) => {
               const id = href.slice(1);
               const isActive = activeId === id;
               return (
@@ -146,9 +146,9 @@ export function Header({ design }: { design?: string }) {
             </div>
           </nav>
 
-          <a className="header-phone" href={design === "7" || design === "8" ? `${homePrefix}#contact` : `tel:${PHONE}`} aria-label={design === "7" || design === "8" ? "Plan a trip" : `Call Jumbo Travel on ${PHONE_DISPLAY}`}>
-            {design !== "7" && design !== "8" && <PhoneIcon />}
-            <span>{design === "7" || design === "8" ? "Plan a trip" : PHONE_DISPLAY}</span>
+          <a className="header-phone" href={`tel:${PHONE}`} aria-label={`Call Jumbo Travel on ${PHONE_DISPLAY}`}>
+            <PhoneIcon />
+            <span>{PHONE_DISPLAY}</span>
           </a>
 
           <button

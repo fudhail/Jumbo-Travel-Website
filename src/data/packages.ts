@@ -178,6 +178,22 @@ export const seedPackages: TravelPackage[] = [
     variants: "Extend the stay for more museums, markets or day trips.",
     context: "This is an example itinerary, not a live offer. Ask our team to confirm options and current pricing.",
   },
+  ...[
+    { id:"maldives-sample", title:"Maldives Island Stay", destination:"Maldives", category:"Beach", image:images.maldives },
+    { id:"switzerland-sample", title:"Swiss Alps Escape", destination:"Switzerland", category:"Winter escapes", image:images.switzerland },
+    { id:"bali-sample", title:"Bali Coast & Culture", destination:"Indonesia", category:"Beach", image:images.bali },
+    { id:"kyoto-sample", title:"Kyoto Gardens & Neighbourhoods", destination:"Japan", category:"City breaks", image:"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=85" },
+    { id:"amalfi-sample", title:"Amalfi Coast Getaway", destination:"Italy", category:"Beach", image:"https://images.unsplash.com/photo-1530476219733-88085e45aa2c?auto=format&fit=crop&w=1800&q=85" },
+  ].map(item => ({
+    ...item,
+    duration:"Tailored to your dates",
+    badge:"Sample itinerary",
+    price:"Ask for a tailored quote",
+    description:`An example ${item.destination} itinerary for inspiration. Tell our team your dates and interests to explore suitable stays and activities.`,
+    inclusions:["Suggested itinerary", "Flexible travel dates", "Tailored quote on request"],
+    variants:"Ask our team to adapt the route and length of stay.",
+    context:"This is an example itinerary, not a live offer. Our team will confirm availability, inclusions and current pricing before you book.",
+  })),
 ];
 
 export const categories = [

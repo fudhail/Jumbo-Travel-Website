@@ -79,35 +79,58 @@ export function createInstagramReelsLoader({
   let cachedReels = [];
   let cacheUntil = 0;
   let hasCache = false;
+  let inFlight = null;
+  let retryAt = 0;
 
   return async function loadInstagramReels() {
     if (!apiKey) return [];
     if (hasCache && now() < cacheUntil) return cachedReels;
-
-    const endpoint = new URL("https://api.instagapi.com/api/user/reels");
-    endpoint.searchParams.set("username_or_id", username);
-    endpoint.searchParams.set("count", "6");
-
-    try {
-      const response = await fetchImpl(endpoint, {
-        headers: { Accept: "application/json", "X-Api-Key": apiKey },
-        signal: AbortSignal.timeout(20000),
+    if (now() < retryAt) {
+      if (hasCache) return cachedReels;
+      throw Object.assign(new Error("Instagram reels are cooling down after an upstream failure."), {
+        suppressLog: true,
+        retryAfterSeconds: Math.max(1, Math.ceil((retryAt - now()) / 1000)),
       });
-      if (!response.ok) throw new Error(`InstaGapi returned HTTP ${response.status}.`);
+    }
+    if (inFlight) return inFlight;
 
-      const records = extractReels(await response.json());
-      if (!records) throw new Error("InstaGapi returned an unsupported reels response.");
-
-      cachedReels = normalizeReels(records).slice(0, 6);
-      hasCache = true;
-      cacheUntil = now() + ttlMs;
-      return cachedReels;
-    } catch (error) {
-      if (hasCache) {
+    inFlight = (async () => {
+      const endpoint = new URL("https://api.instagapi.com/api/user/reels");
+      endpoint.searchParams.set("username_or_id", username);
+      endpoint.searchParams.set("count", "6");
+      let cooldownMs = 60 * 1000;
+      try {
+        const response = await fetchImpl(endpoint, {
+          headers: { Accept: "application/json", "X-Api-Key": apiKey },
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!response.ok) {
+          if (response.status === 429) {
+            const header = response.headers?.get("retry-after");
+            const seconds = header && /^\d+(?:\.\d+)?$/.test(header.trim()) ? Number(header) : NaN;
+            const retryDelay = Number.isFinite(seconds) ? seconds * 1000 : header ? Date.parse(header) - now() : 0;
+            cooldownMs = Math.max(cacheDurationMs, Number.isFinite(retryDelay) ? retryDelay : 0);
+          }
+          throw new Error(`InstaGapi returned HTTP ${response.status}.`);
+        }
+        const records = extractReels(await response.json());
+        if (!records) throw new Error("InstaGapi returned an unsupported reels response.");
+        cachedReels = normalizeReels(records).slice(0, 6);
+        hasCache = true;
+        retryAt = 0;
         cacheUntil = now() + ttlMs;
         return cachedReels;
+      } catch (error) {
+        retryAt = now() + cooldownMs;
+        if (hasCache) return cachedReels;
+        if (error instanceof Error) error.retryAfterSeconds = Math.ceil(cooldownMs / 1000);
+        throw error;
       }
-      throw error;
+    })();
+    try {
+      return await inFlight;
+    } finally {
+      inFlight = null;
     }
   };
 }

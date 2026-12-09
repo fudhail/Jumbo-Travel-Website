@@ -44,14 +44,14 @@ export const destinations = [
   {
     id: "cruise-destination",
     packageId: "cruise",
-    name: "Mediterranean Sea",
-    country: "Europe",
+    name: "Singapore Cruises",
+    country: "Singapore",
     image: images.cruise,
-    description: "Sunlit harbours and coastal cities in one voyage.",
+    description: "Explore cruise options departing from Singapore.",
   },
   {
     id: "maldives-destination",
-    packageId: "sri-lanka-highlights-sample",
+    packageId: "maldives-sample",
     name: "Indian Ocean",
     country: "Maldives",
     image: images.maldives,
@@ -59,7 +59,7 @@ export const destinations = [
   },
   {
     id: "switzerland-destination",
-    packageId: "paris-family-sample",
+    packageId: "switzerland-sample",
     name: "Swiss Alps",
     country: "Switzerland",
     image: images.switzerland,
@@ -67,7 +67,7 @@ export const destinations = [
   },
   {
     id: "bali-destination",
-    packageId: "singapore-family-sample",
+    packageId: "bali-sample",
     name: "Ubud & Coast",
     country: "Indonesia",
     image: images.bali,
@@ -83,7 +83,7 @@ export const destinations = [
   },
   {
     id: "kyoto-destination",
-    packageId: "georgia-spring-sample",
+    packageId: "kyoto-sample",
     name: "Kyoto Gardens",
     country: "Japan",
     image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80",
@@ -91,10 +91,10 @@ export const destinations = [
   },
   {
     id: "amalfi-destination",
-    packageId: "istanbul-weekend-sample",
+    packageId: "amalfi-sample",
     name: "Amalfi Coast",
     country: "Italy",
-    image: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1530476219733-88085e45aa2c?auto=format&fit=crop&w=1200&q=80",
     description: "Sunlit lemon terraces and coastal cliffside drives.",
   },
 ];

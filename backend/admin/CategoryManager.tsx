@@ -153,7 +153,7 @@ export function CategoryManager({
         <div>
           <div className="eyebrow"><span />HOMEPAGE CONTENT</div>
           <h1>Categories &amp; imagery</h1>
-          <p>Set the holiday filters and photos used in the homepage hero.</p>
+          <p>Manage homepage filters and hero photos. Saving updates the live website immediately.</p>
         </div>
         <div className="category-manager-actions">
           {dirty && (
@@ -171,7 +171,7 @@ export function CategoryManager({
             </button>
           )}
           <button type="button" className="primary add-cta" disabled={saving || uploadingIndex !== null || !dirty} onClick={() => void save()}>
-            <span>{saving ? 'Saving...' : 'Save categories'}</span>
+            <span>{saving ? 'Saving...' : 'Save to website'}</span>
           </button>
         </div>
       </div>

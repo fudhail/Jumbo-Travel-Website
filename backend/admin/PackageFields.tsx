@@ -23,7 +23,7 @@ export function PackageFields({ field, categories }: Props) {
           {field("price", "Starting price", { placeholder: "e.g. From KWD 110 per person" })}
           {field("badge", "Card badge", { placeholder: "Defaults to holiday type" })}
           {field("category", "Holiday type", { required: true, choices: categories, placeholder: "Choose a type above or enter a custom one" })}
-          {field("image", "Cover image", { media: "image", required: true })}
+          {field("image", "Cover image", { media: "image", required: true, hint: "Use a landscape photo of this destination (16:9 recommended)." })}
         </div>
       </section>
 
@@ -43,7 +43,7 @@ export function PackageFields({ field, categories }: Props) {
           {field("inclusions", "What is included", {
             tags: true,
             placeholder: "Add an inclusion (e.g. 4-star accommodation)",
-            hint: "First 2 items appear as chips on the website card; all items appear in the enquiry modal.",
+            hint: "First 2 items appear as chips on the website card; all items appear in the enquiry modal. Press Enter or Add to include each item.",
           })}
         </div>
       </section>

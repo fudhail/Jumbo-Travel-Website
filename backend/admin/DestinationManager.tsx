@@ -493,7 +493,7 @@ export function DestinationManager({
           <h1>Destinations</h1>
           <p>Create, arrange, and publish the destination cards shown on your homepage.</p>
         </div>
-        <button type="button" className="primary add-cta" disabled={locked} onClick={() => void openEditor(null)}>
+        <button type="button" className="primary add-cta staff-add-action" disabled={locked} onClick={() => void openEditor(null)}>
           <PlusIcon />
           <span>Add destination</span>
         </button>
@@ -1184,7 +1184,7 @@ export function DestinationManager({
                 Close
               </button>
               <span className="footer-status">
-                {dirty ? 'Unsaved edits · Ctrl+S to save draft' : alreadyLive ? 'Up to date on live website' : 'Ready to publish'}
+                {dirty ? 'Unsaved edits · Ctrl+S to save draft' : alreadyLive ? 'Up to date on live website' : current?.status === 'modified' ? 'Saved changes are not live yet' : current ? 'Draft saved privately' : 'New draft - not saved'}
               </span>
             </div>
             <div className="save-actions">

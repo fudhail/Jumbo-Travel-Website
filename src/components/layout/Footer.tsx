@@ -2,7 +2,7 @@ import { SocialIcon } from "../ui/Icon";
 import { ADDRESS, BRANCHES, EMAIL, HOURS, SOCIAL_LINKS, NAVIGATION, PHONE, PHONE_DISPLAY, WHITE_LOGO } from "../../config/site";
 import { Fragment } from "react";
 
-export function Footer({ hideExperiences = false }: { hideExperiences?: boolean }) {
+export function Footer() {
   return (
     <footer className="site-footer">
       <div className="shell">
@@ -22,9 +22,10 @@ export function Footer({ hideExperiences = false }: { hideExperiences?: boolean 
 
           <div>
             <h4>Explore</h4>
-            <a href="/#faq">Frequently asked questions</a>
-            {NAVIGATION.filter(([, href]) => !hideExperiences || href !== "#experiences").map(([label, href]) => (
-               <a key={href} href={`${window.location.pathname === "/" ? "" : "/"}${href}`}>{label}</a>
+            {NAVIGATION.map(([label, href]) => (
+               <Fragment key={href}><a href={`${window.location.pathname === "/" ? "" : "/"}${href}`}>{label}</a>
+                 {href === "#about" && <a href="/#faq">FAQs</a>}
+               </Fragment>
              ))}
           </div>
 

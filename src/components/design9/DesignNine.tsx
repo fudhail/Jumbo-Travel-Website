@@ -1,18 +1,15 @@
 import { useRef, useState } from "react";
-import { ADDRESS, BRANCHES, EMAIL, HOURS, LOGO, PHONE, PHONE_DISPLAY, SOCIAL_LINKS, WHATSAPP } from "../../config/site";
-import { experienceSlug } from "../../data/experiences";
-import { destinations as defaultDestinations } from "../../data/destinations";
+import { PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
 import type { TravelDestination, TravelFilm, TravelPackage } from "../../types/travel";
 import { designSevenPhoto } from "../../utils/categoryHeroSelection";
-import { questions } from "../sections/FaqSection";
+import { questions } from "../../data/faq";
 import { PackagesSection } from "../sections/PackagesSection";
 import { VideoSection } from "../sections/VideoSection";
 import { LoadingCards } from "../ui/LoadingCards";
 import { Arrow, SocialIcon } from "../ui/Icon";
-import "../../styles/design-eight.css";
+import "../../styles/design-nine.css";
 
 type Props = {
-  useDesign6Packages?: boolean;
   packages: TravelPackage[];
   destinations: TravelDestination[];
   films: TravelFilm[];
@@ -25,63 +22,17 @@ type Props = {
   instagramLoadError: boolean;
 };
 
-function PackageTile({ item, onSelect, featured = false }: {
-  item: TravelPackage;
-  onSelect: Props["onSelect"];
-  featured?: boolean;
-}) {
-  return (
-    <article className={featured ? "d8-package d8-package-featured" : "d8-package"}>
-      <img src={designSevenPhoto(item.image)} alt="" loading="eager" decoding="async" />
-      <div className="d8-package-copy">
-        <p className="d8-package-meta">{[item.destination, item.duration].filter(Boolean).join(" · ")}</p>
-        <h3>{item.title}</h3>
-        {item.badge.toLowerCase().includes("sample") && <p className="d8-package-meta">Sample itinerary</p>}
-        <p className="d8-package-price">{item.price || "Ask for a tailored quote"}</p>
-        <button type="button" className="d8-text-action" onClick={() => onSelect(item)} aria-label={`View details for ${item.title}`}>
-          View details <Arrow />
-        </button>
-      </div>
-    </article>
-  );
-}
-
-export function DesignEight({ useDesign6Packages = false, packages, destinations, films, categories, category, setCategory, onSelect, loading, loadError, instagramLoadError }: Props) {
-  const [holidayLimit, setHolidayLimit] = useState({ category: "", count: 5 });
+export function DesignNine({ packages, destinations, films, categories, category, setCategory, onSelect, loading, loadError, instagramLoadError }: Props) {
   const [activePlace, setActivePlace] = useState(2);
   const [destinationDrag, setDestinationDrag] = useState(0);
   const destinationTouch = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
   const suppressDestinationClick = useRef(false);
   const filtered = category === "All" ? packages : packages.filter(item => item.category === category);
-  const [featured, ...otherPackages] = filtered;
-  const count = holidayLimit.category === category ? holidayLimit.count : 5;
   const packagesById = new Map(packages.map(item => [item.id, item]));
-  const matchesPlace = (destination: TravelDestination, item: TravelPackage) => {
-    const place = `${destination.name} ${destination.country}`.toLowerCase();
-    const location = item.destination.toLowerCase();
-    const aliases: Record<string, string[]> = {
-      georgia: ["georgia", "caucasus"], "sri lanka": ["sri lanka"], france: ["france", "paris"],
-      greece: ["greece", "greek", "santorini"], singapore: ["singapore"],
-      "t?rkiye": ["t?rkiye", "turkey", "istanbul"], turkey: ["t?rkiye", "turkey", "istanbul"],
-    };
-    const names = aliases[location] ?? Object.entries(aliases).find(([name]) => location.includes(name))?.[1];
-    return !names || names.some(name => place.includes(name));
-  };
   const places = destinations.flatMap(destination => {
     const item = packagesById.get(destination.packageId);
-    return item && matchesPlace(destination, item) ? [{ destination, item }] : [];
+    return item ? [{ destination, item }] : [];
   });
-  if (places.length < 6) {
-    const seen = new Set(places.map(p => p.destination.id));
-    for (const fallback of defaultDestinations) {
-      if (seen.has(fallback.id)) continue;
-      const item = packagesById.get(fallback.packageId);
-      if (item && matchesPlace(fallback, item)) {
-        places.push({ destination: fallback, item });
-        seen.add(fallback.id);
-      }
-    }
-  }
   const safeActivePlace = places.length > 0 ? Math.min(activePlace, places.length - 1) : 0;
 
   const destinationsSection = (
@@ -242,66 +193,11 @@ export function DesignEight({ useDesign6Packages = false, packages, destinations
 
   return (
     <div className="d8-content">
-      {!useDesign6Packages && destinationsSection}
-
-      {useDesign6Packages ? (
-        <>
-          <PackagesSection
-            filtered={filtered}
-            category={category}
-            setCategory={setCategory}
-            onSelect={onSelect}
-            loadError={loadError}
-            loading={loading}
-            categories={categories}
-          />
-          {destinationsSection}
-        </>
-      ) : (
-      <section className="d8-section d8-holidays" id="holidays" aria-labelledby="d8-holidays-title" tabIndex={-1}>
-        <div className="d8-shell">
-          <header className="d8-heading">
-            <h2 id="d8-holidays-title"><strong>Holidays</strong> <span className="d8-light">to make your own</span></h2>
-            <p>Start with an itinerary and tell us how you’d like to spend your time away.</p>
-          </header>
-          <div className="d8-category" id="experiences">
-            <label htmlFor="d8-category">Travel style</label>
-            <select id="d8-category" value={category} onChange={event => {
-              setCategory(event.target.value);
-              setHolidayLimit({ category: event.target.value, count: 5 });
-            }}>
-              {categories.map(value => <option key={value} value={value}>{value === "All" ? "All holidays" : value}</option>)}
-            </select>
-            {category !== "All" && <a className="d8-text-action" href={`/holidays/${experienceSlug(category)}`}>Explore this collection <Arrow /></a>}
-          </div>
-          {loading ? <LoadingCards kind="packages" /> : loadError || !featured ? (
-            <div className="d8-status">
-              <p role="status">{loadError || "No holidays are listed in this style yet."}</p>
-              {!loadError && category !== "All"
-                ? <button className="d8-text-action" type="button" onClick={() => setCategory("All")}>See all holidays <Arrow /></button>
-                : <a className="d8-text-action" href="#contact">Plan with our team <Arrow /></a>}
-            </div>
-          ) : (
-            <>
-              <div className={otherPackages.length ? "d8-holiday-grid" : "d8-holiday-grid d8-holiday-grid-single"}>
-                <PackageTile item={featured} onSelect={onSelect} featured />
-                {otherPackages.length > 0 && <div className="d8-package-grid">
-                  {otherPackages.slice(0, 4).map(item => <PackageTile key={item.id} item={item} onSelect={onSelect} />)}
-                </div>}
-              </div>
-              {count > 5 && (
-                <div className="d8-package-grid d8-expanded-packages">
-                  {otherPackages.slice(4, count - 1).map(item => <PackageTile key={item.id} item={item} onSelect={onSelect} />)}
-                </div>
-              )}
-              {filtered.length > count && (
-                <button className="d8-outline d8-more" type="button" onClick={() => setHolidayLimit({ category, count: count + 4 })}>More holidays <Arrow /></button>
-              )}
-            </>
-          )}
-        </div>
-      </section>
-      )}
+      <PackagesSection
+        filtered={filtered} category={category} setCategory={setCategory} onSelect={onSelect}
+        loadError={loadError} loading={loading} categories={categories}
+      />
+      {destinationsSection}
 
       <VideoSection films={films} loading={loading && films.length === 0} loadError={loadError} instagramLoadError={instagramLoadError} />
 
@@ -358,34 +254,3 @@ export function DesignEight({ useDesign6Packages = false, packages, destinations
   );
 }
 
-export function DesignEightFooter() {
-  const home = window.location.pathname === "/" ? "" : "/";
-  return (
-    <footer className="d8-footer">
-      <div className="d8-shell">
-        <div className="d8-footer-grid">
-          <div className="d8-footer-brand">
-            <a href={`${home}#top`} aria-label="Jumbo Travel home"><img src={LOGO} alt="Jumbo Travel" loading="eager" width={400} height={116} /></a>
-            <nav aria-label="Jumbo Travel social media">
-              {SOCIAL_LINKS.filter(item => item.icon !== "whatsapp").map(({ name, icon, url }) => (
-                <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name} (opens in a new tab)`}><SocialIcon network={icon} /></a>
-              ))}
-            </nav>
-          </div>
-          <div>
-            <h3>Visit us</h3>
-            <address>{ADDRESS.map(line => <span key={line}>{line}</span>)}</address>
-            <p>{BRANCHES.map(line => <span key={line}>{line}</span>)}</p>
-          </div>
-          <div>
-            <h3>Get in touch</h3>
-            <p>{HOURS.map(line => <span key={line}>{line}</span>)}</p>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <a href={`${home}#faq`}>Frequently asked questions</a>
-          </div>
-        </div>
-        <div className="d8-footer-bottom"><span>© {new Date().getFullYear()} Jumbo Travel</span><a href="/privacy.html">Privacy &amp; website information</a></div>
-      </div>
-    </footer>
-  );
-}

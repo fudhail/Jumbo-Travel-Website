@@ -82,11 +82,11 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
   }
 
   return (
-    <section className="video-section" id="films" aria-labelledby="films-heading" tabIndex={-1}>
+    <section className="video-section" id="stories" aria-labelledby="stories-heading" tabIndex={-1}>
       <div className="shell">
         <div className="section-heading">
           <div>
-            <h2 id="films-heading">
+            <h2 id="stories-heading">
               {compact ? "Travel, in motion." : <>A little travel<br /><em>inspiration. On repeat.</em></>}
             </h2>
           </div>
@@ -115,8 +115,8 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
             </button>
           </div>
         ) : loading && films.length === 0 ? (
-          <div className="video-grid video-loading-grid" role="status" aria-label="Loading travel films">
-            <span className="sr-only">Loading travel films…</span>
+          <div className="video-grid video-loading-grid" role="status" aria-label="Loading travel stories">
+            <span className="sr-only">Loading travel stories…</span>
             {[0, 1, 2].map((index) => (
               <div key={index} className="film-card film-skeleton" aria-hidden="true" />
             ))}
@@ -124,7 +124,7 @@ export function VideoSection({ films, loading, loadError, instagramLoadError = f
         ) : films.length === 0 ? (
           <p role="status">No travel films are available right now.</p>
         ) : (
-          <div className="video-carousel" role="region" aria-roledescription="carousel" aria-label="Travel films">
+          <div className="video-carousel" role="region" aria-roledescription="carousel" aria-label="Travel stories">
             {scrollState.canScroll && (!compact || films.length > 1) && (
               <div className="slider-toolbar video-toolbar">
                 {!compact && <span>{films.length} {films.length === 1 ? "story" : "stories"} to explore</span>}
