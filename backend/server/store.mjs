@@ -82,6 +82,10 @@ export function openStore(dbPath) {
     ) STRICT;
     CREATE INDEX IF NOT EXISTS enquiries_recent ON enquiries (created_at DESC, id DESC);
     CREATE INDEX IF NOT EXISTS enquiries_status_recent ON enquiries (status, created_at DESC, id DESC);
+    CREATE TABLE IF NOT EXISTS enquiry_delivery (
+      enquiry_id TEXT PRIMARY KEY,
+      delivered_at TEXT
+    ) STRICT;
   `);
 
   const setting = db.prepare("SELECT value FROM settings WHERE key = ?");
@@ -134,6 +138,9 @@ export function openStore(dbPath) {
   const countEnquiries = db.prepare("SELECT COUNT(*) AS total FROM enquiries");
   const countEnquiriesByStatus = db.prepare("SELECT COUNT(*) AS total FROM enquiries WHERE status = ?");
   const findEnquiry = db.prepare(`SELECT ${enquiryFields} FROM enquiries WHERE id = ?`);
+  const queueEnquiry = db.prepare("INSERT INTO enquiry_delivery (enquiry_id) VALUES (?)");
+  const pendingDeliveries = db.prepare("SELECT enquiry_id FROM enquiry_delivery WHERE delivered_at IS NULL ORDER BY rowid LIMIT 25");
+  const completeDelivery = db.prepare("UPDATE enquiry_delivery SET delivered_at = ? WHERE enquiry_id = ?");
   const updateEnquiry = db.prepare(`
     UPDATE enquiries SET status = ?, notes = ?, revision = revision + 1, updated_at = ?
     WHERE id = ? AND revision = ? RETURNING ${enquiryFields}
@@ -343,16 +350,24 @@ export function openStore(dbPath) {
           }
           return { created: false, id: existing.id, reference: existing.reference };
         }
-        const row = findPublishedPackage.get(fields.packageId);
-        if (!row) throw new HttpError(400, "This travel package is no longer available.");
+        const general = fields.packageId === "general-enquiry";
+        const row = general ? null : findPublishedPackage.get(fields.packageId);
+        if (!general && !row) throw new HttpError(400, "This travel package is no longer available.");
         accept();
-        const { title } = JSON.parse(row.live);
+        const title = general ? "General travel enquiry" : JSON.parse(row.live).title;
         const id = randomUUID();
         const reference = `JT-${id.replaceAll("-", "").slice(0, 16).toUpperCase()}`;
         const now = new Date().toISOString();
         insertEnquiry.run(id, submissionId, reference, title, payload, now, now);
+        queueEnquiry.run(id);
         return { created: true, id, reference };
       });
+    },
+    pendingEnquiryDeliveries() {
+      return pendingDeliveries.all().map(({ enquiry_id }) => readEnquiry(findEnquiry.get(enquiry_id)));
+    },
+    completeEnquiryDelivery(id) {
+      completeDelivery.run(new Date().toISOString(), id);
     },
     listEnquiries({ status, limit, offset }) {
       return transaction(() => {

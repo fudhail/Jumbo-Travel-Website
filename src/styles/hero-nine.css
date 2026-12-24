@@ -78,3 +78,8 @@
 .jumbo-app .hero.hero-nine { grid-template-columns:minmax(0,1fr); }
 .hero-nine :is(.hero-cascade__overlay,.hero-cascade__lower,.hero-cascade__track,.hero-cascade__center) { min-width:0; }
 .hero-nine .hero-cascade__overlay { max-width:100%; }
+
+/* The preview rail has been removed; avoid an empty footer row on mobile. */
+@media (max-width: 780px) {
+  .hero-nine .hero-cascade__lower { display: none; }
+}

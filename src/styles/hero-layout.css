@@ -10,14 +10,13 @@
 .hero-eight .hero-cascade__bottom {
   width: 100%;
   max-width: none;
-  padding-inline: clamp(24px, 4vw, 56px) 0;
+  padding-inline: clamp(24px, 4vw, 56px);
   margin-inline: 0;
 }
 
+.hero-cascade__deck,
 .hero-eight .hero-cascade__deck {
-  padding-right: 0;
-  margin-right: 0;
-  justify-content: flex-end;
+  display: none;
 }
 
 .hero-eight__photo {

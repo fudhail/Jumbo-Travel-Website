@@ -9,6 +9,7 @@ import { getConfig } from "./config.mjs";
 import { cleanCategories, cleanCategoryImages, cleanDraft, defaultCategories, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
 import { cleanDestination, seedDestinations } from "./destinations.mjs";
 import { cleanEnquiry, cleanEnquiryUpdate, createEnquiryRateLimiter, enquiryId, enquiryQuery, enquiryRetryAfter } from "./enquiries.mjs";
+import { createEnquiryDelivery } from "./enquiry-delivery.mjs";
 import { HttpError, json, readJson, requestPath, requireOrigin } from "./http.mjs";
 import { createInstagramReelsLoader } from "./instagram.mjs";
 import { saveMedia, serveMedia } from "./media.mjs";
@@ -183,6 +184,7 @@ export function createApplication(options = {}) {
     throw error;
   }
 
+  const delivery = createEnquiryDelivery(store, config, options.enquiryFetch);
   const server = createServer(async (request, response) => {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -232,6 +234,7 @@ export function createApplication(options = {}) {
         const { created, id, reference } = store.submitEnquiry(enquiry, () => {
           acceptEnquiry(request.socket.remoteAddress, enquiry.email);
         });
+        delivery.flush();
         return json(response, created ? 201 : 200, { id, reference });
       }
       if (path.startsWith("/api/admin/")) return await admin(request, response, path, auth, store, config);
@@ -273,7 +276,7 @@ export function createApplication(options = {}) {
       closing ??= new Promise((done) => {
         if (server.listening) server.close(done);
         else done();
-      }).finally(() => store.close());
+      }).finally(async () => { await delivery.close(); store.close(); });
       return closing;
     },
   };

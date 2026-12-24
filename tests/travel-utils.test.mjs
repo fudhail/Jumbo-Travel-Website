@@ -18,7 +18,7 @@ describe("createEmail", () => {
     });
     const parsed = new URL(email.url);
     assert.equal(parsed.protocol, "mailto:");
-    assert.equal(parsed.pathname, "hello@jumbotravels.com");
+    assert.equal(parsed.pathname, "holidays@jumbotravels.com");
     assert.deepEqual([...parsed.searchParams.keys()], ["subject", "body"]);
     assert.equal(parsed.searchParams.get("subject"), "Package enquiry: Türkiye & Greece Cruise");
     assert.equal(parsed.searchParams.get("body"), email.body);

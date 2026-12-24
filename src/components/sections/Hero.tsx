@@ -1,4 +1,4 @@
-import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Arrow } from "../ui/Icon";
 import { categories as defaultFilterList } from "../../data/packages";
 import { experienceSlug } from "../../data/experiences";
@@ -164,161 +164,20 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
   );
   const [carouselPosition, setCarouselPosition] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [deckStart, setDeckStart] = useState(0);
-  const previousDeckStart = useRef(0);
-  const [mobilePosition, setMobilePosition] = useState(chapters.length);
-  const recenteringMobile = useRef(false);
-  const [mobileDeck, setMobileDeck] = useState(() => nine && window.matchMedia("(max-width: 780px)").matches);
-  useEffect(() => {
-    if (!nine) return;
-    const media = window.matchMedia("(max-width: 780px)");
-    const update = () => setMobileDeck(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [nine]);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const tileScrollBehavior = useRef<ScrollBehavior>("auto");
-  const activeIndex = chapters.length ? carouselPosition : 0;
-
-  function selectCascade(index: number) {
-    if (nine && mobileDeck && chapters.length && index !== activeIndex) {
-      const forward = (index - activeIndex + chapters.length) % chapters.length;
-      const delta = forward <= chapters.length / 2 ? forward : forward - chapters.length;
-      setMobilePosition(current => current + delta);
-    }
-    if (nine && !mobileDeck && chapters.length) {
-      const track = trackRef.current;
-      if (track) {
-        const selectedTile = track.querySelector<HTMLElement>(".is-active");
-        const smallTile = track.querySelector<HTMLElement>(".hero-cascade__tile:not(.is-active)");
-        const style = getComputedStyle(track);
-        const gap = parseFloat(style.columnGap) || 0;
-        const available = track.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
-        const largeWidth = selectedTile?.offsetWidth ?? available;
-        const smallWidth = smallTile?.offsetWidth ?? largeWidth;
-        setDeckStart(current => {
-          let start = current % chapters.length;
-          let position = (index - start + chapters.length) % chapters.length;
-          while (position > 0 && position * (smallWidth + gap) + largeWidth > available + 1) {
-            const moving = Math.min(2, position);
-            start = (start + moving) % chapters.length;
-            position -= moving;
-          }
-          return start;
-        });
-      }
-    }
-    setCarouselPosition(index);
-  }
-
+  const activeIndex = carouselPosition < chapters.length ? carouselPosition : 0;
 
   useEffect(() => {
-    if (!chapters.length) return;
-    setDeckStart(current => current % chapters.length);
-    setMobilePosition(chapters.length + (carouselPosition % chapters.length));
-    setCarouselPosition((current) => {
-      return current >= chapters.length ? 0 : current;
-    });
-  }, [chapters.length, nine]);
+    setCarouselPosition(current => current < chapters.length ? current : 0);
+  }, [chapters.length]);
 
   useEffect(() => {
-    if (paused || !chapters.length) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused || !chapters.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      if (nine) tileScrollBehavior.current = "smooth";
-      selectCascade((activeIndex + 1) % chapters.length);
+      setCarouselPosition((activeIndex + 1) % chapters.length);
     }, nine ? 3500 : 5500);
     return () => window.clearInterval(timer);
-  }, [paused, activeIndex, chapters.length, nine, deckStart]);
+  }, [paused, activeIndex, chapters.length, nine]);
 
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    if (nine) {
-      if (mobileDeck) return;
-      track.scrollLeft = 0;
-      const moved = previousDeckStart.current !== deckStart;
-      previousDeckStart.current = deckStart;
-      if (moved && tileScrollBehavior.current === "smooth" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        for (const tile of Array.from(track.children)) {
-          tile.animate(
-            [{ translate: "32px 0", opacity: .75 }, { translate: "0px 0", opacity: 1 }],
-            { duration: 460, easing: "cubic-bezier(.23, 1, .32, 1)" },
-          );
-        }
-      }
-      return;
-    }
-    const activePosition = activeIndex;
-    const activeTile = track?.children[activePosition] as HTMLElement | undefined;
-    if (!track || !activeTile) return;
-    const targetLeft = track.scrollLeft + activeTile.getBoundingClientRect().left - track.getBoundingClientRect().left;
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const left = Math.max(0, Math.min(maxScroll, targetLeft));
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    track.scrollTo({
-      left,
-      behavior: reduceMotion ? "auto" : eight ? tileScrollBehavior.current : "smooth",
-    });
-  }, [activeIndex, carouselPosition, chapters.length, eight, nine, deckStart, mobileDeck]);
-
-  useEffect(() => {
-    if (!nine) return;
-    const resize = () => {
-      tileScrollBehavior.current = "auto";
-      selectCascade(activeIndex);
-    };
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, [nine, activeIndex, chapters.length, mobileDeck]);
-
-  useLayoutEffect(() => {
-    if (!nine || !mobileDeck) return;
-    const track = trackRef.current;
-    const tile = track?.querySelector<HTMLElement>(".is-active");
-    if (!track || !tile) return;
-    const instant = recenteringMobile.current || tileScrollBehavior.current !== "smooth" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = () => track.scrollLeft + tile.getBoundingClientRect().left - track.getBoundingClientRect().left + tile.getBoundingClientRect().width / 2 - track.clientWidth / 2;
-    if (instant) {
-      track.scrollLeft = target();
-      if (!recenteringMobile.current && (mobilePosition < chapters.length || mobilePosition >= chapters.length * 2)) {
-        track.classList.add("is-recentering");
-        recenteringMobile.current = true;
-        setMobilePosition(chapters.length + ((mobilePosition % chapters.length) + chapters.length) % chapters.length);
-        return;
-      }
-      if (recenteringMobile.current) {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          track.classList.remove("is-recentering");
-          recenteringMobile.current = false;
-        }));
-      }
-      return;
-    }
-    const from = track.scrollLeft;
-    const started = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - started) / 520);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      // The destination follows the same card while its width interpolates.
-      // One animation owns scroll position, with no delayed corrective scroll.
-      track.scrollLeft = from + (target() - from) * eased;
-      if (progress < 1) {
-        frame = requestAnimationFrame(step);
-      } else if (mobilePosition < chapters.length || mobilePosition >= chapters.length * 2) {
-        // Switch to the identical offscreen copy only after the slide settles.
-        track.classList.add("is-recentering");
-        recenteringMobile.current = true;
-        setMobilePosition(chapters.length + ((mobilePosition % chapters.length) + chapters.length) % chapters.length);
-      }
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [activeIndex, mobileDeck, mobilePosition, nine, chapters.length]);
-
-  const visibleStart = deckStart;
   const active = chapters[activeIndex] ?? chapters[0];
 
   const handleExplore = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -396,55 +255,7 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
             </a>
           </div>
 
-          <div ref={trackRef} className="hero-cascade__track" role="group" aria-label="Holiday categories"
-            onMouseEnter={() => { if (nine) setPaused(true); }}
-            onMouseLeave={() => { if (nine) setPaused(false); }}>
-            {(nine && mobileDeck ? [...chapters, ...chapters, ...chapters] : nine ? [...chapters.slice(visibleStart), ...chapters.slice(0, visibleStart)] : chapters).map((chapter, position) => {
-              const index = chapters.indexOf(chapter);
-              const isActive = nine && mobileDeck ? position === mobilePosition : index === activeIndex;
-              return (
-                <button
-                  key={mobileDeck ? `${chapter.id}-${position}` : chapter.id}
-                  type="button"
-                  className={`hero-cascade__tile${isActive ? " is-active" : ""}`}
-                  aria-pressed={isActive}
-                  aria-label={`Select ${chapter.title}`}
-                  tabIndex={nine ? (isActive ? 0 : -1) : undefined}
-                  onKeyDown={(event) => {
-                    if (!nine || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-                    event.preventDefault();
-                    tileScrollBehavior.current = "auto";
-                    const next = event.key === "Home" ? 0 : event.key === "End" ? chapters.length - 1
-                      : (activeIndex + (event.key === "ArrowRight" ? 1 : -1) + chapters.length) % chapters.length;
-                    selectCascade(next);
-                    requestAnimationFrame(() => {
-                      trackRef.current?.querySelector<HTMLButtonElement>(".is-active")?.focus({ preventScroll: true });
-                    });
-                  }}
-                  onClick={(event) => {
-                    if (eight) tileScrollBehavior.current = event.detail > 0 ? "smooth" : "auto";
-                    selectCascade(index);
-                  }}
-                >
-                  <span className="hero-cascade__tile-media">
-                    <img src={chapter.thumb} alt="" />
-                    {!isActive && (
-                      <>
-                        <span className="hero-cascade__tile-scrim" aria-hidden="true" />
-                        <span className="hero-cascade__tile-label">{chapter.title}</span>
-                      </>
-                    )}
-                  </span>
-                  {isActive && (
-                    <span className="hero-cascade__tile-caption">
-                      <strong>{chapter.title}</strong>
-                      <span>{chapter.caption}</span>
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+
         </div>
       </div>
     </section>

@@ -5,6 +5,7 @@ import "./styles/globals.css";
 import "./styles/components.css";
 import "./styles/site.css";
 import "./styles/navigation.css";
+import "./styles/theme.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing application root");

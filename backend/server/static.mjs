@@ -49,7 +49,7 @@ export async function serveStatic(request, response, path, distDir) {
   }
 
   let file = path.slice(1);
-  if (path === "/" || experiences.some(item => path === `/holidays/${experienceSlug(item.category)}`)) file = "index.html";
+  if (path === "/" || path === "/about" || experiences.some(item => path === `/holidays/${experienceSlug(item.category)}`)) file = "index.html";
   if (path === "/backend/") file = "backend/index.html";
   if (file.split("/").some((segment) => segment.startsWith("."))) throw new HttpError(404, "Page was not found.");
 

@@ -6,6 +6,7 @@ import { loadCategorySettings, loadContent } from "../services/packages";
 import { InstagramFeedError, loadInstagramFeed } from "../services/instagram";
 import { categories as categoryOrder } from "../data/packages";
 import { PackageDialog } from "../components/packages/PackageDialog";
+import { AboutUs } from "../components/sections/AboutUs";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { Hero } from "../components/sections/Hero";
@@ -75,6 +76,14 @@ export default function App() {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
+  }, [startupReady]);
+
+  useEffect(() => {
+    if (!startupReady || !window.location.hash) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [startupReady]);
 
   useEffect(() => {
@@ -153,7 +162,7 @@ export default function App() {
   return (
     <>
     {!startupReady && <SitePreloader />}
-    <div inert={!startupReady} aria-busy={!startupReady} className="jumbo-app design-eight design-nine" data-input-modality={inputModality}
+    <div inert={!startupReady} aria-busy={!startupReady} className="jumbo-app design-eight design-nine" data-theme="dark" data-input-modality={inputModality}
       onPointerDownCapture={() => setInputModality("pointer")}
       onKeyDownCapture={event => {
         if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) {
@@ -163,7 +172,7 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Header />
       <main id="main" tabIndex={-1}>
-        {collection ? <HolidayCollection experience={collection} categories={configuredCategories} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
+        {window.location.pathname === "/about" ? <AboutUs /> : collection ? <HolidayCollection experience={collection} categories={configuredCategories} packages={packages} loading={contentLoading} error={loadError} onSelect={setSelected} /> : <>
         <Hero
           categories={configuredCategories}
           categoryImages={categoryImages}

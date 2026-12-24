@@ -7,6 +7,7 @@ import { PackagesSection } from "../sections/PackagesSection";
 import { VideoSection } from "../sections/VideoSection";
 import { LoadingCards } from "../ui/LoadingCards";
 import { Arrow, SocialIcon } from "../ui/Icon";
+import { EnquiryForm } from "../packages/EnquiryForm";
 import "../../styles/design-nine.css";
 
 type Props = {
@@ -20,6 +21,11 @@ type Props = {
   loading: boolean;
   loadError: string;
   instagramLoadError: boolean;
+};
+
+const generalEnquiry: TravelPackage = {
+  id: "general-enquiry", title: "General travel enquiry", destination: "To be decided",
+  category: "General", duration: "Flexible", image: "", badge: "", description: "", context: "",
 };
 
 export function DesignNine({ packages, destinations, films, categories, category, setCategory, onSelect, loading, loadError, instagramLoadError }: Props) {
@@ -236,19 +242,24 @@ export function DesignNine({ packages, destinations, films, categories, category
         </div>
       </section>
 
-      <section className="d8-shell d8-contact" id="contact" aria-labelledby="d8-contact-title" tabIndex={-1}>
-        <picture className="d8-contact-photo">
-          <source media="(max-width: 760px)" srcSet="/images/hero/aerial-island-960.webp" />
-          <img src="/images/hero/aerial-island.webp" alt="" loading="eager" decoding="async" />
-        </picture>
-        <div className="d8-contact-copy">
-          <h2 id="d8-contact-title"><strong>Where would you</strong> <span className="d8-light">like to go?</span></h2>
-          <p>Share your ideas with our Kuwait travel team.</p>
-          <div className="d8-contact-actions">
-            <a className="d8-solid" href={WHATSAPP} target="_blank" rel="noopener noreferrer"><SocialIcon network="whatsapp" /> Chat on WhatsApp</a>
-            <a className="d8-outline" href={`tel:${PHONE}`}>Call {PHONE_DISPLAY}</a>
-            <a className="d8-outline" href={`mailto:${EMAIL}`}>Email {EMAIL}</a>
+      <section className="d8-shell contact-panel" id="contact" aria-labelledby="d8-contact-title" tabIndex={-1}>
+        <div className="contact-panel-intro">
+          <picture className="contact-panel-photo">
+            <source media="(max-width: 760px)" srcSet="/images/hero/aerial-island-960.webp" />
+            <img src="/images/hero/aerial-island.webp" alt="" loading="lazy" decoding="async" />
+          </picture>
+          <h2 id="d8-contact-title">Where would you <span className="d8-light">like to go?</span></h2>
+          <p>Our Kuwait travel team can help with holidays, flights, visas and insurance.</p>
+          <div className="contact-panel-links">
+            <a href={`tel:${PHONE}`}><span>Call us</span><strong>{PHONE_DISPLAY}</strong></a>
+            <a href={`mailto:${EMAIL}`}><span>Email us</span><strong>{EMAIL}</strong></a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer"><SocialIcon network="whatsapp" /> Chat on WhatsApp <Arrow /></a>
           </div>
+        </div>
+        <div className="general-enquiry" id="general-enquiry" aria-labelledby="general-enquiry-title">
+          <h3 id="general-enquiry-title">Send an enquiry</h3>
+          <p>Tell us what you have in mind.</p>
+          <EnquiryForm item={generalEnquiry} />
         </div>
       </section>
     </div>

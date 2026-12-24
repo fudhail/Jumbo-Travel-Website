@@ -1,7 +1,7 @@
 :root {
   --navy: #1c3479;
   --teal: #045174;
-  --orange: #c74322;
+  --orange: #b83c20;
   --surface: #f4f8fc;
   --card: #ffffff;
   --line: #dbe6ef;
@@ -187,3 +187,7 @@ a:focus-visible {
     font-size: 12px;
   }
 }
+
+:root { --navy: #f3f5fd; --teal: #c1d1f8; --surface: #101936; --card: #1a2850; --line: #34466e; --text: #f3f5fd; --muted: #bfcae1; color-scheme: dark; }
+.info-header { background: rgb(16 25 54 / .96); }
+.back { color: var(--navy); background: var(--card); border-color: var(--line); }

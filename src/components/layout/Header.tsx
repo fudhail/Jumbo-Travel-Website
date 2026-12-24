@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, WHATSAPP, WHITE_LOGO } from "../../config/site";
+import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, LEISURE_PRODUCTS, WHATSAPP, WHITE_LOGO } from "../../config/site";
 import { CloseIcon, MenuIcon, PhoneIcon, SocialIcon } from "../ui/Icon";
 
 export function Header() {
@@ -42,7 +42,7 @@ export function Header() {
 
     let sections = new Set<HTMLElement>();
     const bindSections = () => {
-      const current = new Set(NAVIGATION.map(([, href]) => document.getElementById(href.slice(1))).filter(
+      const current = new Set(NAVIGATION.filter(([, href]) => href.startsWith("#")).map(([, href]) => document.getElementById(href.slice(1))).filter(
         (element): element is HTMLElement => Boolean(element),
       ));
       for (const section of sections) if (!current.has(section)) observer.unobserve(section);
@@ -110,13 +110,13 @@ export function Header() {
           >
             {NAVIGATION.map(([label, href]) => {
               const id = href.slice(1);
-              const isActive = activeId === id;
+              const isActive = href.startsWith("#") ? activeId === id : href === window.location.pathname;
               return (
                 <a
                   key={href}
-                  href={`${homePrefix}${href}`}
+                  href={href.startsWith("/") ? href : `${homePrefix}${href}`}
                   className={isActive ? "is-active" : undefined}
-                  aria-current={isActive ? "location" : undefined}
+                  aria-current={href === window.location.pathname ? "page" : isActive ? "location" : undefined}
                   onClick={() => {
                     setMenuOpen(false);
                     setActiveId(id);
@@ -127,6 +127,15 @@ export function Header() {
                 </a>
               );
             })}
+
+            <details className="leisure-menu" onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}>
+              <summary>Leisure Products</summary>
+              <div className="leisure-menu-links">
+                {LEISURE_PRODUCTS.map(([label, url]) => <a key={url} href={url} onClick={() => setMenuOpen(false)}>{label} ↗</a>)}
+              </div>
+            </details>
 
             <div className="mobile-nav-actions">
               <a className="mobile-nav-call" href={`tel:${PHONE}`} onClick={() => setMenuOpen(false)}>

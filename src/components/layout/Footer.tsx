@@ -1,5 +1,5 @@
 import { SocialIcon } from "../ui/Icon";
-import { ADDRESS, BRANCHES, EMAIL, HOURS, SOCIAL_LINKS, NAVIGATION, PHONE, PHONE_DISPLAY, WHITE_LOGO } from "../../config/site";
+import { ADDRESS, BRANCHES, EMAIL, HOURS, SOCIAL_LINKS, NAVIGATION, PHONE, PHONE_DISPLAY, WHITE_LOGO, WEBSITE_LICENCE, IATA_NUMBER } from "../../config/site";
 import { Fragment } from "react";
 
 export function Footer() {
@@ -23,8 +23,8 @@ export function Footer() {
           <div>
             <h4>Explore</h4>
             {NAVIGATION.map(([label, href]) => (
-               <Fragment key={href}><a href={`${window.location.pathname === "/" ? "" : "/"}${href}`}>{label}</a>
-                 {href === "#about" && <a href="/#faq">FAQs</a>}
+               <Fragment key={href}><a href={href.startsWith("/") ? href : `${window.location.pathname === "/" ? "" : "/"}${href}`}>{label}</a>
+                 {href === "/about" && <><a href="/#about">How it works</a><a href="/#faq">FAQs</a></>}
                </Fragment>
              ))}
           </div>
@@ -57,6 +57,7 @@ export function Footer() {
           </span>
           <a href="/privacy.html">Privacy &amp; website information</a>
         </div>
+        <div className="footer-registration"><span>E-commerce / website licence no. {WEBSITE_LICENCE}</span><span>IATA no. {IATA_NUMBER}</span></div>
       </div>
     </footer>
   );

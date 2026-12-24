@@ -13,7 +13,15 @@ The staff panel lives at `/backend/`. Node serves the API, uploaded media, and t
 - **Ordering:** move entries up or down. Ordering is applied immediately to the published website.
 - **Review:** use the editor preview before publishing, then open the website to check the public result.
 
-The initial release uses one agency staff password, not individual staff accounts or permission roles. There is no payment processing, reservation system, enquiry inbox, scheduled publishing, or general page builder. Existing enquiries continue opening the visitor's email app. Homepage section copy, hero images, contact information, remain in the frontend source. Design 5 is the single active website design.
+The staff panel uses one agency staff password. Package and general travel enquiries are saved in SQLite and available in the staff enquiry inbox. Homepage copy, hero images, and contact information remain in the frontend source.
+
+## Google Sheets and enquiry email
+
+The private development spreadsheet has been created. Automatic forwarding is disabled until a Google Apps Script deployment is approved and configured. Submissions continue to be saved in the staff inbox, with new submissions queued for delivery.
+
+The Apps Script source is `backend/google-enquiries.gs`. Its `setup` function creates an enquiry spreadsheet and private script properties. Set `RECIPIENT` to the correct account for the environment. Use separate development and production spreadsheet deployments and databases. Development sends to `fudhailmrahman@gmail.com`; production sends to `holidays@jumbotravels.com`. The script checks that the recipient matches the environment and records the email delivery timestamp against each unique reference.
+
+After approval of a server-accessible deployment, configure `ENQUIRY_WEBHOOK_URL` and `ENQUIRY_WEBHOOK_SECRET` in the private backend environment. Keep the secret out of source control. The server retries undelivered submissions every minute and acknowledges only successful spreadsheet and email delivery.
 
 External MP4 and caption URLs must end in `.mp4` and `.vtt` respectively. When using captions from another origin, both media hosts must allow cross-origin requests (CORS). Uploading MP4s to this server avoids needing a separate video host. Caption file uploads are not included; supply an HTTPS `.vtt` URL.
 

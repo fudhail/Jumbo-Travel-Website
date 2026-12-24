@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Arrow, SocialIcon } from "../ui/Icon";
 import type { Enquiry, TravelPackage } from "../../types/travel";
 import { createEmail, createWhatsApp } from "../../utils/enquiryEmail";
@@ -41,6 +41,8 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
   onSubmittingChange?: (submitting: boolean) => void;
   onSubmitted?: () => void;
 }) {
+  const phoneId = useId();
+  const general = item.id === "general-enquiry";
   const [dialCode, setDialCode] = useState("+965");
   const [codeMenuOpen, setCodeMenuOpen] = useState(false);
   const [codeQuery, setCodeQuery] = useState("");
@@ -181,13 +183,13 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
   }
 
   return <form className="enquiry-form" onSubmit={submit}>
-    <label className="field">Selected package<input value={item.title} readOnly /></label>
+    {!general && <label className="field">Selected package<input value={item.title} readOnly /></label>}
     <fieldset disabled={submitting || !!saved} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <div className="form-grid">
       <label className="field full">Full name *<input name="name" required autoComplete="name" maxLength={100} placeholder="Your full name" onInput={event => event.currentTarget.setCustomValidity("")} /></label>
       <label className="field">Email address *<input name="email" type="email" required autoComplete="email" maxLength={160} placeholder="you@example.com" /></label>
       <div className="field phone-field" ref={phoneFieldRef}>
-        <label htmlFor="enquiry-phone">Phone / WhatsApp</label>
+        <label htmlFor={phoneId}>Phone / WhatsApp</label>
         <div className="phone-input-group">
           <div className="phone-code-control">
             <input
@@ -232,7 +234,7 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
           </div>
           <input
             ref={phoneInputRef}
-            id="enquiry-phone"
+            id={phoneId}
             name="phone"
             type="tel"
             className="phone-number-input"
@@ -289,14 +291,14 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
       <label className="field full">Preferred departure<input name="departure" type="date" min={minimumDate} /></label>
       <label className="field party-field">Adults<input name="adults" type="number" inputMode="numeric" min={1} max={50} defaultValue={2} required /></label>
       <label className="field party-field">Children<input name="children" type="number" inputMode="numeric" min={0} max={30} defaultValue={0} required /></label>
-      <label className="field full">Anything else we should know?<textarea name="message" rows={3} maxLength={700} placeholder="Preferred package option, children’s ages, or any special requests…" /></label>
+      <label className="field full">{general ? "How can we help?" : "Anything else we should know?"}<textarea name="message" rows={3} maxLength={700} placeholder={general ? "Destination, dates, visa or other travel requirements…" : "Preferred package option, children’s ages, or any special requests…"} /></label>
     </div>
     </fieldset>
     {!saved && <p className="email-note">Both options save your enquiry for our team. WhatsApp opens a message for you to review and send. An enquiry does not confirm a booking.</p>}
     <div className="form-actions">
       {!saved ? <>
-        <button className="button whatsapp-btn" type="submit" data-channel="whatsapp" disabled={submitting}><SocialIcon network="whatsapp" /> Continue on WhatsApp</button>
         <button className="button teal" type="submit" data-channel="website" disabled={submitting}>{submitting ? "Submitting..." : <>Submit enquiry <Arrow direction="right" /></>}</button>
+        <button className="button whatsapp-btn" type="submit" data-channel="whatsapp" disabled={submitting}><SocialIcon network="whatsapp" /> Continue on WhatsApp</button>
       </> : <button className="button whatsapp-btn" type="button" onClick={openWhatsApp}><SocialIcon network="whatsapp" /> Open WhatsApp</button>}
       {!saved && <button className="copy-button" type="button" onClick={copy}>Copy enquiry (does not save)</button>}
     </div>

@@ -12,6 +12,14 @@ export function getConfig(options = {}) {
   const origins = options.origins ?? (publicOrigin ? [publicOrigin] : developmentOrigins);
   const port = Number(options.port ?? process.env.PORT ?? 3001);
   const host = options.host ?? process.env.HOST ?? (onRender ? "0.0.0.0" : "127.0.0.1");
+  const enquiryWebhookUrl = options.enquiryWebhookUrl ?? process.env.ENQUIRY_WEBHOOK_URL;
+  const enquiryWebhookSecret = options.enquiryWebhookSecret ?? process.env.ENQUIRY_WEBHOOK_SECRET;
+  if (enquiryWebhookUrl || enquiryWebhookSecret) {
+    const webhook = new URL(enquiryWebhookUrl ?? "");
+    if (webhook.origin !== "https://script.google.com" || !/^\/macros\/s\/[^/]+\/exec$/.test(webhook.pathname) || !enquiryWebhookSecret) {
+      throw new Error("Configure an HTTPS Google Apps Script deployment URL and its enquiry webhook secret together.");
+    }
+  }
 
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error("PORT must be an integer from 0 to 65535.");
@@ -38,6 +46,9 @@ export function getConfig(options = {}) {
     passwordHash: options.passwordHash ?? process.env.ADMIN_PASSWORD_HASH,
     instagapiApiKey: options.instagapiApiKey ?? process.env.INSTAGAPI_API_KEY,
     instagramUsername: options.instagramUsername ?? process.env.INSTAGAPI_USERNAME ?? "jumbotravels",
+    enquiryWebhookUrl,
+    enquiryWebhookSecret,
+    enquiryRecipient: production ? "holidays@jumbotravels.com" : "fudhailmrahman@gmail.com",
     allowedOrigins,
     port,
     host,

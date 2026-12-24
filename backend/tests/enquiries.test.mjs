@@ -7,11 +7,42 @@ import { join } from "node:path";
 import test from "node:test";
 import { setAdminPassword } from "../server/auth.mjs";
 import { createApplication } from "../server/index.mjs";
+import { openStore } from "../server/store.mjs";
+import { createEnquiryDelivery } from "../server/enquiry-delivery.mjs";
 
 const origin = "http://localhost:5173";
 const password = randomUUID();
 const publicPath = "/api/enquiries";
 const staffPath = "/api/admin/enquiries";
+
+test("general enquiries queue once and retry delivery until the reference is acknowledged", async () => {
+  const store = openStore(":memory:");
+  const fields = { submissionId: randomUUID(), packageId: "general-enquiry", name: "Test Traveller", email: "test@example.com", phone: "", departure: "", adults: 2, children: 0, message: "Visa question" };
+  const submitted = store.submitEnquiry(fields, () => {});
+  assert.equal(store.submitEnquiry(fields, () => assert.fail("Replay must not queue twice")).created, false);
+  assert.equal(store.pendingEnquiryDeliveries().length, 1);
+  const requests = [];
+  const delivery = createEnquiryDelivery(store, {
+    enquiryWebhookUrl: "https://script.google.com/macros/s/test/exec", enquiryWebhookSecret: "test-secret", enquiryRecipient: "fudhailmrahman@gmail.com",
+  }, async (url, options) => {
+    requests.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({ ok: true, reference: requests.length === 1 ? "wrong" : submitted.reference }));
+  });
+  try {
+    await delivery.flush();
+    assert.equal(store.pendingEnquiryDeliveries().length, 1);
+    await delivery.flush();
+    assert.equal(store.pendingEnquiryDeliveries().length, 0);
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].recipient, "fudhailmrahman@gmail.com");
+    assert.equal(requests[1].enquiry.packageTitle, "General travel enquiry");
+    assert.equal(requests[1].enquiry.message, "Visa question");
+    assert.equal("notes" in requests[1].enquiry, false);
+  } finally {
+    await delivery.close();
+    store.close();
+  }
+});
 
 async function fixture(t) {
   const dataDir = await mkdtemp(join(tmpdir(), "jumbo-enquiries-"));
