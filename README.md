@@ -60,4 +60,4 @@ Package and general enquiries are saved in the staff inbox. Optional Google Shee
 - `backend/server/`: authenticated API, SQLite and static/media serving.
 - `scripts/`: production artifact and HTTP checks.
 - `docs/`: launch checklist and verification record.
-- `delete/design-review/`: preserved prototypes; not a release directory.
+- `delete/`: local recoverable archive of unused prototypes, original media and old review evidence; excluded from release. See `delete/MOVED-FILES.txt` for original paths.

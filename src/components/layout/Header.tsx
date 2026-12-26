@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, LEISURE_PRODUCTS, WHATSAPP, WHITE_LOGO } from "../../config/site";
-import { CloseIcon, MenuIcon, PhoneIcon, SocialIcon } from "../ui/Icon";
+import { Arrow, CloseIcon, MenuIcon, PhoneIcon, SocialIcon } from "../ui/Icon";
 
 export function Header() {
   const homePrefix = window.location.pathname === "/" ? "" : "/";
@@ -10,6 +10,15 @@ export function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
+  const leisureMenu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (leisureMenu.current?.open && event.target instanceof Node && !leisureMenu.current.contains(event.target)) leisureMenu.current.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -128,12 +137,18 @@ export function Header() {
               );
             })}
 
-            <details className="leisure-menu" onBlur={event => {
+            <details ref={leisureMenu} className="leisure-menu" onKeyDown={event => {
+              if (event.key === "Escape" && event.currentTarget.open) {
+                event.preventDefault(); event.stopPropagation();
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }} onBlur={event => {
               if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
             }}>
               <summary>Leisure Products</summary>
               <div className="leisure-menu-links">
-                {LEISURE_PRODUCTS.map(([label, url]) => <a key={url} href={url} onClick={() => setMenuOpen(false)}>{label} ↗</a>)}
+                {LEISURE_PRODUCTS.map(([label, url]) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" onClick={() => { if (leisureMenu.current) leisureMenu.current.open = false; setMenuOpen(false); }}><span>{label}</span><Arrow /></a>)}
               </div>
             </details>
 

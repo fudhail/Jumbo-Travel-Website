@@ -88,16 +88,20 @@
 }
 
 /* Permanent public-site palette and corporate content. */
+/* Leisure navigation disclosure */
 .leisure-menu { position: relative; flex: none; }
-.leisure-menu summary { display: flex; align-items: center; gap: 7px; min-height: 44px; cursor: pointer; list-style: none; white-space: nowrap; }
+.leisure-menu summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; white-space: nowrap; }
 .leisure-menu summary::-webkit-details-marker { display: none; }
-.leisure-menu summary::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
-.leisure-menu[open] summary::after { transform: rotate(225deg); }
-.leisure-menu-links { position: absolute; top: 100%; right: 0; min-width: 210px; padding: 8px; border: 1px solid var(--brand-border); border-radius: 12px; background: var(--brand-surface); color: var(--brand-text); box-shadow: 0 12px 28px rgb(0 0 0 / .25); }
-.leisure-menu-links a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 6px; white-space: nowrap; }
-.leisure-menu-links a:hover { background: var(--brand-hover); }
+.leisure-menu summary::after { content: ''; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 150ms ease; }
+.leisure-menu[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+.jumbo-app .leisure-menu-links { position: absolute; top: calc(100% + 8px); right: 0; width: min(280px, calc(100vw - 32px)); padding: 6px; border: 1px solid rgb(173 200 255 / .24); border-radius: 15px; background: #11264b; color: #f3f6ff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 18px 40px rgb(0 0 0 / .32); transform-origin: top right; }
+.jumbo-app .navigation .leisure-menu-links a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; color: #f3f6ff; white-space: normal; }
+.jumbo-app .navigation .leisure-menu-links a::after { display: none; }
+.jumbo-app .leisure-menu-links a .icon { width: 16px; height: 16px; flex: none; color: #adc8ff; }
+.jumbo-app .navigation .leisure-menu-links a:is(:hover,:focus-visible) { background: rgb(173 200 255 / .13); }
 @media (min-width: 901px) and (max-width: 1200px) { .design-nine .navigation { gap: 12px; padding-inline: 0; font-size: 12px; } }
-@media (max-width: 900px) { .leisure-menu summary { font-size: 22px; padding-inline: 4px; min-height: 52px; } .leisure-menu-links { position: static; box-shadow: none; } }
+@media (max-width: 900px) { .leisure-menu summary { font-size: 22px; padding-inline: 4px; min-height: 52px; } .jumbo-app .leisure-menu-links { position: static; width: 100%; margin: 4px 0 10px; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .leisure-menu summary::after { transition: none; } }
 .about-page { padding-block: 36px 80px; }
 .about-page-heading { position: relative; min-height: clamp(200px, 36vw, 420px); display: grid; place-items: center; isolation: isolate; overflow: hidden; border-radius: 22px; }
 .about-page-heading img { position: absolute; inset: 0; height: 100%; z-index: -2; }
@@ -370,3 +374,10 @@
   .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog { height: 90dvh; max-height: calc(100dvh - 16px); }
   .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog.is-expanded { height: calc(100dvh - 16px); }
 }
+
+/* Country picker shares the navigation's dark popup treatment. */
+.jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog,.general-enquiry) .phone-country-menu { padding: 10px; gap: 8px; border-radius: 14px; border-color: rgb(173 200 255 / .35); box-shadow: 0 18px 38px rgb(3 12 32 / .45); }
+.jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog,.general-enquiry) .phone-country-search { min-height: 44px; border-radius: 9px; }
+.jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog,.general-enquiry) .phone-country-option { min-height: 44px; padding: 8px 10px; border-radius: 8px; color: var(--navy); }
+.jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog,.general-enquiry) .phone-country-option:focus-visible { outline: 2px solid var(--brand-ice); outline-offset: -2px; background: var(--brand-raised); }
+.jumbo-app.design-nine[data-theme="dark"] .phone-country-options { scrollbar-width: thin; scrollbar-color: var(--brand-control-border) transparent; }

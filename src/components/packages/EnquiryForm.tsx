@@ -66,23 +66,25 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
     if (!codeMenuOpen) return;
     requestAnimationFrame(() => {
       codeSearchRef.current?.focus();
-      codeSearchRef.current?.closest(".phone-country-menu")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      codeSearchRef.current?.closest(".phone-country-menu")?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
-    const onPointerDown = (event: globalThis.MouseEvent) => {
+    const onPointerDown = (event: PointerEvent) => {
       if (!phoneFieldRef.current?.contains(event.target as Node)) {
         setCodeMenuOpen(false);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         event.stopPropagation();
         setCodeMenuOpen(false);
+        phoneFieldRef.current?.querySelector<HTMLButtonElement>(".phone-picker-btn")?.focus();
       }
     };
-    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown, true);
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown, true);
     };
   }, [codeMenuOpen]);
