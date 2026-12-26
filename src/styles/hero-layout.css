@@ -259,3 +259,22 @@
     font-size: 11px;
   }
 }
+
+.jumbo-app[data-theme="dark"] .package-dialog,
+.jumbo-app[data-theme="dark"] dialog.package-dialog {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+.jumbo-app[data-theme="dark"] .package-dialog-media,
+.jumbo-app[data-theme="dark"] .package-dialog-media img {
+  border-radius: 14px;
+}
+
+.jumbo-app[data-theme="dark"] .package-dialog input,
+.jumbo-app[data-theme="dark"] .package-dialog select,
+.jumbo-app[data-theme="dark"] .package-dialog textarea {
+  border-color: rgba(255, 255, 255, 0.12);
+}

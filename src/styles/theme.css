@@ -1,17 +1,15 @@
 .jumbo-app.design-nine[data-theme="dark"] {
-  /* Logo-derived royal navy and burnt orange, with darker blue surfaces. */
-  --brand-background: #101936;
-  --brand-section: #142044;
-  --brand-surface: #1a2850;
-  --brand-raised: #253760;
-  --brand-hover: #304579;
-  --brand-footer: #0b122d;
-  --brand-text: #f3f5fd;
-  --brand-muted: #bfcae1;
-  --brand-ice: #c1d1f8;
-  --brand-border: #34466e;
-  --brand-control-border: #6b7da6;
-  --brand-accent: #b83c20;
+  /* Navy surfaces and burnt orange accents. */
+  --brand-background: #0a1936;
+  --brand-surface: #11264b;
+  --brand-raised: #193563;
+  --brand-hover: #234887;
+  --brand-text: #f3f6ff;
+  --brand-muted: #bdcce4;
+  --brand-ice: #adc8ff;
+  --brand-border: #304b76;
+  --brand-control-border: #7895c6;
+  --brand-accent: #c74322;
   --brand-accent-hover: #9e301a;
   --brand-accent-text: #ffab8d;
   --orange: var(--brand-accent);
@@ -140,13 +138,13 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgb(10 18 49 / .68), rgb(12 21 52 / .92));
+  background: linear-gradient(180deg, rgb(8 20 44 / .58), rgb(10 25 54 / .88));
 }
 .jumbo-app.design-nine .contact-panel-intro h2 { color: #fff; font-size: clamp(32px, 4.2vw, 56px); }
 .contact-panel-intro > p { color: #e2e9fc; margin: 20px 0 28px; }
 .contact-panel-links { display: grid; gap: 0; }
 .contact-panel-links a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 50px; border-top: 1px solid rgb(255 255 255 / .25); padding-block: 12px; color: #fff; overflow-wrap: anywhere; }
-.contact-panel-links a span { color: #c1d1f8; flex-basis: 100%; font-size: 12px; }
+.contact-panel-links a span { color: var(--brand-ice); flex-basis: 100%; font-size: 12px; }
 .contact-panel-links a strong { font-weight: 600; }
 .contact-panel-links a:last-child svg:last-child { margin-left: auto; }
 .contact-panel-links a:hover { color: #ffbea7; }
@@ -179,12 +177,16 @@
 }
 
 /* Use one brand system across content, navigation and enquiry controls. */
-.jumbo-app.design-nine[data-theme="dark"] .d8-destinations-section { background: var(--brand-section); }
-.jumbo-app.design-nine[data-theme="dark"] .video-section { background: var(--brand-footer); }
-.jumbo-app.design-nine[data-theme="dark"] .site-footer { background: var(--brand-footer); }
-.jumbo-app.design-nine[data-theme="dark"] .header-inner { background: rgb(16 25 54 / .94); border-color: rgb(193 209 248 / .25); }
-.jumbo-app.design-nine[data-theme="dark"]:has(.hero-cascade) .site-header:not(.is-scrolled) .header-inner { background: rgb(16 25 54 / .72); }
-.design-nine[data-theme="dark"] .hero-cascade__glass { background: rgb(16 25 54 / .68); }
+.jumbo-app.design-nine[data-theme="dark"] .d8-destinations-section { background: var(--brand-background); }
+.jumbo-app.design-nine[data-theme="dark"] .video-section {
+  --line: var(--brand-border);
+  --surface-pale: var(--brand-raised);
+  background: var(--brand-background);
+}
+.jumbo-app.design-nine[data-theme="dark"] .site-footer { background: #060f23; }
+.jumbo-app.design-nine[data-theme="dark"] .header-inner { background: rgb(10 25 54 / .94); border-color: rgb(173 200 255 / .25); }
+.jumbo-app.design-nine[data-theme="dark"]:has(.hero-cascade) .site-header:not(.is-scrolled) .header-inner { background: rgb(10 25 54 / .72); }
+.design-nine[data-theme="dark"] .hero-cascade__glass { background: rgb(10 25 54 / .68); }
 .jumbo-app.design-nine[data-theme="dark"] :is(.hero-cascade__cta,.header-phone,.filters button.active,.d8-solid,.button.teal) { background: var(--brand-accent); border-color: var(--brand-accent); color: #fff; }
 .jumbo-app.design-nine[data-theme="dark"] .hero-cascade__cta-badge { color: var(--brand-accent); }
 .design-nine[data-theme="dark"] .button.whatsapp-btn { background: var(--brand-raised); color: var(--brand-text); border: 1px solid var(--brand-control-border); }
@@ -212,37 +214,38 @@
 
 /* Navbar-inspired glass surfaces for enquiry and confirmation flows. */
 .jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry, .confirmation-dialog) {
-  --navy: #f1f5ff;
-  --teal: #b8d3ff;
-  --muted: #c0cce0;
-  --line: rgb(217 233 255 / .28);
-  --surface-pale: #293b63;
-  --orange: #c74322;
-  --form-border: rgb(211 232 255 / .38);
+  --navy: #f3f6ff;
+  --teal: #adc8ff;
+  --muted: #bdcce4;
+  --line: rgb(173 200 255 / .28);
+  --surface-pale: #193563;
+  --form-border: var(--brand-control-border);
   color-scheme: dark;
   color: var(--navy);
-  background: radial-gradient(ellipse at 10% 0%, rgb(159 208 255 / .18), transparent 62%), linear-gradient(135deg, rgb(29 47 76 / .72), rgb(12 24 48 / .78));
+  background: radial-gradient(ellipse at 10% 0%, rgb(173 200 255 / .14), transparent 62%), linear-gradient(135deg, rgb(17 38 75 / .86), rgb(8 20 44 / .88));
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
 }
 .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog {
   border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .42), inset 0 0 0 1px rgb(223 239 255 / .08), 0 30px 90px rgb(5 15 40 / .42);
 }
 .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog :is(.dialog-close-bar, .form-actions) {
-  background: radial-gradient(ellipse at 10% 0%, rgb(159 208 255 / .18), transparent 62%), linear-gradient(135deg, rgb(29 47 76 / .72), rgb(12 24 48 / .78));
+  background: transparent;
   border-color: var(--line);
 }
 .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog .enquiry-summary {
-  background: linear-gradient(160deg, rgb(218 237 255 / .10), rgb(13 26 49 / .12));
+  background: linear-gradient(160deg, rgb(173 200 255 / .10), rgb(8 20 44 / .28));
   border-color: var(--line);
 }
 .jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) :is(.field input, .field textarea, .phone-input-group, .phone-country-menu, .phone-country-search) {
-  background: linear-gradient(145deg, rgb(223 239 255 / .13), rgb(223 239 255 / .04));
+  background: linear-gradient(145deg, rgb(8 20 44 / .46), rgb(8 20 44 / .24));
   color: var(--navy);
   border-color: var(--form-border);
   border-radius: 10px;
 }
 .jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) :is(.phone-code-control, .close-button) {
-  background: rgb(193 209 248 / .13);
+  background: rgb(173 200 255 / .13);
   color: var(--teal);
   border-color: var(--form-border);
 }
@@ -259,7 +262,7 @@
   box-shadow: inset 0 0 0 1px #a8caff;
 }
 .jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) :is(.muted, .dialog-mobile-label, .form-status, .phone-country-option, .phone-picker-btn) { color: var(--muted); }
-.jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) .phone-country-option:is(:hover, .is-selected) { background: #354c79; color: var(--navy); }
+.jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) .phone-country-option:is(:hover, .is-selected) { background: #234887; color: var(--navy); }
 .jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) .button.whatsapp-btn {
   background: #294e50;
   color: #c9f2db;
@@ -272,22 +275,22 @@
 
 .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog .summary-toggle-icon,
 .jumbo-app.design-nine[data-theme="dark"] .confirmation-actions button:not(.primary) {
-  background: rgb(193 209 248 / .13);
+  background: rgb(173 200 255 / .13);
   color: #f1f5ff;
   border-color: #8195b7;
 }
 .jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .confirmation-dialog, .contact-panel) {
-  backdrop-filter: blur(22px) saturate(155%);
-  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
 }
 .jumbo-app.design-nine[data-theme="dark"] .contact-panel {
-  background: rgb(16 25 54 / .82);
-  border-color: rgb(193 209 248 / .25);
+  background: rgb(17 38 75 / .86);
+  border-color: rgb(173 200 255 / .30);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 14px 36px rgb(4 16 28 / .24);
 }
 .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog :is(.dialog-close-bar, .form-actions) { background: transparent; }
 .jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) .phone-country-menu {
-  background: #202e50;
+  background: #11264b;
   box-shadow: 0 14px 36px rgb(4 16 28 / .32);
 }
 .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog::backdrop {
@@ -304,4 +307,9 @@
 .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog .dialog-close-bar { background: rgb(200 226 255 / .06); }
 @media (max-width: 700px) {
   .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog .enquiry-summary { border-inline-end: 0; border-bottom: 1px solid var(--line); }
+}
+
+.jumbo-app.design-nine[data-theme="dark"] :is(.enquiry-dialog, .general-enquiry) .phone-country-search:focus-visible {
+  outline: 2px solid var(--brand-ice);
+  outline-offset: 2px;
 }

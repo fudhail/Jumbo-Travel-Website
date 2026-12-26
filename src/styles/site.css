@@ -238,3 +238,9 @@
   .jumbo-app .form-actions .button{width:100%;justify-content:center;min-height:48px}
   .jumbo-app .copy-button{align-self:center;min-height:44px;text-align:center}
 }
+
+/* Mobile enquiry sheet details inherit the Astra surface hierarchy. */
+.jumbo-app.design-nine[data-theme="dark"] .package-summary-details{border-color:var(--brand-border)}
+.jumbo-app.design-nine[data-theme="dark"] .sheet-grabber{background:var(--brand-control-border)}
+.jumbo-app.design-nine[data-theme="dark"] .faq-list details p{color:var(--brand-muted)}
+.jumbo-app.design-nine[data-theme="dark"] .faq-list summary:focus-visible{outline-color:var(--brand-ice)}
