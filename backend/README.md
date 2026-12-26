@@ -1,6 +1,6 @@
 # Jumbo Travel staff content panel
 
-The staff panel lives at `/backend/`. Node serves the API, uploaded media, and the built website from one origin. SQLite stores packages, videos, drafts, published versions, and staff sessions. No separate database server or paid CMS is required.
+The staff panel lives at `/staff`. Node serves the API, uploaded media, and the built website from one origin. SQLite stores packages, videos, drafts, published versions, and staff sessions. No separate database server or paid CMS is required.
 
 ## What staff can manage
 
@@ -49,7 +49,7 @@ On Linux/macOS, use `npm` instead of `npm.cmd`.
 Setup prompts for a password of at least 12 characters and does not display it. Only a salted password hash is stored. Run setup again to change the password and invalidate existing sessions. There is no default password.
 
 - Website: `http://localhost:5173/`
-- Staff panel: `http://localhost:5173/backend/`
+- Staff panel: `http://localhost:5173/staff`
 - API: `http://127.0.0.1:3001/api/content`
 
 The development command starts both Vite and the API. Port 5173 must be available; the development server does not silently switch ports because authentication depends on the origin. Stop any older Vite process first. Vite proxies `/api` and `/media` to Node. `npm run backend` starts only the API; `npm run dev:frontend` starts only Vite.
@@ -79,7 +79,7 @@ Windows and Linux both work. The server must support a long-running Node process
 1. Copy the application source, lockfile, and `public/` assets to the server. Run `npm ci` and `npm run build` from the project root. Keep the seed source files under `src/data/` because the server uses them when initializing a new database.
 2. Copy `backend/.env.example` to `backend/.env`. Set `PUBLIC_ORIGIN` to the exact public HTTPS origin, for example `https://www.example.com`. Use the real Jumbo domain, with no trailing path. Set `DATA_DIR` to a persistent directory outside the release folder if releases replace the application folder. Set `HOST=127.0.0.1` and `PORT=3001` when using a local reverse proxy. Configure `META_ACCESS_TOKEN` and optional `META_ACCOUNT_ID` using private environment settings or Staff > Integrations; `INSTAGAPI_API_KEY` is an optional fallback.
 3. Run `npm run backend:setup` using the same environment and data directory as the production service.
-4. Run `npm run start:production` as a managed background service under a restricted service account. Configure the server's existing web server to terminate HTTPS and forward the website, `/backend/`, `/api/`, and `/media/` to Node on its loopback port. Preserve the browser's `Origin` header. Configure upload limits to allow the chosen media limits. HTTP byte ranges must reach Node for MP4 playback.
+4. Run `npm run start:production` as a managed background service under a restricted service account. Configure the server's existing web server to terminate HTTPS and forward the website, `/staff`, `/api/`, and `/media/` to Node on its loopback port. Preserve the browser's `Origin` header. Configure upload limits to allow the chosen media limits. HTTP byte ranges must reach Node for MP4 playback.
 5. Open the public HTTPS staff URL, sign in, save a draft, publish it, and confirm the change on the public website. Restart the Node service and confirm the content remains.
 
 Production cookies require HTTPS. Use `npm run dev` for local HTTP testing; `npm run start:production` intentionally enables production authentication settings. The production server serves the built website and panel from `dist/`; Vite is not needed in production. Server-specific service registration and HTTPS proxy configuration depend on Jumbo's hosting environment.

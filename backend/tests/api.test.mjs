@@ -383,8 +383,14 @@ test("built public and staff entry pages are served without exposing backend fil
   assert.equal((await fetchPath("/?source=instagram", { redirect: "manual" })).status, 200);
   const redirect = await fetchPath("/backend?view=staff", { redirect: "manual" });
   assert.equal(redirect.status, 308);
-  assert.equal(redirect.headers.get("location"), "/backend/?view=staff");
-  const staff = await fetchPath("/backend/");
+  assert.equal(redirect.headers.get("location"), "/staff?view=staff");
+  for (const oldPath of ["/backend/", "/backend/index.html", "/staff/", "/staff/index.html"]) {
+    const old = await fetchPath(oldPath, { redirect: "manual" });
+    assert.equal(old.status, 308);
+    assert.equal(old.headers.get("location"), "/staff");
+  }
+  const staff = await fetchPath("/staff");
+  assert.equal(staff.headers.get("x-robots-tag"), "noindex");
   assert.equal(await staff.text(), "<title>Staff</title>");
   assert.equal(staff.headers.get("x-frame-options"), "DENY");
   assert.equal(staff.headers.get("content-security-policy"), null);
@@ -425,7 +431,7 @@ test("production requires a working deployment and protects public and staff res
     app.server.listen(0, "127.0.0.1");
     await listening;
     const base = `http://127.0.0.1:${app.server.address().port}`;
-    for (const path of ["/", "/backend/", "/api/admin/session"]) {
+    for (const path of ["/", "/staff", "/api/admin/session"]) {
       const response = await fetch(`${base}${path}`);
       assert.equal(response.status, 200);
       assert.equal(response.headers.get("strict-transport-security"), "max-age=31536000");

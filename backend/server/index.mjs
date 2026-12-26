@@ -225,7 +225,7 @@ export function createApplication(options = {}) {
     let path;
     try {
       path = requestPath(request);
-      if (path === "/backend" || path.startsWith("/backend/") || path === "/api" || path.startsWith("/api/")) {
+      if (path === "/staff" || path.startsWith("/staff/") || path === "/backend" || path.startsWith("/backend/") || path === "/api" || path.startsWith("/api/")) {
         response.setHeader("X-Robots-Tag", "noindex");
       }
       if (path === "/api/content") {

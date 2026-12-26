@@ -1,6 +1,6 @@
 # Jumbo Travel — Redesign Changelog
 
-Summary of UI, layout, mobile responsiveness, and interaction updates across the **Staff Content Studio** (`/backend/`), the **Public Website** (`/`), and the **Website Information Page** (`/privacy.html`).
+Summary of UI, layout, mobile responsiveness, and interaction updates across the **Staff Content Studio** (`/staff`), the **Public Website** (`/`), and the **Website Information Page** (`/privacy.html`).
 
 ---
 

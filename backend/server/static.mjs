@@ -31,8 +31,8 @@ function inside(root, file) {
 
 export async function serveStatic(request, response, path, distDir) {
   const search = request.url.includes("?") ? request.url.slice(request.url.indexOf("?")) : "";
-  if (path === "/backend") {
-    response.writeHead(308, { Location: `/backend/${search}` });
+  if (["/backend", "/backend/", "/backend/index.html", "/staff/", "/staff/index.html"].includes(path)) {
+    response.writeHead(308, { Location: `/staff${search}` });
     response.end();
     return;
   }
@@ -50,7 +50,7 @@ export async function serveStatic(request, response, path, distDir) {
 
   let file = path.slice(1);
   if (path === "/" || path === "/about" || experiences.some(item => path === `/holidays/${experienceSlug(item.category)}`)) file = "index.html";
-  if (path === "/backend/") file = "backend/index.html";
+  if (path === "/staff") file = "backend/index.html";
   if (file.split("/").some((segment) => segment.startsWith("."))) throw new HttpError(404, "Page was not found.");
 
   let target;

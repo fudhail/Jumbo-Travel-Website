@@ -1,6 +1,6 @@
 ﻿# Deploy Jumbo Travel on Render
 
-The application uses one persistent Node server for the public website, `/backend/`, `/api/` and `/media/`. Do not run Vite in production.
+The application uses one persistent Node server for the public website, `/staff`, `/api/` and `/media/`. Do not run Vite in production.
 
 ## Fix the existing service
 
@@ -23,7 +23,7 @@ The application uses one persistent Node server for the public website, `/backen
 
    The server uses Render's `RENDER_EXTERNAL_URL` when `PUBLIC_ORIGIN` is unset. Keep Render's assigned `PORT`; do not hard-code the local development port.
 4. Attach a persistent disk at `/var/data`. The database and uploaded media are then stored beneath `/var/data/jumbo`. The current SQLite/local-upload architecture requires a paid disk-capable service for durable content. A free service has ephemeral storage and is unsuitable for retaining staff edits/uploads.
-5. Redeploy. Check `/`, `/backend/` and `/api/content` on the public HTTPS domain. The absence of `backend/.env` in Render is expected; dashboard environment settings provide production configuration.
+5. Redeploy. Check `/`, `/staff` and `/api/content` on the public HTTPS domain. The absence of `backend/.env` in Render is expected; dashboard environment settings provide production configuration.
 
 A newly created cloud database seeds initial records once. Your local database and uploaded videos are not included by Git. If you need existing local staff content in Render, migrate the database and matching media together using the protected backup procedure. Do not copy a live SQLite file or place data under `dist/`.
 

@@ -15,7 +15,7 @@ npm.cmd run start
 Use `npm` instead of `npm.cmd` outside Windows. Setup uses a hidden password prompt; do not commit credentials.
 
 - Website: http://localhost:5173/
-- Staff panel: http://localhost:5173/backend/
+- Staff panel: http://localhost:5173/staff
 - API: http://127.0.0.1:3001/api/content
 
 `npm run start` runs Node and Vite locally. On Render or with `NODE_ENV=production`, it serves the built website, staff panel and API from one production Node process. `npm run dev` explicitly starts local development. `npm run dev:frontend` and `npm run backend` run them separately. Keep port 5173 available: authentication requires the exact origin.

@@ -25,12 +25,12 @@ try {
   app.server.listen(process.argv.includes('--serve') ? 3101 : 0, '127.0.0.1');
   await once(app.server, 'listening');
   const base = `http://127.0.0.1:${app.server.address().port}`;
-  for (const path of ['/', '/backend/', '/privacy.html', '/website-information.css', '/favicon.jpg', '/robots.txt']) {
+  for (const path of ['/', '/staff', '/privacy.html', '/website-information.css', '/favicon.jpg', '/robots.txt']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200, path);
     assert(response.headers.get('content-security-policy'), `CSP missing: ${path}`);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
-    if (path === '/backend/') assert(response.headers.get('x-robots-tag')?.includes('noindex'));
+    if (path === '/staff') assert(response.headers.get('x-robots-tag')?.includes('noindex'));
   }
   const html = await (await fetch(base)).text();
   for (const asset of [...html.matchAll(/(?:src|href)="(\/assets\/[^"#?]+)"/g)].map(match => match[1])) {

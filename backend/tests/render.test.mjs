@@ -66,7 +66,7 @@ test("npm start's launcher serves the built frontend, staff and API on one Rende
       if (match) { clearTimeout(timer); done(Number(match[1])); }
     });
   });
-  for (const path of ["/", "/backend/", "/api/content"]) {
+  for (const path of ["/", "/staff", "/api/content"]) {
     const response = await fetch(`http://127.0.0.1:${port}${path}`);
     assert.equal(response.status, 200, path);
     assert(response.headers.get("content-security-policy"));

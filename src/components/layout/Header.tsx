@@ -148,7 +148,7 @@ export function Header() {
             }}>
               <summary>Leisure Products</summary>
               <div className="leisure-menu-links">
-                {LEISURE_PRODUCTS.map(([label, url]) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" onClick={() => { if (leisureMenu.current) leisureMenu.current.open = false; setMenuOpen(false); }}><span>{label}</span><Arrow /></a>)}
+                {LEISURE_PRODUCTS.map(([label, url]) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" onClick={() => { if (leisureMenu.current) leisureMenu.current.open = false; setMenuOpen(false); }}><span>{label}</span><span className="leisure-link-arrow" aria-hidden="true"><Arrow direction="right" /></span></a>)}
               </div>
             </details>
 
