@@ -1,6 +1,10 @@
 import { usePagination, Pagination } from './Pagination';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createAppQueryClient } from '../../src/app/queryClient';
+import { useAdminUI } from './adminUI';
+import { request, json } from './api';
 import type { TravelFilm, TravelPackage, VideoFeedMode } from '../../src/types/travel';
 import { isVideoFeedMode } from '../../src/utils/videoFeedMode';
 import { VideoFields } from './VideoFields';
@@ -12,7 +16,7 @@ import type { FieldOptions } from './EditorField';
 import { PackageFields } from './PackageFields';
 import { preparePackageDraft } from './packageDraft';
 import { ContentPreview } from './ContentPreview';
-import { LOGO } from '../../src/config/site';
+import { LOGO, WHITE_LOGO } from '../../src/config/site';
 import { CloseIcon } from '../../src/components/ui/Icon';
 import {
   AlertIcon,
@@ -44,6 +48,8 @@ import { getVideoSource } from '../../src/utils/videoSource';
 import type { VideoSource } from '../../src/utils/videoSource';
 import type { CategorySettings } from '../../src/services/packages';
 import { getDefaultCategoryHeroImage } from '../../src/data/categoryHeroImages';
+import { IntegrationSettings } from './IntegrationSettings';
+import { VideoFeedSettings } from './VideoFeedSettings';
 
 const safeImage = (value?: string) =>
   !!value && (/^https:\/\//i.test(value) || /^\/media\/[a-f0-9-]+\.(jpg|jpeg|png|webp)$/i.test(value));
@@ -58,12 +64,6 @@ type Library = Record<Kind, Entry[]>;
 const empty: Library = { packages: [], videos: [] };
 const labels: Record<Kind, string> = { packages: 'Holidays', videos: 'Stories' };
 const DEFAULT_CATEGORIES = ['Winter escapes', 'Family', 'Beach', 'City breaks', 'Cruises', 'Deserts'];
-const VIDEO_FEED_OPTIONS: ReadonlyArray<{ value: VideoFeedMode; label: string; description: string }> = [
-  { value: 'api', label: 'Instagram API', description: 'Latest reels from Jumbo Travel' },
-  { value: 'upload', label: 'Uploads', description: 'Staff videos and photo stories' },
-  { value: 'both', label: 'Both', description: 'Reels followed by staff stories' },
-];
-
 const fieldLabels: Record<string, string> = {
   title: 'Name',
   destination: 'Destination',
@@ -99,28 +99,14 @@ const blank = (kind: Kind): Content =>
     ? { id: '', title: '', destination: '', category: '', duration: '', image: '', badge: '', price: '', description: '', inclusions: [], variants: '', context: '' }
     : { sourceType: 'upload', id: '', title: '', location: '', subtitle: '', poster: '', src: '', instagramUrl: '', captions: '' };
 
-async function request(path: string, options: RequestInit = {}) {
-  const response = await fetch('/api/admin' + path, { credentials: 'same-origin', ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(
-      response.status === 401 && path !== '/login'
-        ? 'Your session expired. Open this page in another tab and sign in, then return here to save your changes.'
-        : response.status === 409
-          ? 'This item changed elsewhere. Reload the page to see the latest version; copy any unsaved changes first.'
-          : data.error || 'Something went wrong. Please try again.',
-    );
-  }
-  return data;
-}
-
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-});
-
 function App() {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({ mutationFn: ({ path, options }: { path: string; options: RequestInit }) => request(path, options), gcTime: 0 });
+  async function write(path: string, options: RequestInit) {
+    try { return await mutation.mutateAsync({ path, options }); }
+    finally { mutation.reset(); }
+  }
+  const { kind, setKind, viewMode, setViewMode, query, setQuery, filter, setFilter, categoryFilter, setCategoryFilter } = useAdminUI();
   const { confirm, confirmationDialog } = useConfirmation();
   const pagination = usePagination();
   const [inputModality, setInputModality] = useState('pointer');
@@ -136,17 +122,20 @@ function App() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [library, setLibrary] = useState<Library>(empty);
-  const [kind, setKind] = useState<Kind>('packages');
+  const { data: library = empty } = useQuery<Library>({ queryKey: ['admin', 'content'], queryFn: () => request('/content'), enabled: false });
+  const setLibrary = (value: Library | ((previous: Library) => Library)) => {
+    queryClient.setQueryData<Library>(['admin', 'content'], previous => typeof value === 'function' ? value(previous ?? empty) : value);
+  };
   const [inbox, setInbox] = useState(false);
   const [destinations, setDestinations] = useState(false);
   const [categoriesTab, setCategoriesTab] = useState(false);
+  const [integrationsTab, setIntegrationsTab] = useState(false);
+  const [integrationDirty, setIntegrationDirty] = useState(false);
   const [destinationDirty, setDestinationDirty] = useState(false);
   const [destinationBusy, setDestinationBusy] = useState(false);
   const [destinationSummary, setDestinationSummary] = useState<{ total: number; live: number; pending: number } | null>(null);
   const [enquiryDirty, setEnquiryDirty] = useState(false);
   const [enquiryCount, setEnquiryCount] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
   const [selected, setSelected] = useState<string | null>(null);
@@ -154,9 +143,6 @@ function App() {
   const [dirty, setDirty] = useState(false);
   const [editRevision, setEditRevision] = useState<number | null>(null);
   const pendingRef = useRef(false);
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<'all' | 'published' | 'draft' | 'modified'>('all');
-  const [categoryFilter, setCategoryFilter] = useState('All');
   const [configuredCategories, setConfiguredCategories] = useState<string[]>(DEFAULT_CATEGORIES);
   const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
   const [categorySettingsDirty, setCategorySettingsDirty] = useState(false);
@@ -200,9 +186,9 @@ function App() {
 
   const refresh = useCallback(async () => {
     const [data, categoryData, feedSettings] = await Promise.all([
-      request('/content'),
-      request('/categories').catch(() => null),
-      request('/video-feed-mode'),
+      queryClient.fetchQuery({ queryKey: ['admin', 'content'], queryFn: () => request('/content'), staleTime: 0 }),
+      queryClient.fetchQuery({ queryKey: ['admin', 'categories'], queryFn: () => request('/categories'), staleTime: 0 }).catch(() => null),
+      queryClient.fetchQuery({ queryKey: ['admin', 'video-feed-mode'], queryFn: () => request('/video-feed-mode'), staleTime: 0 }),
     ]);
     if (!isVideoFeedMode(feedSettings.mode) || typeof feedSettings.apiConfigured !== 'boolean') {
       throw new Error('The video source settings response is invalid.');
@@ -221,7 +207,7 @@ function App() {
       setCategoryImages(Object.fromEntries(images));
     }
     return data as Library;
-  }, []);
+  }, [queryClient]);
 
   const loadLibrary = useCallback(async () => {
     setLoading(true);
@@ -241,7 +227,7 @@ function App() {
     setError('');
     setNotice('');
     try {
-      const saved = await request('/video-feed-mode', json('PUT', { mode }));
+      const saved = await write('/video-feed-mode', json('PUT', { mode }));
       if (!isVideoFeedMode(saved.mode) || typeof saved.apiConfigured !== 'boolean') {
         throw new Error('The saved video source response is invalid.');
       }
@@ -256,7 +242,7 @@ function App() {
   }
 
   useEffect(() => {
-    request('/session')
+    queryClient.fetchQuery({ queryKey: ['admin', 'session'], queryFn: () => request('/session'), staleTime: 0, retry: false })
       .then((data) => setAuthenticated(data.authenticated))
       .catch((e) => {
         setError(e.message);
@@ -270,14 +256,14 @@ function App() {
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty || enquiryDirty || destinationDirty || categorySettingsDirty) {
+      if (dirty || enquiryDirty || destinationDirty || categorySettingsDirty || integrationDirty) {
         e.preventDefault();
         e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty, enquiryDirty, destinationDirty, categorySettingsDirty]);
+  }, [dirty, enquiryDirty, destinationDirty, categorySettingsDirty, integrationDirty]);
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -297,7 +283,7 @@ function App() {
     };
   }, [openMenuId]);
 
-  const leave = async () => !pendingRef.current && !locked && !destinationBusy && !savingCategories && (!(dirty || enquiryDirty || destinationDirty || categorySettingsDirty) || await confirm({ title: 'Discard unsaved changes?', message: 'Your latest edits have not been saved. Discard them to continue, or keep editing.', confirmLabel: 'Discard changes', cancelLabel: 'Keep editing' }));
+  const leave = async () => !pendingRef.current && !locked && !destinationBusy && !savingCategories && (!(dirty || enquiryDirty || destinationDirty || categorySettingsDirty || integrationDirty) || await confirm({ title: 'Discard unsaved changes?', message: 'Your latest edits have not been saved. Discard them to continue, or keep editing.', confirmLabel: 'Discard changes', cancelLabel: 'Keep editing' }));
 
   const select = async (entry: Entry | null) => {
     if (!(await leave())) return;
@@ -329,7 +315,7 @@ function App() {
     setOpenMenuId(null);
     if (!(await confirm({ title: "Delete this item?", message: `Delete "${entry.draft.title || 'this item'}" permanently? It will be removed from the website and studio. This cannot be undone.`, confirmLabel: "Delete permanently" }))) return;
     void action(async () => {
-      await request('/' + kind + '/' + encodeURIComponent(entry.id), json('DELETE', { revision: entry.revision }));
+      await write('/' + kind + '/' + encodeURIComponent(entry.id), json('DELETE', { revision: entry.revision }));
       setLibrary((old) => ({ ...old, [kind]: old[kind].filter((item) => item.id !== entry.id) }));
       if (selected === entry.id) {
         setForm(null);
@@ -347,10 +333,11 @@ function App() {
   };
 
   const switchKind = async (next: Kind) => {
-    if ((!inbox && !destinations && !categoriesTab && next === kind) || !(await leave())) return;
+    if ((!inbox && !destinations && !categoriesTab && !integrationsTab && next === kind) || !(await leave())) return;
     setInbox(false);
     setDestinations(false);
     setCategoriesTab(false);
+    setIntegrationsTab(false); setIntegrationDirty(false);
     setDestinationDirty(false);
     setEnquiryDirty(false);
     setCategorySettingsDirty(false);
@@ -429,7 +416,7 @@ function App() {
   const login = (e: React.FormEvent) => {
     e.preventDefault();
     void action(async () => {
-      await request('/login', json('POST', { password }));
+      await write('/login', json('POST', { password }));
       setPassword('');
       setAuthenticated(true);
     });
@@ -477,7 +464,7 @@ function App() {
       let saved = false;
 
       if (selected === 'new') {
-        const result = await request('/' + kind, json('POST', { draft }));
+        const result = await write('/' + kind, json('POST', { draft }));
         id = result.id;
         reviewedRevision = 1;
         saved = true;
@@ -485,7 +472,7 @@ function App() {
         setEditRevision(reviewedRevision);
         setDirty(false);
       } else if (id && dirty && reviewedRevision !== null) {
-        await request('/' + kind + '/' + encodeURIComponent(id), json('PUT', { draft, revision: reviewedRevision }));
+        await write('/' + kind + '/' + encodeURIComponent(id), json('PUT', { draft, revision: reviewedRevision }));
         reviewedRevision += 1;
         saved = true;
         setEditRevision(reviewedRevision);
@@ -496,7 +483,7 @@ function App() {
 
       if (publish) {
         try {
-          await request('/' + kind + '/' + encodeURIComponent(id) + '/publish', json('POST', { revision: reviewedRevision }));
+          await write('/' + kind + '/' + encodeURIComponent(id) + '/publish', json('POST', { revision: reviewedRevision }));
           setEditRevision(reviewedRevision + 1);
         } catch (e) {
           const message = e instanceof Error ? e.message : 'Please try again.';
@@ -527,7 +514,7 @@ function App() {
     }
     void action(async () => {
       const id = current.id;
-      await request(
+      await write(
         '/' + kind + '/' + encodeURIComponent(id) + (verb === 'delete' ? '' : '/unpublish'),
         json(verb === 'delete' ? 'DELETE' : 'POST', { revision: editRevision }),
       );
@@ -562,7 +549,7 @@ function App() {
     if (!publish && !(await confirm({ title: "Unpublish this item?", message: `Remove "${entry.draft.title}" from the live website? Its saved draft will remain.`, confirmLabel: "Unpublish" }))) return;
     void action(async () => {
       try {
-        await request('/' + kind + '/' + encodeURIComponent(entry.id) + (publish ? '/publish' : '/unpublish'),
+        await write('/' + kind + '/' + encodeURIComponent(entry.id) + (publish ? '/publish' : '/unpublish'),
           json('POST', { revision: entry.revision }));
       } catch (error) {
         throw new Error(`${publish ? 'Could not publish' : 'Could not unpublish'} "${entry.draft.title}": ${error instanceof Error ? error.message : 'Please try again.'}${publish ? ' Open Edit to review the required fields.' : ''}`);
@@ -592,7 +579,7 @@ function App() {
       const target = index + offset;
       if (target < 0 || target >= ids.length) return;
       [ids[index], ids[target]] = [ids[target], ids[index]];
-      await request('/' + kind + '/order', json('PUT', { ids, expectedIds }));
+      await write('/' + kind + '/order', json('PUT', { ids, expectedIds }));
       const reordered = ids.map((id) => library[kind].find((item) => item.id === id)!).filter(Boolean);
       setLibrary((old) => ({ ...old, [kind]: reordered }));
       try {
@@ -617,7 +604,7 @@ function App() {
     setUploading(key);
     setError('');
     try {
-      const data = await request('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      const data = await write('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
       update(key, data.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Upload failed.');
@@ -671,7 +658,7 @@ function App() {
           />
           <div className="login-brand">
             <img src={LOGO} alt="Jumbo Travel" />
-            <span className="studio-pill">Content Studio</span>
+            <span className="studio-name">Content Studio</span>
           </div>
           <div className="eyebrow">
             <span />
@@ -755,7 +742,7 @@ function App() {
   const saveCategorySettings = async (nextCategories: string[], nextImages: Record<string, string>): Promise<CategorySettings> => {
     setSavingCategories(true);
     try {
-      const saved = await request('/categories', json('PUT', { categories: nextCategories, images: nextImages }));
+      const saved = await write('/categories', json('PUT', { categories: nextCategories, images: nextImages }));
       setConfiguredCategories(saved.categories);
       setCategoryImages(saved.images || {});
       if (categoryFilter !== 'All' && !saved.categories.includes(categoryFilter)) {
@@ -777,7 +764,7 @@ function App() {
     pendingRef.current = true;
     setUploading('category-image');
     try {
-      const data = await request('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      const data = await write('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
       if (typeof data.url !== 'string' || !safeImage(data.url)) throw new Error('The uploaded image response is invalid.');
       return data.url;
     } finally {
@@ -803,16 +790,16 @@ function App() {
       <aside className="sidebar">
         <div className="sidebar-top">
           <div className="sidebar-brand">
-            <img className="logo" src={LOGO} alt="Jumbo Travel" />
-            <span className="studio-pill">Content Studio</span>
+            <img className="logo" src={WHITE_LOGO} alt="Jumbo Travel" />
+            <span className="studio-name">Content Studio</span>
           </div>
-          <div className="studio-label">WORKSPACE</div>
+          <div className="studio-label">Content</div>
           <nav aria-label="Content sections">
             {(['packages', 'videos'] as Kind[]).map((k) => (
               <button
                 key={k}
-                className={!inbox && !destinations && !categoriesTab && kind === k ? 'nav-active' : ''}
-                aria-current={!inbox && !destinations && !categoriesTab && kind === k ? 'page' : undefined}
+                className={!inbox && !destinations && !categoriesTab && !integrationsTab && kind === k ? 'nav-active' : ''}
+                aria-current={!inbox && !destinations && !categoriesTab && !integrationsTab && kind === k ? 'page' : undefined}
                 onClick={() => switchKind(k)}
               >
                 <span className="nav-icon">{k === 'packages' ? <PackageIcon /> : <FilmIcon />}</span>
@@ -823,7 +810,7 @@ function App() {
             <button className={categoriesTab ? 'nav-active' : ''} aria-current={categoriesTab ? 'page' : undefined} onClick={async () => {
               if (categoriesTab || !(await leave())) return;
               setForm(null); setSelected(null); setDirty(false); setInbox(false); setDestinations(false);
-              setEnquiryDirty(false); setDestinationDirty(false); setCategorySettingsDirty(false); setCategoriesTab(true);
+              setEnquiryDirty(false); setDestinationDirty(false); setCategorySettingsDirty(false); setIntegrationsTab(false); setIntegrationDirty(false); setCategoriesTab(true);
             }}>
               <span className="nav-icon"><GridIcon /></span>
               <span className="nav-text">Categories</span>
@@ -832,29 +819,31 @@ function App() {
             <button className={destinations ? 'nav-active' : ''} aria-current={destinations ? 'page' : undefined} onClick={async () => {
               if (destinations || !(await leave())) return;
               setForm(null); setSelected(null); setDirty(false); setInbox(false); setCategoriesTab(false);
-              setEnquiryDirty(false); setCategorySettingsDirty(false); setDestinations(true);
+              setEnquiryDirty(false); setCategorySettingsDirty(false); setIntegrationsTab(false); setIntegrationDirty(false); setDestinations(true);
             }}>
               <span className="nav-icon"><GlobeIcon /></span>
               <span className="nav-text">Destinations</span>
               {destinationSummary !== null && <small>{destinationSummary.total}</small>}
             </button>
+            <div className="nav-section-label">Operations</div>
             <button className={inbox ? 'nav-active' : ''} aria-current={inbox ? 'page' : undefined} onClick={async () => {
               if (inbox || !(await leave())) return;
               setForm(null); setSelected(null); setDirty(false); setDestinations(false); setCategoriesTab(false);
-              setDestinationDirty(false); setCategorySettingsDirty(false); setInbox(true);
+              setDestinationDirty(false); setCategorySettingsDirty(false); setIntegrationsTab(false); setIntegrationDirty(false); setInbox(true);
             }}>
               <span className="nav-icon"><InboxIcon /></span>
               <span className="nav-text">Enquiries</span>
               {enquiryCount !== null && <small>{enquiryCount}</small>}
             </button>
+            <button className={integrationsTab ? 'nav-active' : ''} aria-current={integrationsTab ? 'page' : undefined} onClick={async () => {
+              if (integrationsTab || !(await leave())) return;
+              setForm(null); setSelected(null); setDirty(false); setInbox(false); setDestinations(false); setCategoriesTab(false);
+              setEnquiryDirty(false); setDestinationDirty(false); setCategorySettingsDirty(false); setIntegrationsTab(true);
+            }}><span className="nav-icon"><GlobeIcon /></span><span className="nav-text">Integrations</span></button>
           </nav>
         </div>
 
         <div className="side-bottom">
-          <div className="side-tip">
-            <strong>Private drafts</strong>
-            <p>Holiday and story drafts stay private until published. Category and story-source settings apply when saved.</p>
-          </div>
           <a href="/" target="_blank" rel="noreferrer" className="side-link" aria-label="View live site" title="View live site">
             <GlobeIcon />
             <span>View live site</span>
@@ -866,8 +855,8 @@ function App() {
             onClick={async () => {
               if (!(await leave())) return;
               void action(async () => {
-                await request('/logout', json('POST', {}));
-                setAuthenticated(false);
+                await write('/logout', json('POST', {}));
+                setAuthenticated(false); queryClient.clear(); setIntegrationsTab(false); setIntegrationDirty(false); setInbox(false);
                 setEnquiryDirty(false);
                 setDestinationDirty(false);
                 setDestinations(false);
@@ -890,7 +879,7 @@ function App() {
           <div className="topbar-breadcrumb">
             <span className="topbar-brand">JUMBO TRAVEL</span>
             <span className="topbar-sep" aria-hidden="true">/</span>
-            <strong>{inbox ? 'Enquiries' : destinations ? 'Destinations' : categoriesTab ? 'Categories' : labels[kind]}</strong>
+            <strong>{inbox ? 'Enquiries' : destinations ? 'Destinations' : categoriesTab ? 'Categories' : integrationsTab ? 'Integrations' : labels[kind]}</strong>
             <span className="topbar-summary">
               {inbox
                 ? (enquiryCount !== null ? `${enquiryCount} ${enquiryCount === 1 ? 'request' : 'requests'}` : 'Private requests')
@@ -898,7 +887,7 @@ function App() {
                   ? (destinationSummary ? <>{destinationSummary.live} live{destinationSummary.pending > 0 ? ` · ${destinationSummary.pending} pending` : ''}</> : 'Homepage showcase')
                   : categoriesTab
                     ? `${configuredCategories.length} homepage categories`
-                    : <>{liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}</>}
+                    : integrationsTab ? 'Connection settings' : <>{liveCount} live{pendingCount > 0 ? ` · ${pendingCount} pending` : ''}</>}
             </span>
           </div>
           <div className="topbar-actions">
@@ -909,7 +898,7 @@ function App() {
           </div>
         </header>
 
-        {inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} onCountChange={setEnquiryCount} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} viewMode={viewMode} onViewModeChange={setViewMode} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} onSummaryChange={setDestinationSummary} /> : categoriesTab ? <CategoryManager
+        {integrationsTab ? <IntegrationSettings request={request} onDirtyChange={setIntegrationDirty} onSaved={() => { void refresh().catch(() => setNotice("Integration settings saved. Reload to refresh the story source status.")); }} /> : inbox ? <EnquiryInbox onDirtyChange={setEnquiryDirty} onCountChange={setEnquiryCount} /> : destinations ? <DestinationManager packages={library.packages.filter(item => item.status !== 'draft').map(item => ({ id: item.id, title: item.draft.title }))} viewMode={viewMode} onViewModeChange={setViewMode} onDirtyChange={setDestinationDirty} onBusyChange={setDestinationBusy} onSummaryChange={setDestinationSummary} /> : categoriesTab ? <CategoryManager
           categories={configuredCategories}
           images={categoryImages}
           defaultImages={categoryDefaultImages}
@@ -951,50 +940,11 @@ function App() {
             </div>
           )}
 
-          {kind === 'videos' && (
-            <section className="video-feed-setting library" aria-labelledby="video-feed-heading">
-              <div className="library-head">
-                <div>
-                  <h2 id="video-feed-heading">Website story source</h2>
-                  <p>Choose what appears in the Stories section. This setting applies immediately.</p>
-                </div>
-              </div>
-              <fieldset className="content-source video-feed-options" disabled={savingVideoFeedMode}>
-                <legend className="sr-only">Choose the public video source</legend>
-                <div className="source-options" role="group" aria-label="Website story source">
-                  {VIDEO_FEED_OPTIONS.map(({ value, label, description }) => (
-                    <button
-                      type="button"
-                      key={value}
-                      className="source-card"
-                      aria-pressed={videoFeedMode === value}
-                      onClick={() => void changeVideoFeedMode(value)}
-                    >
-                      <strong>{label}</strong>
-                      <small>{description}</small>
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              {!apiConfigured && (
-                <p className="source-helper" role="status">
-                  Instagram API mode needs the server-side INSTAGAPI_API_KEY to be configured.
-                </p>
-              )}
-              {savingVideoFeedMode && <p role="status">Saving video source...</p>}
-            </section>
-          )}
+          {kind === 'videos' && <VideoFeedSettings {...{ videoFeedMode, savingVideoFeedMode, apiConfigured, changeVideoFeedMode }} />}
 
           <section className="library" aria-label={kind === 'packages' ? 'Package listings' : 'Travel stories'}>
-            <div className="library-head">
-              <div>
-                <p>
-                  {canArrange
-                    ? 'Use the up and down controls to adjust display order on the live site.'
-                    : 'Ordering is paused while searching or filtering.'}
-                </p>
-              </div>
-              <div className="library-tools">
+            <div className="catalog-toolbar">
+              <div className="catalog-controls">
                 <label className="search-field">
                   <SearchIcon />
                   <span className="sr-only">Search {kind}</span>
@@ -1010,6 +960,21 @@ function App() {
                   )}
                 </label>
 
+                <label className="catalog-select">
+                  <span className="sr-only">Publication status</span>
+                  <select value={filter} onChange={event => setFilter(event.currentTarget.value as typeof filter)}>
+                    {(['all', 'published', 'draft', 'modified'] as const).map(status => (
+                      <option key={status} value={status}>{status === 'all' ? 'All statuses' : statusNames[status]} ({filterCounts[status]})</option>
+                    ))}
+                  </select>
+                </label>
+                {kind === 'packages' && <label className="catalog-select">
+                  <span className="sr-only">Holiday category</span>
+                  <select value={categoryFilter} onChange={event => setCategoryFilter(event.currentTarget.value)}>
+                    <option value="All">All categories ({list.length})</option>
+                    {categories.map(cat => <option key={cat} value={cat}>{cat} ({list.filter(entry => (entry.draft as TravelPackage).category.trim().toLowerCase() === cat.trim().toLowerCase()).length})</option>)}
+                  </select>
+                </label>}
                 <div className="view-toggle" role="group" aria-label="Layout view">
                   <button
                     type="button"
@@ -1031,62 +996,13 @@ function App() {
                   </button>
                 </div>
               </div>
-            </div>
-
-            <div className="filters-bar">
-              <div className="filters">
-                {(['all', 'published', 'draft', 'modified'] as const).map((status) => (
-                  <button
-                    key={status}
-                    aria-pressed={filter === status}
-                    className={filter === status ? 'active' : ''}
-                    onClick={() => setFilter(status)}
-                  >
-                    <span>{status === 'all' ? 'All' : statusNames[status]}</span>
-                    <small>{filterCounts[status]}</small>
-                  </button>
-                ))}
-              </div>
-              <div className="filters-actions">
-                {!canArrange && (
-                  <button
-                    type="button"
-                    className="text-button reset-filter"
-                    onClick={() => {
-                      setFilter('all');
-                      setCategoryFilter('All');
-                      setQuery('');
-                    }}
-                  >
-                    Reset filters
-                  </button>
-                )}
+              <div className="catalog-results">
+                <span role="status">{filtered.length} {kind === 'packages' ? (filtered.length === 1 ? 'package' : 'packages') : (filtered.length === 1 ? 'story' : 'stories')}{!canArrange && ` of ${list.length}`}</span>
+                {!canArrange && <><span className="catalog-order-note">Ordering paused while filtering</span><button type="button" className="text-button reset-filter" onClick={() => { setFilter('all'); setCategoryFilter('All'); setQuery(''); }}>Clear filters</button></>}
               </div>
             </div>
 
-            {kind === 'packages' && (
-              <div className="filters category-filters" aria-label="Filter by holiday category">
-                {['All', ...categories].map((cat) => {
-                  const count =
-                    cat === 'All'
-                      ? list.length
-                      : list.filter((entry) => (entry.draft as TravelPackage).category.trim().toLowerCase() === cat.trim().toLowerCase()).length;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      aria-pressed={categoryFilter === cat}
-                      className={categoryFilter === cat ? 'active' : ''}
-                      onClick={() => setCategoryFilter(cat)}
-                    >
-                      <span>{cat}</span>
-                      <small>{count}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
+            
             {loading ? (
               <div className="empty" role="status">
                 Loading your content...
@@ -1592,4 +1508,4 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<QueryClientProvider client={createAppQueryClient()}><App /></QueryClientProvider>);

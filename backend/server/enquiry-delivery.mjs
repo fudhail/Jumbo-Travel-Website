@@ -1,18 +1,40 @@
-export function createEnquiryDelivery(store, { enquiryWebhookUrl, enquiryWebhookSecret, enquiryRecipient }, fetchImpl = fetch) {
+export async function checkGoogleIntegration(config, fetchImpl = fetch) {
+  const { enquiryWebhookUrl, enquiryWebhookSecret, enquiryRecipient, sheetUrl } = config;
+  if (!enquiryWebhookUrl || !enquiryWebhookSecret) return { ok: false, error: "Google delivery is not configured." };
+  const sheetId = sheetUrl ? new URL(sheetUrl).pathname.split("/")[3] : "";
+  try {
+    const response = await fetchImpl(enquiryWebhookUrl, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "check", secret: enquiryWebhookSecret, recipient: enquiryRecipient, sheetId }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json();
+    if (!response.ok || result.ok !== true || result.checked !== true || typeof result.sheetId !== "string" || (sheetId && result.sheetId !== sheetId)) throw new Error();
+    return { ok: true };
+  } catch { return { ok: false, error: "Google connection check failed. Verify the deployment, secret, recipient, and spreadsheet link." }; }
+}
+
+export function createEnquiryDelivery(store, config, fetchImpl = fetch) {
   let running = null;
   let stopped = false;
-  const configured = Boolean(enquiryWebhookUrl && enquiryWebhookSecret);
+  const getConfig = typeof config === "function" ? config : () => config;
 
   function flush() {
-    if (!configured || stopped || running) return running;
+    const current = getConfig();
+    const { enquiryWebhookUrl, enquiryWebhookSecret, enquiryRecipient, sheetUrl } = current;
+    if (!enquiryWebhookUrl || !enquiryWebhookSecret || stopped || running) return running;
     running = (async () => {
-      for (const { status, notes, revision, updatedAt, ...enquiry } of store.pendingEnquiryDeliveries()) {
-        if (stopped) break;
+      const pending = store.pendingEnquiryDeliveries();
+      if (!pending.length) return;
+      if (sheetUrl && !(await checkGoogleIntegration(current, fetchImpl)).ok) return;
+      for (const { status, notes, revision, updatedAt, ...enquiry } of pending) {
+        const latest = getConfig();
+        if (stopped || latest.enquiryWebhookUrl !== enquiryWebhookUrl || latest.enquiryWebhookSecret !== enquiryWebhookSecret || latest.sheetUrl !== sheetUrl) break;
         try {
           const response = await fetchImpl(enquiryWebhookUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ secret: enquiryWebhookSecret, recipient: enquiryRecipient, enquiry }),
+            body: JSON.stringify({ secret: enquiryWebhookSecret, recipient: enquiryRecipient, sheetId: sheetUrl ? new URL(sheetUrl).pathname.split("/")[3] : "", enquiry }),
             signal: AbortSignal.timeout(15000),
           });
           const result = await response.json();
@@ -27,9 +49,9 @@ export function createEnquiryDelivery(store, { enquiryWebhookUrl, enquiryWebhook
     return running;
   }
 
-  const interval = configured ? setInterval(flush, 60000) : null;
+  const interval = setInterval(flush, 60000);
   interval?.unref();
-  if (configured) flush();
+  flush();
   return {
     flush,
     async close() {

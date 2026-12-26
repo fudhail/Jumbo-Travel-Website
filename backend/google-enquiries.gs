@@ -36,6 +36,14 @@ function doPost(event) {
   if (!secret || data.secret !== secret || data.recipient !== recipient || !["fudhailmrahman@gmail.com", "holidays@jumbotravels.com"].includes(recipient)) {
     return result({ ok: false });
   }
+  const spreadsheetId = properties.getProperty("SPREADSHEET_ID");
+  if (!spreadsheetId || (data.sheetId && data.sheetId !== spreadsheetId)) return result({ ok: false });
+  if (data.action === "check") {
+    try {
+      const sheet = SpreadsheetApp.openById(spreadsheetId).getSheetByName("Enquiries");
+      return result({ ok: Boolean(sheet), checked: true, sheetId: spreadsheetId });
+    } catch (_) { return result({ ok: false }); }
+  }
   const enquiry = data.enquiry;
   if (!enquiry || !/^JT-[A-F0-9]{16}$/.test(enquiry.reference)) return result({ ok: false });
   const lock = LockService.getScriptLock();

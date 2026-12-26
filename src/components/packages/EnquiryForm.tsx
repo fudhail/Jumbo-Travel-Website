@@ -4,6 +4,7 @@ import type { Enquiry, TravelPackage } from "../../types/travel";
 import { createEmail, createWhatsApp } from "../../utils/enquiryEmail";
 import { combineDialCode } from "../../utils/phone";
 import { saveEnquiry } from "../../services/enquiries";
+import { useMutation } from "@tanstack/react-query";
 
 const dialCodes = [
   ["Kuwait", "+965"], ["India", "+91"], ["United Arab Emirates", "+971"],
@@ -42,6 +43,10 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
   onSubmitted?: () => void;
 }) {
   const phoneId = useId();
+  const { mutateAsync: submitEnquiry } = useMutation({
+    mutationFn: ({ values, submissionId }: { values: Enquiry; submissionId: string }) => saveEnquiry(item, values, submissionId),
+    gcTime: 0,
+  });
   const general = item.id === "general-enquiry";
   const [dialCode, setDialCode] = useState("+965");
   const [codeMenuOpen, setCodeMenuOpen] = useState(false);
@@ -132,7 +137,7 @@ export function EnquiryForm({ item, onSubmittingChange, onSubmitted }: {
     onSubmittingChange?.(true);
     setError(""); setStatus("Saving your enquiry securely…"); setFallback("");
     try {
-      const result = await saveEnquiry(item, values, submissionId);
+      const result = await submitEnquiry({ values, submissionId });
       setSaved({ ...result, values });
       onSubmitted?.();
       setStatus(`Enquiry saved for our team. Your reference is ${result.reference}.`);

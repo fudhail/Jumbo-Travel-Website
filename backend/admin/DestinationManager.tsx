@@ -1,5 +1,7 @@
 import { usePagination, Pagination } from './Pagination';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { request, json } from './api';
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CloseIcon } from '../../src/components/ui/Icon';
 import { useConfirmation } from '../../src/components/ui/useConfirmation';
 import {
@@ -50,32 +52,14 @@ const blank = (): Destination => ({
   packageId: '',
 });
 
+const destinationsKey = ['admin', 'destinations'] as const;
+const emptyDestinations: Entry[] = [];
+
 const statusNames: Record<Entry['status'], string> = {
   published: 'Live',
   draft: 'Draft',
   modified: 'Unpublished edits',
 };
-
-async function request(path: string, options: RequestInit = {}) {
-  const response = await fetch('/api/admin' + path, { credentials: 'same-origin', ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(
-      response.status === 401
-        ? 'Your session expired. Sign in again in another tab, then retry.'
-        : response.status === 409
-          ? 'This destination changed elsewhere. Copy your edits and refresh before trying again.'
-          : data.error || 'Something went wrong. Please try again.',
-    );
-  }
-  return data;
-}
-
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-});
 
 export function DestinationManager({
   packages,
@@ -94,13 +78,34 @@ export function DestinationManager({
 }) {
   const { confirm, confirmationDialog } = useConfirmation();
   const pagination = usePagination();
-  const [items, setItems] = useState<Entry[]>([]);
+  const queryClient = useQueryClient();
+  const destinationsQuery = useQuery({
+    queryKey: destinationsKey,
+    queryFn: async ({ signal }): Promise<Entry[]> => {
+      const data = await request('/destinations', { signal });
+      return data.destinations;
+    },
+    retry: false,
+    staleTime: 0,
+  });
+  const items = destinationsQuery.data ?? emptyDestinations;
+  const loading = destinationsQuery.isFetching && !destinationsQuery.data;
+  const loadError = destinationsQuery.isLoadingError ? destinationsQuery.error.message : '';
+  const mutation = useMutation({
+    onMutate: ({ path }) => path.startsWith('/destinations') ? queryClient.cancelQueries({ queryKey: destinationsKey }) : undefined,
+    mutationFn: ({ path, options }: { path: string; options: RequestInit }) => request(path, options),
+    onSuccess: (_, { path }) => {
+      if (path.startsWith('/destinations')) {
+        void queryClient.invalidateQueries({ queryKey: destinationsKey, refetchType: 'none' });
+        void queryClient.invalidateQueries({ queryKey: ['travel', 'content'] });
+      }
+    },
+  });
+  const mutate = (path: string, options: RequestInit) => mutation.mutateAsync({ path, options });
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState<Destination | null>(null);
   const [editRevision, setEditRevision] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -172,27 +177,12 @@ export function DestinationManager({
     };
   }, [openMenuId]);
 
-  const load = useCallback(async () => {
-    const data = await request('/destinations');
-    setItems(data.destinations);
-    return data.destinations as Entry[];
-  }, []);
+  const load = async () => {
+    const updated = await destinationsQuery.refetch({ throwOnError: true });
+    return updated.data ?? emptyDestinations;
+  };
 
-  const loadList = useCallback(async () => {
-    setLoading(true);
-    setLoadError('');
-    try {
-      await load();
-    } catch (e) {
-      setLoadError(e instanceof Error ? e.message : 'Could not load destinations.');
-    } finally {
-      setLoading(false);
-    }
-  }, [load]);
-
-  useEffect(() => {
-    void loadList();
-  }, [loadList]);
+  const loadList = () => destinationsQuery.refetch();
 
   const leave = async () =>
     !locked &&
@@ -260,7 +250,7 @@ export function DestinationManager({
       let saved = false;
 
       if (selected === 'new') {
-        const result = await request('/destinations', json('POST', { draft: form }));
+        const result = await mutate('/destinations', json('POST', { draft: form }));
         id = result.id;
         reviewedRevision = 1;
         saved = true;
@@ -268,7 +258,7 @@ export function DestinationManager({
         setEditRevision(reviewedRevision);
         setDirty(false);
       } else if (id && dirty && reviewedRevision !== null) {
-        await request('/destinations/' + encodeURIComponent(id), json('PUT', { draft: form, revision: reviewedRevision }));
+        await mutate('/destinations/' + encodeURIComponent(id), json('PUT', { draft: form, revision: reviewedRevision }));
         reviewedRevision += 1;
         saved = true;
         setEditRevision(reviewedRevision);
@@ -281,7 +271,7 @@ export function DestinationManager({
 
       if (publish) {
         try {
-          await request('/destinations/' + encodeURIComponent(id) + '/publish', json('POST', { revision: reviewedRevision }));
+          await mutate('/destinations/' + encodeURIComponent(id) + '/publish', json('POST', { revision: reviewedRevision }));
           setEditRevision(reviewedRevision + 1);
         } catch (e) {
           try {
@@ -331,7 +321,7 @@ export function DestinationManager({
 
     void run(async () => {
       const id = current.id;
-      await request(
+      await mutate(
         '/destinations/' + encodeURIComponent(id) + (verb === 'delete' ? '' : '/unpublish'),
         json(verb === 'delete' ? 'DELETE' : 'POST', { revision: editRevision }),
       );
@@ -368,7 +358,7 @@ export function DestinationManager({
     }
     void run(async () => {
       try {
-        await request(
+        await mutate(
           '/destinations/' + encodeURIComponent(item.id) + (publish ? '/publish' : '/unpublish'),
           json('POST', { revision: item.revision }),
         );
@@ -402,7 +392,7 @@ export function DestinationManager({
       return;
     }
     void run(async () => {
-      await request('/destinations/' + encodeURIComponent(item.id), json('DELETE', { revision: item.revision }));
+      await mutate('/destinations/' + encodeURIComponent(item.id), json('DELETE', { revision: item.revision }));
       if (selected === item.id) {
         setForm(null);
         setSelected(null);
@@ -427,7 +417,7 @@ export function DestinationManager({
     const [moved] = nextOrder.splice(index, 1);
     nextOrder.splice(targetIndex, 0, moved);
     void run(async () => {
-      await request('/destinations/order', json('PUT', { ids: nextOrder, expectedIds }));
+      await mutate('/destinations/order', json('PUT', { ids: nextOrder, expectedIds }));
       await load();
       setNotice('Display order updated.');
     });
@@ -443,7 +433,7 @@ export function DestinationManager({
     }
     setUploading(true);
     try {
-      const data = await request('/media', {
+      const data = await mutate('/media', {
         method: 'POST',
         headers: { 'Content-Type': file.type },
         body: file,
@@ -513,15 +503,7 @@ export function DestinationManager({
       )}
 
       <section className="library" aria-label="Destination showcase">
-        <div className="library-head">
-          <div>
-            <p>
-              {canArrange
-                ? 'Use the up and down controls to adjust display order on the live site.'
-                : 'Ordering is paused while searching or filtering.'}
-            </p>
-          </div>
-          <div className="library-tools">
+        <div className="catalog-toolbar"><div className="catalog-controls">
             <label className="search-field">
               <SearchIcon />
               <span className="sr-only">Search destinations</span>
@@ -542,6 +524,9 @@ export function DestinationManager({
               )}
             </label>
 
+          <label className="catalog-select"><span className="sr-only">Publication status</span><select value={filter} onChange={event => setFilter(event.currentTarget.value as typeof filter)}>
+            {(['all', 'published', 'draft', 'modified'] as const).map(status => <option key={status} value={status}>{status === 'all' ? 'All statuses' : statusNames[status]} ({counts[status]})</option>)}
+          </select></label>
             <div className="view-toggle" role="group" aria-label="Layout view">
               <button
                 type="button"
@@ -562,39 +547,10 @@ export function DestinationManager({
                 <GridIcon />
               </button>
             </div>
-          </div>
-        </div>
+        </div><div className="catalog-results"><span role="status">{filtered.length} destinations</span>{!canArrange && <><span className="catalog-order-note">Ordering paused while filtering</span><button type="button" className="text-button reset-filter" onClick={() => { setFilter('all'); setQuery(''); }}>Clear filters</button></>}</div></div>
 
-        <div className="filters-bar">
-          <div className="filters" aria-label="Filter by status">
-            {(['all', 'published', 'draft', 'modified'] as const).map((statusKey) => (
-              <button
-                key={statusKey}
-                type="button"
-                aria-pressed={filter === statusKey}
-                className={filter === statusKey ? 'active' : ''}
-                onClick={() => setFilter(statusKey)}
-              >
-                <span>{statusKey === 'all' ? 'All' : statusNames[statusKey]}</span>
-                <small>{counts[statusKey]}</small>
-              </button>
-            ))}
-          </div>
-          {!canArrange && (
-            <button
-              type="button"
-              className="text-button reset-filter"
-              onClick={() => {
-                setFilter('all');
-                setQuery('');
-              }}
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
-
-        {loading ? (
+        
+            {loading ? (
           <div className="empty">
             <p>Loading destinations...</p>
           </div>

@@ -9,9 +9,10 @@ import { getConfig } from "./config.mjs";
 import { cleanCategories, cleanCategoryImages, cleanDraft, defaultCategories, entryId, requireOrder, requireRevision, seedContent } from "./content.mjs";
 import { cleanDestination, seedDestinations } from "./destinations.mjs";
 import { cleanEnquiry, cleanEnquiryUpdate, createEnquiryRateLimiter, enquiryId, enquiryQuery, enquiryRetryAfter } from "./enquiries.mjs";
-import { createEnquiryDelivery } from "./enquiry-delivery.mjs";
+import { createEnquiryDelivery, checkGoogleIntegration } from "./enquiry-delivery.mjs";
 import { HttpError, json, readJson, requestPath, requireOrigin } from "./http.mjs";
-import { createInstagramReelsLoader } from "./instagram.mjs";
+import { cleanIntegrationSettings, getEffectiveIntegrationSettings, publicIntegrationSettings } from "./integration-settings.mjs";
+import { createInstagramReelsLoader, checkMetaInstagramToken, refreshMetaInstagramToken } from "./instagram.mjs";
 import { saveMedia, serveMedia } from "./media.mjs";
 import { serveStatic } from "./static.mjs";
 import { openStore } from "./store.mjs";
@@ -50,7 +51,7 @@ function validatePublication(kind, entry, mediaDir, distDir) {
   }
 }
 
-async function admin(request, response, path, auth, store, config) {
+async function admin(request, response, path, auth, store, config, enquiryFetch, instagramFetch) {
   const { method } = request;
   if (method !== "GET" && method !== "HEAD") requireOrigin(request, config.allowedOrigins);
   if (path === "/api/admin/session") {
@@ -66,6 +67,30 @@ async function admin(request, response, path, auth, store, config) {
   }
 
   auth.requireSession(request);
+  if (path === "/api/admin/integration-settings/check-meta") {
+    allowMethod(response, method, ["POST"]);
+    return json(response, 200, await checkMetaInstagramToken({ ...getEffectiveIntegrationSettings(store, config), fetchImpl: instagramFetch }));
+  }
+  if (path === "/api/admin/integration-settings/refresh-meta") {
+    allowMethod(response, method, ["POST"]);
+    const { metaAccessToken } = getEffectiveIntegrationSettings(store, config);
+    if (!metaAccessToken) throw new HttpError(400, "Meta is not configured.");
+    let renewed;
+    try { renewed = await refreshMetaInstagramToken({ metaAccessToken, fetchImpl: instagramFetch }); }
+    catch { throw new HttpError(400, "Meta token renewal failed. Check that the token is long-lived, at least 24 hours old, and unexpired."); }
+    if (getEffectiveIntegrationSettings(store, config).metaAccessToken !== metaAccessToken) throw new HttpError(409, "Meta settings changed while renewing the token. Retry if needed.");
+    store.setIntegrationSettings({ ...store.getIntegrationSettings(), metaAccessToken: renewed.accessToken });
+    return json(response, 200, { ok: true, expiresIn: renewed.expiresIn });
+  }
+  if (path === "/api/admin/integration-settings/check-google") {
+    allowMethod(response, method, ["POST"]);
+    return json(response, 200, await checkGoogleIntegration({ ...config, ...getEffectiveIntegrationSettings(store, config) }, enquiryFetch));
+  }
+  if (path === "/api/admin/integration-settings") {
+    allowMethod(response, method, ["GET", "PUT"]);
+    if (method === "PUT") store.setIntegrationSettings(cleanIntegrationSettings(await readJson(request), store.getIntegrationSettings(), getEffectiveIntegrationSettings(store, config)));
+    return json(response, 200, { settings: publicIntegrationSettings(getEffectiveIntegrationSettings(store, config)) });
+  }
   if (path === "/api/admin/enquiries") {
     allowMethod(response, method, ["GET"]);
     return json(response, 200, store.listEnquiries(enquiryQuery(request.url)));
@@ -87,13 +112,13 @@ async function admin(request, response, path, auth, store, config) {
     if (method === "GET") {
       return json(response, 200, {
         mode: store.getVideoFeedMode(),
-        apiConfigured: Boolean(config.instagapiApiKey),
+        apiConfigured: Boolean(getEffectiveIntegrationSettings(store, config).instagapiApiKey || getEffectiveIntegrationSettings(store, config).metaAccessToken),
       });
     }
     const { mode } = await readJson(request);
     return json(response, 200, {
       mode: store.setVideoFeedMode(mode),
-      apiConfigured: Boolean(config.instagapiApiKey),
+      apiConfigured: Boolean(getEffectiveIntegrationSettings(store, config).instagapiApiKey || getEffectiveIntegrationSettings(store, config).metaAccessToken),
     });
   }
   if (path === "/api/admin/categories") {
@@ -168,11 +193,14 @@ export function createApplication(options = {}) {
     }
   }
   const store = openStore(config.dbPath);
-  const loadInstagramReels = createInstagramReelsLoader({
-    apiKey: config.instagapiApiKey,
-    username: config.instagramUsername,
-    fetchImpl: options.instagramFetch ?? fetch,
-  });
+  let loaderKey = "";
+  let loadInstagramReels;
+  function instagramLoader() {
+    const { instagapiApiKey, instagramUsername, metaAccessToken, metaAccountId } = getEffectiveIntegrationSettings(store, config);
+    const key = JSON.stringify([instagapiApiKey, instagramUsername, metaAccessToken, metaAccountId]);
+    if (key !== loaderKey) { loaderKey = key; loadInstagramReels = createInstagramReelsLoader({ apiKey: instagapiApiKey, username: instagramUsername, metaAccessToken, metaAccountId, fetchImpl: options.instagramFetch ?? fetch }); }
+    return loadInstagramReels;
+  }
   const acceptEnquiry = createEnquiryRateLimiter();
   let auth;
   try {
@@ -184,7 +212,7 @@ export function createApplication(options = {}) {
     throw error;
   }
 
-  const delivery = createEnquiryDelivery(store, config, options.enquiryFetch);
+  const delivery = createEnquiryDelivery(store, () => ({ ...config, ...getEffectiveIntegrationSettings(store, config) }), options.enquiryFetch);
   const server = createServer(async (request, response) => {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -208,14 +236,14 @@ export function createApplication(options = {}) {
         allowMethod(response, request.method, ["GET"]);
         const mode = store.getVideoFeedMode();
         if (mode === "upload") return json(response, 200, { mode, reels: [] });
-        if (!config.instagapiApiKey) {
+        if (!getEffectiveIntegrationSettings(store, config).instagapiApiKey && !getEffectiveIntegrationSettings(store, config).metaAccessToken) {
           return json(response, 503, { error: "The Instagram API key is not configured.", mode });
         }
         try {
-          return json(response, 200, { mode, reels: await loadInstagramReels() });
+          return json(response, 200, { mode, reels: await instagramLoader()() });
         } catch (error) {
           if (!error?.suppressLog) {
-            console.error("Could not load Instagram reels from InstaGapi.", error);
+            console.error("Could not load Instagram reels.", error);
             if (error instanceof Error) error.suppressLog = true;
           }
           if (Number.isFinite(error?.retryAfterSeconds)) response.setHeader("Retry-After", String(error.retryAfterSeconds));
@@ -237,7 +265,7 @@ export function createApplication(options = {}) {
         delivery.flush();
         return json(response, created ? 201 : 200, { id, reference });
       }
-      if (path.startsWith("/api/admin/")) return await admin(request, response, path, auth, store, config);
+      if (path.startsWith("/api/admin/")) return await admin(request, response, path, auth, store, config, options.enquiryFetch, options.instagramFetch);
       if (path === "/api" || path.startsWith("/api/")) throw new HttpError(404, "API route was not found.");
       allowMethod(response, request.method, ["GET", "HEAD"]);
       if (path.startsWith("/media/")) {

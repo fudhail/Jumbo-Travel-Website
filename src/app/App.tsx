@@ -1,10 +1,6 @@
 import { experiences, experienceSlug } from "../data/experiences";
 import { HolidayCollection } from "../components/packages/HolidayCollection";
-import { useEffect, useMemo, useState } from "react";
-import type { TravelDestination, TravelFilm, TravelPackage, VideoFeedMode } from "../types/travel";
-import { loadCategorySettings, loadContent } from "../services/packages";
-import { InstagramFeedError, loadInstagramFeed } from "../services/instagram";
-import { categories as categoryOrder } from "../data/packages";
+import { useEffect, useState } from "react";
 import { PackageDialog } from "../components/packages/PackageDialog";
 import { AboutUs } from "../components/sections/AboutUs";
 import { Header } from "../components/layout/Header";
@@ -16,6 +12,9 @@ import { categoryHeroImage } from "../utils/categoryHeroSelection";
 import { designSevenPhoto } from "../utils/categoryHeroSelection";
 import { DesignNine } from "../components/design9/DesignNine";
 
+import { useTravelContent } from "../hooks/useTravelContent";
+import { useTravelUI } from "../state/travelUI";
+
 export default function App() {
   useEffect(() => {
     // Old bookmarks and saved prototype choices now resolve to the sole homepage.
@@ -26,21 +25,8 @@ export default function App() {
     }
     try { window.localStorage.removeItem("jumbo-hero-variant"); } catch { /* Restricted storage. */ }
   }, []);
-  const [inputModality, setInputModality] = useState<"pointer" | "keyboard">("pointer");
-  const [packages, setPackages] = useState<TravelPackage[]>([]);
-  const [destinations, setDestinations] = useState<TravelDestination[]>([]);
-  const [videos, setVideos] = useState<TravelFilm[]>([]);
-  const [instagramVideos, setInstagramVideos] = useState<TravelFilm[]>([]);
-  const [videoFeedMode, setVideoFeedMode] = useState<VideoFeedMode>("both");
-  const [instagramLoadError, setInstagramLoadError] = useState(false);
-  const [configuredCategories, setConfiguredCategories] = useState<string[]>(() =>
-    categoryOrder.filter((item) => item.toLowerCase() !== "all"),
-  );
-  const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
-  const [category, setCategory] = useState("All");
-  const [selected, setSelected] = useState<TravelPackage | null>(null);
-  const [loadError, setLoadError] = useState("");
-  const [contentLoading, setContentLoading] = useState(true);
+  const { inputModality, setInputModality, category, setCategory, selected, setSelected } = useTravelUI();
+  const { packages, destinations, displayedVideos, instagramLoadError, configuredCategories, categoryImages, loadError, contentLoading } = useTravelContent();
   const [startupReady, setStartupReady] = useState(false);
 
   useEffect(() => {
@@ -85,56 +71,6 @@ export default function App() {
     });
     return () => cancelAnimationFrame(frame);
   }, [startupReady]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    loadInstagramFeed(controller.signal)
-      .then(({ reels, mode }) => {
-        setInstagramVideos(reels);
-        setVideoFeedMode(mode);
-        setInstagramLoadError(false);
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        if (error instanceof InstagramFeedError && error.mode) setVideoFeedMode(error.mode);
-        setInstagramLoadError(true);
-      });
-
-    Promise.all([
-      loadContent(controller.signal),
-      loadCategorySettings(controller.signal).catch(() => null),
-    ])
-      .then(([content, categorySettings]) => {
-        setPackages(content.packages);
-        setVideos(content.videos);
-        setDestinations(content.destinations);
-        if (categorySettings && categorySettings.categories.length > 0) {
-          setConfiguredCategories(categorySettings.categories);
-          setCategoryImages(categorySettings.images);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setLoadError("Travel content is temporarily unavailable.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setContentLoading(false);
-      });
-
-    return () => {
-      controller.abort();
-    };
-  }, []);
-
-  const displayedVideos = useMemo(() => {
-    if (videoFeedMode === "upload" || (videoFeedMode === "api" && instagramLoadError)) return videos;
-    if (videoFeedMode === "api") return instagramVideos;
-    const reelUrls = new Set(instagramVideos.map((film) => film.instagramUrl).filter(Boolean));
-    return [
-      ...instagramVideos,
-      ...videos.filter((film) => !film.instagramUrl || !reelUrls.has(film.instagramUrl)),
-    ];
-  }, [instagramLoadError, instagramVideos, videoFeedMode, videos]);
 
   const matchedExperience = experiences.find(
     (item) => window.location.pathname === `/holidays/${experienceSlug(item.category)}`,

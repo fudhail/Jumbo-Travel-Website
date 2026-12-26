@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { randomUUID, randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isVideoFeedMode } from "../../src/utils/videoFeedMode.ts";
 import { HttpError } from "./http.mjs";
@@ -36,6 +36,41 @@ export function openStore(dbPath) {
       }
       throw error;
     }
+  }
+  let secretKey;
+  function key() {
+    if (secretKey) return secretKey;
+    if (dbPath === ":memory:") return secretKey = randomBytes(32);
+    const path = join(dirname(dbPath), ".integration-key");
+    try { writeFileSync(path, randomBytes(32), { flag: "wx", mode: 0o600 }); }
+    catch (error) { if (error.code !== "EEXIST") throw error; }
+    secretKey = readFileSync(path);
+    if (secretKey.length !== 32) throw new Error("Invalid integration settings key.");
+    return secretKey;
+  }
+  const secretFields = ["metaAccessToken", "instagapiApiKey", "enquiryWebhookSecret"];
+  function encryptSettings(value) {
+    const result = { ...value };
+    for (const field of secretFields) {
+      if (!result[field]) continue;
+      const iv = randomBytes(12);
+      const cipher = createCipheriv("aes-256-gcm", key(), iv);
+      const ciphertext = Buffer.concat([cipher.update(result[field], "utf8"), cipher.final()]);
+      result[field] = { encrypted: 1, iv: iv.toString("base64"), tag: cipher.getAuthTag().toString("base64"), data: ciphertext.toString("base64") };
+    }
+    return result;
+  }
+  function decryptSettings(value) {
+    const result = { ...value };
+    for (const field of secretFields) {
+      const item = result[field];
+      if (!item || typeof item === "string") continue;
+      if (item.encrypted !== 1) throw new Error("Invalid encrypted integration setting.");
+      const decipher = createDecipheriv("aes-256-gcm", key(), Buffer.from(item.iv, "base64"));
+      decipher.setAuthTag(Buffer.from(item.tag, "base64"));
+      result[field] = Buffer.concat([decipher.update(Buffer.from(item.data, "base64")), decipher.final()]).toString("utf8");
+    }
+    return result;
   }
   const db = new DatabaseSync(dbPath);
   db.exec(`
@@ -176,6 +211,8 @@ export function openStore(dbPath) {
 
   return {
     close: () => db.close(),
+    getIntegrationSettings() { return decryptSettings(JSON.parse(setting.get("integration_settings")?.value ?? "{}")); },
+    setIntegrationSettings(value) { transaction(() => upsertSetting.run("integration_settings", JSON.stringify(encryptSettings(value)))); },
     resetWebsiteContent({ packages, videos, destinations, categories, images = {}, videoFeedMode = "both" }) {
       if (!isVideoFeedMode(videoFeedMode)) throw new HttpError(400, "Invalid video feed mode.");
       return transaction(() => {

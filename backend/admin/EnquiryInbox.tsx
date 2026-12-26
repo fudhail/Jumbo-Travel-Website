@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CloseIcon } from '../../src/components/ui/Icon';
 import { useConfirmation } from '../../src/components/ui/useConfirmation';
 import {
@@ -38,6 +39,9 @@ type Enquiry = {
   updatedAt: string;
 };
 
+type EnquiryPage = { enquiries: Enquiry[]; total: number };
+const emptyEnquiries: Enquiry[] = [];
+
 const statusOptions: { value: Status; label: string; badgeClass: string }[] = [
   { value: 'new', label: 'New', badgeClass: 'is-new' },
   { value: 'contacted', label: 'Contacted', badgeClass: 'modified' },
@@ -72,20 +76,16 @@ export function EnquiryInbox({
   onCountChange?: (total: number) => void;
 }) {
   const { confirm, confirmationDialog } = useConfirmation();
-  const [items, setItems] = useState<Enquiry[]>([]);
-  const [total, setTotal] = useState(0);
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<Status | ''>('');
   const [query, setQuery] = useState('');
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<Enquiry | null>(null);
   const [status, setStatus] = useState<Status>('new');
   const [notes, setNotes] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const requestId = useRef(0);
   const saveLock = useRef(false);
   const detailRef = useRef<HTMLElement>(null);
   const copyTimer = useRef<number | null>(null);
@@ -102,7 +102,7 @@ export function EnquiryInbox({
   }, [onDirtyChange]);
 
   const leave = async () =>
-    !saving &&
+    !saveLock.current && !saving &&
     (!dirty ||
       (await confirm({
         title: 'Discard unsaved changes?',
@@ -111,13 +111,12 @@ export function EnquiryInbox({
         cancelLabel: 'Keep editing',
       })));
 
-  const load = useCallback(async () => {
-    const id = ++requestId.current;
-    setLoading(true);
-    setError('');
-    try {
+  const enquiriesKey = ['admin', 'enquiries', filter, offset] as const;
+  const enquiriesQuery = useQuery({
+    queryKey: enquiriesKey,
+    queryFn: async ({ signal }): Promise<EnquiryPage> => {
       const params = new URLSearchParams({ status: filter, limit: '50', offset: String(offset) });
-      const response = await fetch(`/api/admin/enquiries?${params}`, { credentials: 'same-origin' });
+      const response = await fetch(`/api/admin/enquiries?${params}`, { credentials: 'same-origin', signal });
       if (!response.ok) {
         throw new Error(
           response.status === 401
@@ -125,27 +124,58 @@ export function EnquiryInbox({
             : 'Could not load enquiries. Please try again.',
         );
       }
-      const data = await response.json();
-      if (id === requestId.current) {
-        setItems(data.enquiries);
-        setTotal(data.total);
-        if (!filter && onCountChange) onCountChange(data.total);
-      }
-    } catch (e) {
-      if (id === requestId.current) {
-        setError(e instanceof Error ? e.message : 'Could not load enquiries.');
-      }
-    } finally {
-      if (id === requestId.current) setLoading(false);
-    }
-  }, [filter, offset, onCountChange]);
+      return response.json();
+    },
+    retry: false,
+    staleTime: 0,
+  });
+  const items = enquiriesQuery.data?.enquiries ?? emptyEnquiries;
+  const total = enquiriesQuery.data?.total ?? 0;
+  const loading = enquiriesQuery.isFetching;
+  const loadError = enquiriesQuery.error?.message ?? '';
 
   useEffect(() => {
-    void load();
-    return () => {
-      requestId.current++;
-    };
-  }, [load]);
+    if (!filter && enquiriesQuery.data) onCountChange?.(enquiriesQuery.data.total);
+  }, [filter, enquiriesQuery.data, onCountChange]);
+
+  const load = async () => {
+    setError('');
+    await enquiriesQuery.refetch();
+  };
+
+  const saveMutation = useMutation({
+    onMutate: () => queryClient.cancelQueries({ queryKey: ['admin', 'enquiries'] }),
+    mutationFn: async ({ id, revision, status, notes }: Pick<Enquiry, 'id' | 'revision' | 'status' | 'notes'>): Promise<Enquiry> => {
+      const response = await fetch(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, notes, revision }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(
+          response.status === 409
+            ? 'This enquiry changed elsewhere. Your notes are still here; copy them before refreshing and reopening the enquiry.'
+            : response.status === 401
+              ? 'Your session expired. Sign in again in another tab, then retry saving.'
+              : data.error || 'Could not save details. Please try again.',
+        );
+      }
+      return data.enquiry;
+    },
+    onSuccess: async enquiry => {
+      setSelected(enquiry);
+      setStatus(enquiry.status);
+      setNotes(enquiry.notes || '');
+      queryClient.setQueryData<EnquiryPage>(enquiriesKey, old => old && ({
+        ...old, enquiries: old.enquiries.map(item => item.id === enquiry.id ? enquiry : item),
+      }));
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'enquiries'] });
+      setNotice('Enquiry details saved.');
+    },
+  });
+  const saving = saveMutation.isPending;
 
   const choose = (item: Enquiry) => {
     setSelected(item);
@@ -186,36 +216,14 @@ export function EnquiryInbox({
   const save = async () => {
     if (!selected || saveLock.current) return;
     saveLock.current = true;
-    setSaving(true);
     setError('');
     setNotice('');
     try {
-      const response = await fetch(`/api/admin/enquiries/${encodeURIComponent(selected.id)}`, {
-        method: 'PATCH',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status, notes, revision: selected.revision }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(
-          response.status === 409
-            ? 'This enquiry changed elsewhere. Your notes are still here; copy them before refreshing and reopening the enquiry.'
-            : response.status === 401
-              ? 'Your session expired. Sign in again in another tab, then retry saving.'
-              : data.error || 'Could not save details. Please try again.',
-        );
-      }
-      setSelected(data.enquiry);
-      setStatus(data.enquiry.status);
-      setNotes(data.enquiry.notes || '');
-      setItems((old) => old.map((item) => (item.id === data.enquiry.id ? data.enquiry : item)));
-      setNotice('Enquiry details saved.');
+      await saveMutation.mutateAsync({ id: selected.id, revision: selected.revision, status, notes });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save details.');
     } finally {
       saveLock.current = false;
-      setSaving(false);
     }
   };
 
@@ -259,10 +267,10 @@ export function EnquiryInbox({
         </button>
       </div>
 
-      {error && (
+      {(error || loadError) && (
         <div className="alert error" role="alert">
           <AlertIcon />
-          <span>{error}</span>
+          <span>{error || loadError}</span>
         </div>
       )}
       {notice && (
@@ -273,12 +281,7 @@ export function EnquiryInbox({
       )}
 
       <section className="library enquiry-library" aria-label="Enquiry inbox">
-        <div className="library-head">
-          <div>
-            <p>Select a request below to view contact details, reply, and record private follow-up notes.</p>
-          </div>
-
-          <div className="library-tools">
+        <div className="catalog-toolbar"><div className="catalog-controls">
             <label className="search-field">
               <SearchIcon />
               <span className="sr-only">Search loaded enquiries</span>
@@ -298,53 +301,11 @@ export function EnquiryInbox({
                 </button>
               )}
             </label>
-            <span className="count-pill" aria-live="polite">
-              {plural(total, 'enquiry', 'enquiries')}
-            </span>
-          </div>
-        </div>
-
-        <div className="filters-bar">
-          <div className="filters" role="group" aria-label="Filter by status">
-            {statusFilters.map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                aria-pressed={filter === option.value}
-                className={filter === option.value ? 'active' : ''}
-                disabled={saving}
-                onClick={async () => {
-                  if (filter === option.value) return;
-                  if (await leave()) {
-                    setFilter(option.value);
-                    setOffset(0);
-                    setSelected(null);
-                  }
-                }}
-              >
-                <span>{option.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {(filter || normalizedQuery) && (
-            <button
-              type="button"
-              className="text-button reset-filter"
-              disabled={saving}
-              onClick={async () => {
-                if (normalizedQuery) setQuery('');
-                if (filter && (await leave())) {
-                  setFilter('');
-                  setOffset(0);
-                  setSelected(null);
-                }
-              }}
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
+            <label className="catalog-select"><span className="sr-only">Enquiry status</span><select value={filter} disabled={saving} onChange={async event => {
+              const next = event.currentTarget.value as typeof filter;
+              if (next !== filter && await leave()) { setFilter(next); setOffset(0); setSelected(null); }
+            }}>{statusFilters.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          </div><div className="catalog-results"><span role="status">{plural(total, 'enquiry', 'enquiries')}</span>{(filter || normalizedQuery) && <button type="button" className="text-button reset-filter" disabled={saving} onClick={async () => { if (normalizedQuery) setQuery(''); if (filter && await leave()) { setFilter(''); setOffset(0); setSelected(null); } }}>Clear filters</button>}</div></div>
 
         <div className="enquiry-layout">
           <section aria-label="Enquiry list" className="enquiry-list">
@@ -492,6 +453,33 @@ export function EnquiryInbox({
                 </div>
               </div>
 
+                <div className="enquiry-detail-footer">
+                  <span className="detail-timestamp">Updated {formatDate(selected.updatedAt)}</span>
+                  <div className="enquiry-detail-actions">
+                    {dirty && (
+                      <button
+                        type="button"
+                        className="secondary-btn"
+                        disabled={saving}
+                        onClick={() => {
+                          setStatus(selected.status);
+                          setNotes(selected.notes || '');
+                        }}
+                      >
+                        Discard
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={saving}
+                      onClick={() => void save()}
+                    >
+                      <CheckIcon />
+                      <span>{saving ? 'Saving...' : 'Save details'}</span>
+                    </button>
+                  </div>
+                </div>
               <div className="enquiry-facts">
                 <div className="fact-card fact-wide">
                   <div className="fact-head">
@@ -657,33 +645,6 @@ export function EnquiryInbox({
                   />
                 </label>
 
-                <div className="enquiry-detail-footer">
-                  <span className="detail-timestamp">Updated {formatDate(selected.updatedAt)}</span>
-                  <div className="enquiry-detail-actions">
-                    {dirty && (
-                      <button
-                        type="button"
-                        className="secondary-btn"
-                        disabled={saving}
-                        onClick={() => {
-                          setStatus(selected.status);
-                          setNotes(selected.notes || '');
-                        }}
-                      >
-                        Discard
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={saving}
-                      onClick={() => void save()}
-                    >
-                      <CheckIcon />
-                      <span>{saving ? 'Saving...' : 'Save details'}</span>
-                    </button>
-                  </div>
-                </div>
               </div>
             </>
           ) : (

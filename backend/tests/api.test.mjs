@@ -492,3 +492,73 @@ test("staff can configure and persist homepage categories and filters", async (c
   assert.deepEqual((await api("/api/categories")).value.images, updatedImages);
   assert.deepEqual((await api("/api/admin/categories", { cookie })).value.categories, updated);
 });
+test("integration settings require a session and origin, persist overrides, and mask secrets", async (context) => {
+  const { api, login, reopen, config } = await fixture(context, { instagapiApiKey: "environment-secret" });
+  await api("/api/admin/integration-settings", { status: 401 });
+  const cookie = await login();
+  await api("/api/admin/integration-settings", { method: "PUT", cookie, body: { metaAccessToken: "meta-secret", metaAccountId: "123" }, headers: { Origin: "https://evil.example" }, status: 403 });
+  const saved = await api("/api/admin/integration-settings", { method: "PUT", cookie, body: { metaAccessToken: "meta-secret", metaAccountId: "123" } });
+  assert.equal(saved.value.settings.metaAccessTokenConfigured, true);
+  assert.equal(JSON.stringify(saved.value).includes("meta-secret"), false);
+  const db = new DatabaseSync(join(config.dataDir, "content.sqlite"));
+  const raw = db.prepare("SELECT value FROM settings WHERE key = ?").get("integration_settings").value;
+  db.close();
+  assert.equal(raw.includes("environment-secret"), false);
+  assert.equal(raw.includes("meta-secret"), false);
+  await reopen();
+  const current = await api("/api/admin/integration-settings", { cookie });
+  assert.equal(current.value.settings.metaAccountId, "123");
+  await api("/api/admin/integration-settings", { method: "PUT", cookie, body: { enquiryWebhookUrl: "https://evil.example/" }, status: 400 });
+});
+test("Google check is protected and sends no enquiry", async (context) => {
+  let calls = 0;
+  const { api, login } = await fixture(context, { enquiryWebhookUrl: "https://script.google.com/macros/s/test/exec", enquiryWebhookSecret: "secret", enquiryFetch: async (url, init) => {
+    calls++;
+    const body = JSON.parse(init.body);
+    assert.equal(body.action, "check");
+    assert.equal(body.enquiry, undefined);
+    return { ok: true, json: async () => ({ ok: true, checked: true, sheetId: "sheet123" }) };
+  } });
+  await api("/api/admin/integration-settings/check-google", { method: "POST", body: {}, status: 401 });
+  const cookie = await login();
+  await api("/api/admin/integration-settings", { method: "PUT", cookie, body: { enquiryWebhookUrl: "https://script.google.com/macros/s/different/exec" }, status: 400 });
+  await api("/api/admin/integration-settings", { method: "PUT", cookie, body: { sheetUrl: "https://docs.google.com/spreadsheets/d/sheet123/edit" } });
+  await api("/api/admin/integration-settings", { method: "PUT", cookie, body: { sheetUrl: "https://docs.google.com/spreadsheets/d/" }, status: 400 });
+  const result = await api("/api/admin/integration-settings/check-google", { method: "POST", cookie, body: {} });
+  assert.equal(result.value.ok, true);
+  assert.equal(calls, 1);
+  await api("/api/admin/integration-settings", { method: "PUT", cookie, body: { sheetUrl: "https://docs.google.com/spreadsheets/d/other/edit" } });
+  const mismatch = await api("/api/admin/integration-settings/check-google", { method: "POST", cookie, body: {} });
+  assert.equal(mismatch.value.ok, false);
+});
+
+test("Meta is the primary public feed and staff can verify and renew its token without exposing secrets", async (context) => {
+  const calls = [];
+  const { api, login } = await fixture(context, {
+    metaAccessToken: "old-meta-secret",
+    metaAccountId: "123",
+    instagapiApiKey: "demo-secret",
+    instagramFetch: async (url, init) => {
+      const endpoint = new URL(url);
+      calls.push(endpoint.pathname);
+      if (endpoint.pathname === "/refresh_access_token") {
+        assert.equal(endpoint.searchParams.get("access_token"), "old-meta-secret");
+        return Response.json({ access_token: "new-meta-secret", expires_in: 5184000 });
+      }
+      assert.equal(endpoint.hostname, "graph.instagram.com");
+      if (endpoint.pathname.endsWith("/me")) return Response.json({ id: "123", user_id: "123", username: "jumbotravels" });
+      assert.equal(init.headers.Authorization, "Bearer new-meta-secret");
+      return Response.json({ data: [{ id: "reel1", media_type: "VIDEO", media_product_type: "REELS", media_url: "https://cdn.example.com/reel.mp4", permalink: "https://www.instagram.com/reel/abc/" }] });
+    },
+  });
+  await api("/api/admin/integration-settings/check-meta", { method: "POST", body: {}, status: 401 });
+  const cookie = await login();
+  const verified = await api("/api/admin/integration-settings/check-meta", { method: "POST", body: {}, cookie });
+  assert.equal(verified.value.ok, true);
+  const renewed = await api("/api/admin/integration-settings/refresh-meta", { method: "POST", body: {}, cookie });
+  assert.deepEqual(renewed.value, { ok: true, expiresIn: 5184000 });
+  assert.equal(JSON.stringify(renewed.value).includes("new-meta-secret"), false);
+  const feed = await api("/api/instagram/reels");
+  assert.equal(feed.value.reels.length, 1);
+  assert.equal(calls.length, 3);
+});

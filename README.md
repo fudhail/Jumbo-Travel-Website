@@ -1,4 +1,4 @@
-﻿# Jumbo Travel
+# Jumbo Travel
 
 Jumbo Travel's public website and self-hosted staff content panel. Design 9 is the default (`/?hero=9`); Design 2 is the only alternate (`/?hero=2`).
 
@@ -47,7 +47,7 @@ Staff manage packages, travel stories, homepage categories and category imagery,
 
 The preview-first editor updates locally before publishing. Published content remains unchanged until staff publish. Reordering applies immediately. One shared staff credential is supported; individual accounts, roles, booking, payment and an enquiry inbox are outside this release.
 
-Package and general enquiries are saved in the staff inbox. Optional Google Sheets and automatic email delivery are configured through the backend as described in `backend/README.md`. The public contact email is `holidays@jumbotravels.com`. Uploaded MP4s use the native player. Instagram uses the official embed with an external-link fallback; Instagram controls its player interface. Staff can choose Instagram API reels, uploaded stories, or both for the Films section. Both is the default, with reels first; uploaded stories remain a fallback if the API is unavailable. Set `INSTAGAPI_API_KEY` in the backend environment to enable the feed; the key stays server-side and results are cached for 15 minutes.
+Package and general enquiries are saved in the staff inbox. Optional Google Sheets and automatic email delivery are configured through the backend as described in `backend/README.md`. The public contact email is `holidays@jumbotravels.com`. Uploaded MP4s use the native player. Instagram uses the official embed with an external-link fallback; Instagram controls its player interface. Staff can choose Instagram API reels, uploaded stories, or both for the Films section. Both is the default, with reels first; uploaded stories remain a fallback if the API is unavailable. Configure the official Meta Instagram feed under Staff > Integrations. InstaGapi is an optional demo fallback and published uploads remain available. Credentials stay server-side and successful results are cached for 15 minutes.
 
 ## Source layout
 

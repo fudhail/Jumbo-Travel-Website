@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+﻿import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -13,7 +13,7 @@ function stop(code = 0) {
 }
 
 for (const args of [
-  ["--experimental-strip-types", "--env-file-if-exists=backend/.env", "backend/server/index.mjs"],
+  ["--watch", "--experimental-strip-types", "--env-file-if-exists=backend/.env", "backend/server/index.mjs"],
   ["node_modules/vite/bin/vite.js"],
 ]) {
   const child = spawn(process.execPath, args, { cwd: root, stdio: "inherit" });
@@ -24,3 +24,4 @@ for (const args of [
 
 process.on("SIGINT", () => stop());
 process.on("SIGTERM", () => stop());
+

@@ -44,6 +44,8 @@ export function getConfig(options = {}) {
     mediaDir: resolve(options.mediaDir ?? resolve(dataDir, "media")),
     distDir: resolve(options.distDir ?? resolve(projectRoot, "dist")),
     passwordHash: options.passwordHash ?? process.env.ADMIN_PASSWORD_HASH,
+    metaAccessToken: options.metaAccessToken ?? process.env.META_ACCESS_TOKEN,
+    metaAccountId: options.metaAccountId ?? process.env.META_ACCOUNT_ID,
     instagapiApiKey: options.instagapiApiKey ?? process.env.INSTAGAPI_API_KEY,
     instagramUsername: options.instagramUsername ?? process.env.INSTAGAPI_USERNAME ?? "jumbotravels",
     enquiryWebhookUrl,

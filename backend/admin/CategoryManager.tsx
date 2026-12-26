@@ -198,6 +198,28 @@ export function CategoryManager({
           </div>
         </div>
 
+        <div className="category-add-row">
+          <label className="sr-only" htmlFor="new-category-name">New category name</label>
+          <input ref={newCategoryInput} id="new-category-name"
+            type="text"
+            placeholder="Add a category (e.g. Honeymoon, Luxury, Safari)"
+            value={newCategory}
+            maxLength={60}
+            disabled={saving || uploadingIndex !== null}
+            onChange={(event) => setNewCategory(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                addCategory();
+              }
+            }}
+          />
+          <button type="button" className="secondary-btn" disabled={!newCategory.trim() || saving || uploadingIndex !== null} onClick={addCategory}>
+            <PlusIcon />
+            <span>Add category</span>
+          </button>
+        </div>
+
         <div className="category-list">
           {drafts.map((item, index) => (
             <div className="category-row category-image-row" key={item.key}>
@@ -261,32 +283,7 @@ export function CategoryManager({
           ))}
         </div>
 
-        <div className="category-add-row">
-          <label className="sr-only" htmlFor="new-category-name">New category name</label>
-          <input ref={newCategoryInput} id="new-category-name"
-            type="text"
-            placeholder="Add a category (e.g. Honeymoon, Luxury, Safari)"
-            value={newCategory}
-            maxLength={60}
-            disabled={saving || uploadingIndex !== null}
-            onChange={(event) => setNewCategory(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                addCategory();
-              }
-            }}
-          />
-          <button type="button" className="secondary-btn" disabled={!newCategory.trim() || saving || uploadingIndex !== null} onClick={addCategory}>
-            <PlusIcon />
-            <span>Add category</span>
-          </button>
-        </div>
       </section>
-      <button type="button" className="primary staff-add-action category-add-shortcut" disabled={saving || uploadingIndex !== null} onClick={() => {
-        newCategoryInput.current?.focus();
-        newCategoryInput.current?.scrollIntoView({ block:"center", behavior:"auto" });
-      }}><PlusIcon /><span>Add category</span></button>
     </div>
   );
 }

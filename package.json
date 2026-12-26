@@ -19,8 +19,10 @@
     "backend:hash-password": "node --experimental-strip-types --env-file-if-exists=backend/.env backend/setup.mjs --export-hash"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.10",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
