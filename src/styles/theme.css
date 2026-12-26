@@ -313,3 +313,60 @@
   outline: 2px solid var(--brand-ice);
   outline-offset: 2px;
 }
+
+/* Compact holiday cards on the homepage. */
+.jumbo-app.design-nine[data-theme="dark"] #holidays .package-image { height: clamp(220px, 21vw, 310px); }
+.jumbo-app.design-nine[data-theme="dark"] #holidays .package-content { padding: 18px 20px; }
+.jumbo-app.design-nine[data-theme="dark"] #holidays .package-content h3 { margin: 10px 0 12px; }
+.jumbo-app.design-nine[data-theme="dark"] #holidays .chips { margin-bottom: 16px; }
+.jumbo-app.design-nine[data-theme="dark"] #holidays .package-bottom { padding-top: 12px; }
+
+/* Enquiry actions share a compact, consistent hierarchy in both forms. */
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .button {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+}
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .button .icon { flex: none; }
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .whatsapp-btn {
+  background: rgb(86 184 139 / .09);
+  border-color: #5c9c86;
+  color: #c9f2db;
+}
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .whatsapp-btn:hover { background: rgb(86 184 139 / .18); }
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .copy-button {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+  text-align: center;
+  border-radius: 8px;
+}
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .copy-button:hover { background: rgb(173 200 255 / .10); color: var(--teal); }
+.jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .button:only-child { grid-column: 1 / -1; }
+@media (max-width: 420px) {
+  .jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .button { padding-inline: 7px; font-size: 11px; gap: 6px; }
+}
+
+@media (max-width: 700px) {
+  .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog { height: 90dvh; max-height: calc(100dvh - 16px); }
+  .jumbo-app.design-nine[data-theme="dark"] .enquiry-dialog.is-expanded { height: calc(100dvh - 16px); }
+}
