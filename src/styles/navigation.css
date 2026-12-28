@@ -379,7 +379,7 @@
 .jumbo-app:has(.hero-summit) .site-header .header-phone {
   background: var(--orange);
   color: #fff;
-  box-shadow: 0 8px 22px rgb(120 85 26 / .36);
+  box-shadow: 0 8px 22px rgb(8 103 125 / .36);
 }
 
 .jumbo-app:has(.hero-summit) .site-header.is-scrolled .header-inner {
@@ -411,7 +411,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .jumbo-app:has(.hero-summit) .site-header .header-phone:hover {
-    background: #624211;
+    background: #054b60;
     color: #fff;
   }
 }

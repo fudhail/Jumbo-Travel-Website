@@ -31,7 +31,7 @@
 .jumbo-app .spotlight p{color:#d9e9ef}
 .jumbo-app .spotlight .button{background:#fff;color:var(--navy)}
 .jumbo-app .text-link{color:var(--orange)}
-.jumbo-app .contact-band h2 em{color:#f4ddad}
+.jumbo-app .contact-band h2 em{color:#c5eef8}
 .jumbo-app .contact-band .eyebrow{color:#fff}
 .jumbo-app .contact-band .eyebrow>span{background:#fff}
 @media(max-width:1100px){
@@ -47,7 +47,7 @@
  --mobile-gutter:20px;
  --mobile-gap:16px;
  --section-blue:linear-gradient(135deg,#0b2638 0%,#103b54 55%,#081e2c 100%);
- --section-orange:linear-gradient(125deg,var(--orange) 0%,#78551a 55%,#624211 100%);
+ --section-orange:linear-gradient(125deg,var(--orange) 0%,#08677d 55%,#054b60 100%);
  --section-teal:linear-gradient(130deg,#084f69 0%,var(--teal) 55%,#073a52 100%);
  --section-pale:linear-gradient(130deg,#f5f9fc 0%,#edf4fa 55%,#e7f0f8 100%);
 }

@@ -1,5 +1,5 @@
 .jumbo-app.design-nine[data-theme="dark"] {
-  /* Navy surfaces and champagne gold accents. */
+  /* Navy surfaces and ocean blue accents. */
   --brand-background: #0a1936;
   --brand-surface: #11264b;
   --brand-raised: #193563;
@@ -9,10 +9,10 @@
   --brand-ice: #adc8ff;
   --brand-border: #304b76;
   --brand-control-border: #7895c6;
-  --brand-accent: #d4ad62;
+  --brand-accent: #70cde8;
   --brand-accent-ink: #0a1936;
-  --brand-accent-hover: #e3c282;
-  --brand-accent-text: #f0d394;
+  --brand-accent-hover: #9bdef1;
+  --brand-accent-text: #afe5f5;
   --orange: var(--brand-accent);
   --d9-paper: var(--brand-background);
   --d9-card: var(--brand-surface);
@@ -254,6 +254,31 @@
 .jumbo-app.design-nine[data-theme="dark"] .header-inner { background: rgb(10 25 54 / .94); border-color: rgb(173 200 255 / .25); }
 .jumbo-app.design-nine[data-theme="dark"]:has(.hero-cascade) .site-header:not(.is-scrolled) .header-inner { background: rgb(10 25 54 / .72); }
 .design-nine[data-theme="dark"] .hero-cascade__glass { background: rgb(10 25 54 / .68); }
+
+/* Blend the photograph into the first content section, below the hero controls. */
+.jumbo-app.design-nine[data-theme="dark"] .hero.hero-nine::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: clamp(140px, 27svh, 280px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  mask-image: none;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--brand-background) 16%, transparent) 30%,
+    color-mix(in srgb, var(--brand-background) 65%, transparent) 70%,
+    var(--brand-background) 100%);
+}
+@media (max-width: 780px) {
+  .jumbo-app.design-nine[data-theme="dark"] .hero.hero-nine::after {
+    height: clamp(100px, 23svh, 180px);
+  }
+}
 .jumbo-app.design-nine[data-theme="dark"] :is(.hero-cascade__cta,.header-phone,.filters button.active,.d8-solid,.button.teal) { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-accent-ink); }
 .jumbo-app.design-nine[data-theme="dark"] .hero-cascade__cta-badge { background: var(--brand-accent-ink); color: var(--brand-accent); }
 .design-nine[data-theme="dark"] .button.whatsapp-btn { background: var(--brand-raised); color: var(--brand-text); border: 1px solid var(--brand-control-border); }
