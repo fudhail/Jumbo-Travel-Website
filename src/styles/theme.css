@@ -279,6 +279,16 @@
     height: clamp(100px, 23svh, 180px);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .jumbo-app.design-nine[data-theme="dark"] .hero.hero-nine::after {
+    transform-origin: center bottom;
+    transform: scaleY(calc(1 + var(--hero-exit-progress, 0) * 1.35));
+  }
+  .jumbo-app.design-nine[data-theme="dark"] .hero.hero-nine + .d8-content #holidays > .section-heading {
+    opacity: calc(.55 + var(--hero-exit-progress, 1) * .45);
+    transform: translateY(calc((1 - var(--hero-exit-progress, 1)) * 26px));
+  }
+}
 .jumbo-app.design-nine[data-theme="dark"] :is(.hero-cascade__cta,.header-phone,.filters button.active,.d8-solid,.button.teal) { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-accent-ink); }
 .jumbo-app.design-nine[data-theme="dark"] .hero-cascade__cta-badge { background: var(--brand-accent-ink); color: var(--brand-accent); }
 .design-nine[data-theme="dark"] .button.whatsapp-btn { background: var(--brand-raised); color: var(--brand-text); border: 1px solid var(--brand-control-border); }
