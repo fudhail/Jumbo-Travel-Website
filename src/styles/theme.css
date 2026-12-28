@@ -1,5 +1,5 @@
 .jumbo-app.design-nine[data-theme="dark"] {
-  /* Navy surfaces and burnt orange accents. */
+  /* Navy surfaces and champagne gold accents. */
   --brand-background: #0a1936;
   --brand-surface: #11264b;
   --brand-raised: #193563;
@@ -9,9 +9,10 @@
   --brand-ice: #adc8ff;
   --brand-border: #304b76;
   --brand-control-border: #7895c6;
-  --brand-accent: #c74322;
-  --brand-accent-hover: #9e301a;
-  --brand-accent-text: #ffab8d;
+  --brand-accent: #d4ad62;
+  --brand-accent-ink: #0a1936;
+  --brand-accent-hover: #e3c282;
+  --brand-accent-text: #f0d394;
   --orange: var(--brand-accent);
   --d9-paper: var(--brand-background);
   --d9-card: var(--brand-surface);
@@ -61,9 +62,9 @@
 .design-nine[data-theme="dark"] .package-track { scrollbar-color: var(--brand-control-border) var(--d9-paper); }
 .design-nine[data-theme="dark"] .package-skeleton { background: var(--d9-card); border-color: var(--line); }
 .design-nine[data-theme="dark"] :is(.skeleton-media, .skeleton-line) { background: var(--surface-pale); }
-.design-nine[data-theme="dark"] .collection-nav a[aria-current="page"] { background: var(--brand-accent); border-color: var(--brand-accent); }
-.design-nine[data-theme="dark"] .button.teal { background: var(--brand-accent); color: #fff; }
-.design-nine[data-theme="dark"] .package-card:hover .image-arrow { background: var(--brand-accent); color: #fff; }
+.design-nine[data-theme="dark"] .collection-nav a[aria-current="page"] { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-accent-ink); }
+.design-nine[data-theme="dark"] .button.teal { background: var(--brand-accent); color: var(--brand-accent-ink); }
+.design-nine[data-theme="dark"] .package-card:hover .image-arrow { background: var(--brand-accent); color: var(--brand-accent-ink); }
 .design-nine[data-theme="dark"] .d8-planning .d8-outline:hover { background: var(--surface-pale); }
 
 .design-nine[data-theme="dark"] .enquiry-dialog { color-scheme: dark; background: var(--d9-card); }
@@ -114,7 +115,7 @@
 .about-page-nav { position: sticky; top: var(--anchor-offset); z-index: 5; display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--brand-control-border) transparent; overscroll-behavior-inline: contain; scroll-margin-top: var(--anchor-offset); padding: 8px; margin: 24px 0 0; border: 1px solid var(--brand-border); border-radius: 16px; background: var(--brand-surface); }
 .about-page-nav button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 18px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--brand-ice); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .about-page-nav button:is(:hover, :focus-visible) { background: var(--brand-raised); color: #fff; }
-.about-page-nav button[aria-selected="true"] { background: var(--brand-accent); color: #fff; }
+.about-page-nav button[aria-selected="true"] { background: var(--brand-accent); color: var(--brand-accent-ink); }
 .about-page-nav button:focus-visible { outline: 2px solid var(--brand-ice); outline-offset: -3px; }
 .about-page-section { padding-top: clamp(28px, 4vw, 56px); min-height: 240px; }
 .about-page-section[hidden] { display: none; }
@@ -237,7 +238,7 @@
 .general-enquiry .phone-country-option:is(:hover,.is-selected) { background: var(--brand-hover); color: #fff; }
 .general-enquiry .form-status { color: var(--brand-muted); }
 .general-enquiry input[type="date"] { color-scheme: dark; }
-.design-nine[data-theme="dark"] .d8-planning .d8-solid { background: var(--brand-accent); border-color: var(--brand-accent); color: #fff; }
+.design-nine[data-theme="dark"] .d8-planning .d8-solid { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-accent-ink); }
 @media (min-width: 901px) {
   .design-nine .footer-grid { grid-template-columns: minmax(180px, 1.1fr) minmax(92px, .65fr) minmax(215px, 1.2fr) minmax(160px, 1.1fr); gap: clamp(20px, 3vw, 40px); }
 }
@@ -253,8 +254,8 @@
 .jumbo-app.design-nine[data-theme="dark"] .header-inner { background: rgb(10 25 54 / .94); border-color: rgb(173 200 255 / .25); }
 .jumbo-app.design-nine[data-theme="dark"]:has(.hero-cascade) .site-header:not(.is-scrolled) .header-inner { background: rgb(10 25 54 / .72); }
 .design-nine[data-theme="dark"] .hero-cascade__glass { background: rgb(10 25 54 / .68); }
-.jumbo-app.design-nine[data-theme="dark"] :is(.hero-cascade__cta,.header-phone,.filters button.active,.d8-solid,.button.teal) { background: var(--brand-accent); border-color: var(--brand-accent); color: #fff; }
-.jumbo-app.design-nine[data-theme="dark"] .hero-cascade__cta-badge { color: var(--brand-accent); }
+.jumbo-app.design-nine[data-theme="dark"] :is(.hero-cascade__cta,.header-phone,.filters button.active,.d8-solid,.button.teal) { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--brand-accent-ink); }
+.jumbo-app.design-nine[data-theme="dark"] .hero-cascade__cta-badge { background: var(--brand-accent-ink); color: var(--brand-accent); }
 .design-nine[data-theme="dark"] .button.whatsapp-btn { background: var(--brand-raised); color: var(--brand-text); border: 1px solid var(--brand-control-border); }
 .design-nine[data-theme="dark"] .button.whatsapp-btn .icon { color: #8be2b4; }
 .design-nine[data-theme="dark"] .general-enquiry :is(input,textarea,.phone-input-group,.phone-code-control,.phone-country-menu,.phone-country-search) { border-color: var(--brand-control-border); }
@@ -269,7 +270,7 @@
   .design-nine[data-theme="dark"] .navigation { background: var(--brand-background); }
 }
 @media (hover: hover) {
-  .jumbo-app.design-nine[data-theme="dark"] :is(.hero-cascade__cta,.header-phone,.filters button.active,.d8-solid,.button.teal):hover { background: var(--brand-accent-hover); border-color: var(--brand-accent-hover); color: #fff; }
+  .jumbo-app.design-nine[data-theme="dark"] :is(.hero-cascade__cta,.header-phone,.filters button.active,.d8-solid,.button.teal):hover { background: var(--brand-accent-hover); border-color: var(--brand-accent-hover); color: var(--brand-accent-ink); }
   .design-nine[data-theme="dark"] .button.whatsapp-btn:hover { background: var(--brand-hover); }
 }
 
@@ -453,3 +454,12 @@
 .jumbo-app :is(.leisure-menu-links,.about-product-links) a:hover .leisure-link-arrow { background: rgb(173 200 255 / .12); border-color: #adc8ff; }
 
 .jumbo-app.design-nine .site-footer a:is([href^="tel:"], [href^="mailto:"]) { color: #a9ceff; text-decoration: underline; text-underline-offset: 3px; }
+
+.jumbo-app.design-nine[data-theme="dark"] .confirmation-actions .primary {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: var(--brand-accent-ink);
+}
+.jumbo-app.design-nine[data-theme="dark"] .about-page-nav button[aria-selected="true"]:hover {
+  background: var(--brand-accent-hover);
+}

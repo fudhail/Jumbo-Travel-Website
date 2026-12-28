@@ -7,8 +7,8 @@ body { margin: 0; }
   --navy: #1c3479;
   --navy-deep: #14265c;
   --teal: #045174;
-  --orange: #c74322;
-  --orange-hover: #ad3519;
+  --orange: #78551a;
+  --orange-hover: #624211;
   --surface: #f5f6f8;
   --surface-soft: #edf1f7;
   --card: #ffffff;
@@ -156,7 +156,7 @@ body { margin: 0; }
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgb(199 67 34 / .22);
+  box-shadow: 0 2px 8px rgb(120 85 26 / .22);
 }
 
 .staff-app .primary:hover:not(:disabled) {
@@ -262,7 +262,7 @@ body { margin: 0; }
   padding: 24px;
   background:
     radial-gradient(circle at 15% 15%, rgb(4 81 116 / .09), transparent 44%),
-    radial-gradient(circle at 85% 85%, rgb(199 67 34 / .07), transparent 42%),
+    radial-gradient(circle at 85% 85%, rgb(120 85 26 / .07), transparent 42%),
     var(--surface);
 }
 
@@ -4014,7 +4014,7 @@ body { margin: 0; }
 .staff-app .sidebar nav button { color: #c7d4e8; border-radius: 8px; font-weight: 600; }
 .staff-app .sidebar nav button:hover { color: #fff; background: #152a4a; }
 .staff-app .sidebar nav .nav-active { color: #fff; background: #213b60; border-color: #36537a; }
-.staff-app .sidebar nav .nav-active::before { background: #f49a7e; }
+.staff-app .sidebar nav .nav-active::before { background: #d4ad62; }
 .staff-app .sidebar nav button small { color: #c7d4e8; border-color: transparent; background: rgb(255 255 255 / .08); font-weight: 600; }
 .staff-app :is(.side-link,.side-signout) { color: #bccce2; font-weight: 600; }
 .staff-app :is(.side-link:hover,.side-signout:hover:not(:disabled)) { color: #fff; background: #152a4a; }
@@ -4067,7 +4067,7 @@ body { margin: 0; }
   .staff-app .nav-section-label { display: none; }
   .staff-app .sidebar nav { border-color: transparent; }
   .staff-app .sidebar nav button { padding: 8px 10px; border-radius: 7px 7px 0 0; border-bottom: 2px solid transparent; }
-  .staff-app .sidebar nav .nav-active { background: #213b60; border-color: transparent; border-bottom-color: #f49a7e; }
+  .staff-app .sidebar nav .nav-active { background: #213b60; border-color: transparent; border-bottom-color: #d4ad62; }
   .staff-app :is(.side-link,.side-signout) { background: #152a4a; border-color: #36537a; }
   .staff-app dialog.editor { border-radius: 0; }
   .staff-app .studio-name { display: none; }
