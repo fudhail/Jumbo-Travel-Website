@@ -4122,3 +4122,8 @@ body { margin: 0; }
 .staff-app .integration-help summary { min-height: 44px; display: flex; align-items: center; gap: 8px; }
 .staff-app .integration-help summary::before { content: ''; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
 .staff-app .integration-help[open] summary::before { transform: rotate(45deg); }
+
+
+@media (max-width: 999px) {
+  .staff-app .enquiry-detail { scroll-margin-top: 116px; }
+}

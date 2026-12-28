@@ -162,6 +162,10 @@ function App() {
   const locked = busy || !!uploading;
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [kind, inbox, destinations, categoriesTab, integrationsTab]);
+
+  useEffect(() => {
     if (!form) return;
     const dialog = dialogRef.current;
     if (!dialog) return;

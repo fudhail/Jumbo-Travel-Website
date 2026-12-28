@@ -37,7 +37,7 @@ export const aboutSections = [
   {
     "title": "Burj Alshaya Branch",
     "paragraphs": [
-      "Burj Alshaya – B1 – Next to Boots Pharmacy\nAl-Soor Street, Kuwait.\nTel: +965 22581608-09  \nFax: +965 22242738\nE-mail: mytrip@jumbotravels.com\nSunday to Thursday: 08:00 to 17:00 hours"
+      "Burj Alshaya – B1 – Next to Boots Pharmacy\nAl-Soor Street, Kuwait.\nTel: +965 22581608-09\nFax: +965 22242738\nE-mail: mytrip@jumbotravels.com\nSunday to Thursday: 08:00 to 17:00 hours"
     ]
   },
   {
@@ -86,15 +86,7 @@ export const aboutSections = [
   {
     "title": "Leisure Brands",
     "paragraphs": [
-      "Representation, sales & marketing of worldwide renowned leisure brands.",
-      "Disneyland Paris is Europe's leading Disney holiday and entertainment destination, located in Marne-la-Vallée, approximately 32 kilometres east of Paris, France. The resort features two spectacular theme parks – Disneyland Park and Disney Adventure World – offering world-class attractions, immersive themed lands, Disney character experiences, spectacular parades and live entertainment inspired by Disney, Pixar, MARVEL and Star Wars. Visitors can also enjoy seven themed Disney Hotels, Disney Village for shopping, dining and entertainment, and a wide range of restaurants and leisure experiences. With its magical attractions, seasonal celebrations, family entertainment and unforgettable experiences, Disneyland Paris is a popular destination for families, couples and Disney enthusiasts of all ages",
-      "Disney Cruise Line offers premium family cruise holidays, combining the magic of Disney storytelling with exceptional hospitality, entertainment and destinations. Guests can enjoy themed cruise ships featuring Broadway-style live shows, character experiences, world-class dining, swimming pools, water attractions and dedicated activities for children and adults. With itineraries covering the Caribbean, Bahamas, Alaska, Europe and other destinations, Disney Cruise Line delivers memorable holiday experiences for families, couples and Disney enthusiasts.",
-      "Walt Disney World Resort in Orlando, Florida, is one of the world's most recognised holiday and entertainment destinations, offering an extraordinary combination of Disney magic, attractions and family experiences. The resort features four iconic theme parks – Magic Kingdom, EPCOT, Disney's Hollywood Studios and Disney's Animal Kingdom – along with two water parks, themed resort hotels, golf courses, Disney Springs shopping and entertainment, and numerous dining experiences. From thrilling rides and spectacular shows to immersive Disney, Pixar, Star Wars and Marvel experiences, Walt Disney World offers unforgettable holidays for visitors of all ages. This holiday paradise is the size of Manhattan!",
-      "Yas Island is one of the UAE's leading leisure, entertainment and tourism destinations, located in Abu Dhabi. It offers a diverse range of world-class attractions and experiences, including four internationally recognised theme parks – Ferrari World Abu Dhabi, Warner Bros. World Abu Dhabi, Yas Waterworld and SeaWorld Abu Dhabi. Beyond its theme parks, Yas Island features luxury hotels and resorts, Yas Mall, Yas Marina Circuit (home of the Formula 1 Abu Dhabi Grand Prix), Yas Bay Waterfront, Yas Marina, golf courses, beaches, adventure activities, shopping, dining and world-class concerts and entertainment at Etihad Arena. With its combination of family attractions, adventure, hospitality, sports and leisure experiences, Yas Island caters to families, couples, adventure seekers and visitors of all ages, making it a major year-round tourism destination.",
-      "Center Parcs Europe - the place to make new memories with your loved ones, the ideal place for an unforgettable holiday. 27 parks across Netherlands, France, Germany and Belgium, all of them have something unique to offer. Because when you book your cottage, you automatically book a lot of extras too. All units offer a fantastic setting in the middle of nature. You can choose any type of cottage, and it immediately feels like home. How about a stay in a tree house or houseboat? Holiday at Center Parcs means relaxing and doing exactly what you want.",
-      "Ponant Cruises. Embark on a luxury cruise aboard one of PONANT ships and experience a truly exceptional sea voyage with a difference promising unforgettable moments aboard their sleek and intimately sized cruise ships & yachts. For 30 years now, Ponant luxury cruise ships have been calling at both famous ports and lesser-known anchorages accessible only to smaller ships. As the number one luxury polar cruise operator, we offer a range of discovery expeditions to the majestic landscapes of the Arctic and the Antarctic. Or you may choose from sunny excursions to the heart of the Mediterranean, sea voyages along Celtic coasts and beautiful getaways to the secret islands of the Pacific.",
-      "Rail Europe is a leading European rail travel distribution and booking platform, connecting travellers with an extensive network of train operators across Europe. It provides convenient access to international and domestic train tickets, high-speed rail services and flexible rail passes, including Eurail and Swiss Travel Pass options. Travellers can book journeys across multiple European countries through us, making it easier to explore Europe's major cities, scenic destinations and countryside by train.",
-      "With Thomas Cook India Limited, Experience escorted coach tours with Indian Meals on hand picked Holidays across the world accompanied by English speaking Tour Manager. The most economical way to experience the world with your loved ones."
+      "Representation, sales & marketing of worldwide renowned leisure brands."
     ]
   },
   {
@@ -102,7 +94,7 @@ export const aboutSections = [
     "paragraphs": [
       "Visas can be complicated. From outright rejection to a last minor infraction in your documents can lead to your visa being denied and your travel plans abandoned.",
       "With Jumbo Travels, we complete all the visa formalities for you. From compiling the list of required documents, application and follow-up. There should be no last-minute surprises and with our visa specialists, you can plan your travel in complete confidence.",
-      "Contact our customer support team. Phone: +965 98978079 or email us at holidays@jumbotravels.com for all your visa needs."
+      "Contact our customer support team. Phone: +965 22284697 or email us at hello@jumbotravels.com for all your visa needs."
     ]
   },
   {
@@ -126,3 +118,48 @@ export const aboutSections = [
     ]
   }
 ];
+
+export const leisureBrands = [
+  {
+    "name": "Disneyland Paris",
+    "logo": new URL("../assets/partners/disneyland-paris.webp", import.meta.url).href,
+    "description": "Disneyland Paris is Europe's leading Disney holiday and entertainment destination, located in Marne-la-Vallée, approximately 32 kilometres east of Paris, France. The resort features two spectacular theme parks – Disneyland Park and Disney Adventure World – offering world-class attractions, immersive themed lands, Disney character experiences, spectacular parades and live entertainment inspired by Disney, Pixar, MARVEL and Star Wars. Visitors can also enjoy seven themed Disney Hotels, Disney Village for shopping, dining and entertainment, and a wide range of restaurants and leisure experiences. With its magical attractions, seasonal celebrations, family entertainment and unforgettable experiences, Disneyland Paris is a popular destination for families, couples and Disney enthusiasts of all ages"
+  },
+  {
+    "name": "Disney Cruise Line",
+    "logo": new URL("../assets/partners/disney-cruise-line.webp", import.meta.url).href,
+    "description": "Disney Cruise Line offers premium family cruise holidays, combining the magic of Disney storytelling with exceptional hospitality, entertainment and destinations. Guests can enjoy themed cruise ships featuring Broadway-style live shows, character experiences, world-class dining, swimming pools, water attractions and dedicated activities for children and adults. With itineraries covering the Caribbean, Bahamas, Alaska, Europe and other destinations, Disney Cruise Line delivers memorable holiday experiences for families, couples and Disney enthusiasts."
+  },
+  {
+    "name": "Walt Disney World",
+    "logo": new URL("../assets/partners/walt-disney-world.webp", import.meta.url).href,
+    "description": "Walt Disney World Resort in Orlando, Florida, is one of the world's most recognised holiday and entertainment destinations, offering an extraordinary combination of Disney magic, attractions and family experiences. The resort features four iconic theme parks – Magic Kingdom, EPCOT, Disney's Hollywood Studios and Disney's Animal Kingdom – along with two water parks, themed resort hotels, golf courses, Disney Springs shopping and entertainment, and numerous dining experiences. From thrilling rides and spectacular shows to immersive Disney, Pixar, Star Wars and Marvel experiences, Walt Disney World offers unforgettable holidays for visitors of all ages. This holiday paradise is the size of Manhattan!"
+  },
+  {
+    "name": "Yas Island",
+    "logo": new URL("../assets/partners/yas-island.webp", import.meta.url).href,
+    "description": "Yas Island is one of the UAE's leading leisure, entertainment and tourism destinations, located in Abu Dhabi. It offers a diverse range of world-class attractions and experiences, including four internationally recognised theme parks – Ferrari World Abu Dhabi, Warner Bros. World Abu Dhabi, Yas Waterworld and SeaWorld Abu Dhabi. Beyond its theme parks, Yas Island features luxury hotels and resorts, Yas Mall, Yas Marina Circuit (home of the Formula 1 Abu Dhabi Grand Prix), Yas Bay Waterfront, Yas Marina, golf courses, beaches, adventure activities, shopping, dining and world-class concerts and entertainment at Etihad Arena. With its combination of family attractions, adventure, hospitality, sports and leisure experiences, Yas Island caters to families, couples, adventure seekers and visitors of all ages, making it a major year-round tourism destination."
+  },
+  {
+    "name": "Center Parcs",
+    "logo": new URL("../assets/partners/center-parcs.webp", import.meta.url).href,
+    "description": "Center Parcs Europe - the place to make new memories with your loved ones, the ideal place for an unforgettable holiday. 27 parks across Netherlands, France, Germany and Belgium, all of them have something unique to offer. Because when you book your cottage, you automatically book a lot of extras too. All units offer a fantastic setting in the middle of nature. You can choose any type of cottage, and it immediately feels like home. How about a stay in a tree house or houseboat? Holiday at Center Parcs means relaxing and doing exactly what you want."
+  },
+  {
+    "name": "Ponant",
+    "logo": new URL("../assets/partners/ponant.webp", import.meta.url).href,
+    "description": "Ponant Cruises. Embark on a luxury cruise aboard one of PONANT ships and experience a truly exceptional sea voyage with a difference promising unforgettable moments aboard their sleek and intimately sized cruise ships & yachts. For 30 years now, Ponant luxury cruise ships have been calling at both famous ports and lesser-known anchorages accessible only to smaller ships. As the number one luxury polar cruise operator, we offer a range of discovery expeditions to the majestic landscapes of the Arctic and the Antarctic. Or you may choose from sunny excursions to the heart of the Mediterranean, sea voyages along Celtic coasts and beautiful getaways to the secret islands of the Pacific."
+  },
+  {
+    "name": "Rail Europe",
+    "logo": new URL("../assets/partners/rail-europe.webp", import.meta.url).href,
+    "description": "Rail Europe is a leading European rail travel distribution and booking platform, connecting travellers with an extensive network of train operators across Europe. It provides convenient access to international and domestic train tickets, high-speed rail services and flexible rail passes, including Eurail and Swiss Travel Pass options. Travellers can book journeys across multiple European countries through us, making it easier to explore Europe's major cities, scenic destinations and countryside by train."
+  },
+  {
+    "name": "Thomas Cook India Limited",
+    "logo": new URL("../assets/partners/thomas-cook-india.webp", import.meta.url).href,
+    "description": "With Thomas Cook India Limited, Experience escorted coach tours with Indian Meals on hand picked Holidays across the world accompanied by English speaking Tour Manager. The most economical way to experience the world with your loved ones."
+  }
+];
+
+export const aboutBrief = "Established in the early 1970s, Jumbo Travel helps travellers across Kuwait with personalised holidays, corporate travel and worldwide leisure experiences. Our experienced, IATA-certified team supports you with every detail of your journey.";

@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
-import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
+import { ADDRESS, EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
 import type { TravelDestination, TravelFilm, TravelPackage } from "../../types/travel";
 import { designSevenPhoto } from "../../utils/categoryHeroSelection";
+import { aboutBrief } from "../../data/aboutUs";
 import { questions } from "../../data/faq";
 import { PackagesSection } from "../sections/PackagesSection";
+import { LeisureBrandStrip } from "../sections/LeisureBrandStrip";
 import { VideoSection } from "../sections/VideoSection";
 import { LoadingCards } from "../ui/LoadingCards";
-import { Arrow, SocialIcon } from "../ui/Icon";
+import { Arrow } from "../ui/Icon";
 import { EnquiryForm } from "../packages/EnquiryForm";
 import "../../styles/design-nine.css";
 
@@ -215,16 +217,12 @@ export function DesignNine({ packages, destinations, films, categories, category
             <img src="/images/hero/coastal-journey.webp" alt="" loading="eager" decoding="async" />
           </picture>
           <div className="d8-planning-copy">
-            <h2 id="d8-about-title"><strong>Plan your trip</strong> <span className="d8-light">with Jumbo Travel</span></h2>
-            <p>Our Kuwait team has been helping travellers plan holidays and business trips since the early 1970s.</p>
-            <ol className="d8-steps">
-              <li><div><h3>Choose a starting point</h3><p>Explore our holidays or come to us with a place you already have in mind.</p></div></li>
-              <li><div><h3>Tell us what works for you</h3><p>Open a holiday to enquire, or share your dates, group and preferences on WhatsApp.</p></div></li>
-              <li><div><h3>Review your options</h3><p>We’ll check availability and talk through your itinerary and quote before you decide.</p></div></li>
-            </ol>
-            <a className="d8-solid" href={WHATSAPP} target="_blank" rel="noopener noreferrer"><SocialIcon network="whatsapp" /> Start planning</a>
+            <h2 id="d8-about-title"><strong>About</strong> <span className="d8-light">Jumbo Travel</span></h2>
+            <p>{aboutBrief}</p>
+            <a className="d8-solid" href="/about">More about Jumbo Travel <Arrow /></a>
           </div>
         </div>
+        <LeisureBrandStrip />
         <div className="d8-shell d8-faq" id="faq" aria-labelledby="d8-faq-title">
           <div>
             <h2 id="d8-faq-title"><strong>Before</strong> <span className="d8-light">you go</span></h2>
@@ -251,9 +249,15 @@ export function DesignNine({ packages, destinations, films, categories, category
           <h2 id="d8-contact-title">Where would you <span className="d8-light">like to go?</span></h2>
           <p>Our Kuwait travel team can help with holidays, flights, visas and insurance.</p>
           <div className="contact-panel-links">
-            <a href={`tel:${PHONE}`}><span>Call us</span><strong>{PHONE_DISPLAY}</strong></a>
-            <a href={`mailto:${EMAIL}`}><span>Email us</span><strong>{EMAIL}</strong></a>
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer"><SocialIcon network="whatsapp" /> Chat on WhatsApp <Arrow /></a>
+            <a href={`tel:${PHONE}`}><span>Call us<strong>{PHONE_DISPLAY}</strong></span><Arrow /></a>
+            <a href={`mailto:${EMAIL}`}><span>Email us<strong>{EMAIL}</strong></span><Arrow /></a>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer"><span>WhatsApp<strong>Chat with our team</strong></span><Arrow /></a>
+          </div>
+          <h3 className="contact-visit-title">Visit us</h3>
+          <div className="contact-addresses">
+            <p><strong>Head office</strong>{ADDRESS.slice(0, 3).join(", ")}</p>
+            <p><strong>Khaitan branch</strong>Faiza Center, opposite Gulf Mart and Wafi Complex</p>
+            <p><strong>Burj Alshaya branch</strong>B1, next to Boots Pharmacy, Al-Soor Street, Kuwait</p>
           </div>
         </div>
         <div className="general-enquiry" id="general-enquiry" aria-labelledby="general-enquiry-title">
@@ -265,4 +269,3 @@ export function DesignNine({ packages, destinations, films, categories, category
     </div>
   );
 }
-

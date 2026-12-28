@@ -24,7 +24,7 @@ export function Footer() {
             <h4>Explore</h4>
             {NAVIGATION.map(([label, href]) => (
                <Fragment key={href}><a href={href.startsWith("/") ? href : `${window.location.pathname === "/" ? "" : "/"}${href}`}>{label}</a>
-                 {href === "/about" && <><a href="/#about">How it works</a><a href="/#faq">FAQs</a></>}
+                 {href === "/about" && <><a href="/#faq">FAQs</a></>}
                </Fragment>
              ))}
           </div>
@@ -46,7 +46,7 @@ export function Footer() {
               ))}
             </p>
             <p>
-              {BRANCHES[0]}<br />{BRANCHES[1]}
+              {BRANCHES.map(branch => <Fragment key={branch}>{branch}<br /></Fragment>)}
             </p>
           </div>
         </div>
