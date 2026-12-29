@@ -29,6 +29,12 @@ export const aboutSections = [
     ]
   },
   {
+    "title": "Avenues Branch",
+    "paragraphs": [
+      "Avenues Mall, Al Rai\nOpposite Carrefour Cashier\nShop No. G-204 / G-205\nKuwait\nTel: +965 2259-7277 / 8\nFax: +965 2259-7276\nE-mail: holidays@jumbotravels.com | info@jumbotravels.com\nSaturday to Friday: 10:00 to 22:00 hours"
+    ]
+  },
+  {
     "title": "Khaitan Branch",
     "paragraphs": [
       "Faiza Center\nOpposite Gulf Mart and Wafi Complex\nKuwait\nTel: +965 2471-6461 / 62\nFax: +965 2471-6463\nE-mail: holidays@jumbotravels.com | info@jumbotravels.com\nSaturday to Thursday: 09:00 to 21:00 hours"

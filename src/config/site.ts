@@ -17,14 +17,14 @@ export const ADDRESS = [
   "Fahad Al Salem Street, Kuwait City",
   "P.O. Box 3718, Safat 13038",
 ];
-export const BRANCHES = ["Faiza Center, Khaitan", "Burj Alshaya, B1, Al-Soor Street, Kuwait"];
+export const BRANCHES = ["Faiza Center, Khaitan", "Burj Alshaya - Al-Soor Street, Kuwait"];
 export const WEBSITE_LICENCE = "";
 export const IATA_NUMBER = "";
 export const NAVIGATION = [
   ["Holidays", "#holidays"],
   ["Plan a trip", "#destinations"],
   ["Stories", "#stories"],
-  ["About Us", "/about"],
+  ["About Us", "#about"],
   ["Contact", "#contact"],
 ] as const;
 

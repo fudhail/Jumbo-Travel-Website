@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ADDRESS, EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
+import { ADDRESS, BRANCHES, EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP } from "../../config/site";
 import type { TravelDestination, TravelFilm, TravelPackage } from "../../types/travel";
 import { designSevenPhoto } from "../../utils/categoryHeroSelection";
 import { aboutBrief } from "../../data/aboutUs";
@@ -255,9 +255,8 @@ export function DesignNine({ packages, destinations, films, categories, category
           </div>
           <h3 className="contact-visit-title">Visit us</h3>
           <div className="contact-addresses">
-            <p><strong>Head office</strong>{ADDRESS.slice(0, 3).join(", ")}</p>
-            <p><strong>Khaitan branch</strong>Faiza Center, opposite Gulf Mart and Wafi Complex</p>
-            <p><strong>Burj Alshaya branch</strong>B1, next to Boots Pharmacy, Al-Soor Street, Kuwait</p>
+            <p>{ADDRESS.map(line => <span key={line}>{line}</span>)}</p>
+            <p>Also at {BRANCHES.join(" and ")}.</p>
           </div>
         </div>
         <div className="general-enquiry" id="general-enquiry" aria-labelledby="general-enquiry-title">

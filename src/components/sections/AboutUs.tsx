@@ -164,9 +164,10 @@ export function AboutUs() {
       </section>
 
       <section className="about-page-section" id="our-offices" role="tabpanel" aria-labelledby="about-tab-our-offices" hidden={activeTab !== "our-offices"} tabIndex={0}>
-        <h2>Visit our offices</h2>
+        <h2>Our Offices</h2>
+        <AboutCopy title="Our Offices" />
         <div className="about-offices-grid">
-          {["Head Office", "Khaitan Branch", "Burj Alshaya Branch"].map(title => (
+          {["Head Office", "Avenues Branch", "Khaitan Branch"].map(title => (
             <article className="about-service-card about-office" key={title}>
               <div className="about-card-copy">
                 <h3>{title}</h3>
