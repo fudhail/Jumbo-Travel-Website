@@ -250,7 +250,6 @@
 @media (max-width: 600px) {
   .contact-panel { border-radius: 16px; }
   .contact-panel-intro, .general-enquiry { padding: 22px; }
-  .general-enquiry .form-grid { grid-template-columns: minmax(0, 1fr); }
   .general-enquiry .form-actions .button { width: 100%; }
 }
 .general-enquiry :is(input,textarea,.phone-input-group,.phone-code-control,.phone-country-menu,.phone-country-search) { background: var(--d9-paper); color: var(--brand-text); border-color: var(--brand-border); }
@@ -337,9 +336,17 @@
   .design-nine[data-theme="dark"] .button.whatsapp-btn:hover { background: var(--brand-hover); }
 }
 
-@container (max-width: 480px) {
-  .general-enquiry .form-grid > label:has(input[name="email"]),
-  .general-enquiry .form-grid > .phone-field { grid-column: 1 / -1; }
+.enquiry-form { container: enquiry / inline-size; min-width: 0; overflow-wrap: anywhere; }
+.enquiry-form .phone-picker-btn { width: 44px; padding: 0; }
+.jumbo-app .enquiry-form .field .phone-code-input { padding-inline: 4px; }
+.enquiry-form .phone-country-menu { grid-template-columns: minmax(0, 1fr); }
+.enquiry-form .phone-country-options { max-height: min(200px, 32dvh); }
+.enquiry-form .phone-option-code { flex: none; }
+.jumbo-app .enquiry-form .field :is(input, textarea) { font-size: 16px; max-width: 100%; }
+.enquiry-form input[type="date"] { box-sizing: border-box; }
+@container enquiry (max-width: 520px) {
+  .jumbo-app .enquiry-form .form-grid > .field:not(.party-field) { grid-column: 1 / -1; }
+  .jumbo-app .enquiry-form .phone-country-menu { position: static; }
 }
 
 /* Navbar-inspired glass surfaces for enquiry and confirmation flows. */
@@ -492,7 +499,7 @@
 }
 .jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .copy-button:hover { background: rgb(173 200 255 / .10); color: var(--teal); }
 .jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .button:only-child { grid-column: 1 / -1; }
-@media (max-width: 480px) {
+@container enquiry (max-width: 480px) {
   .jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions { grid-template-columns: minmax(0, 1fr); }
   .jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .form-actions .button { padding-inline: 12px; font-size: 13px; }
   .jumbo-app.design-nine[data-theme="dark"] :is(.general-enquiry, .enquiry-dialog) .email-note { font-size: 12px; }
