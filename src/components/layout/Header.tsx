@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { LOGO, PHONE, PHONE_DISPLAY, NAVIGATION, LEISURE_PRODUCTS, WHATSAPP, WHITE_LOGO } from "../../config/site";
+import { BrandLogo } from "../ui/BrandLogo";
+import { PHONE, PHONE_DISPLAY, NAVIGATION, LEISURE_PRODUCTS, WHATSAPP } from "../../config/site";
 import { Arrow, CloseIcon, MenuIcon, PhoneIcon, SocialIcon } from "../ui/Icon";
 
 export function Header() {
@@ -107,8 +108,7 @@ export function Header() {
       >
         <div className="shell header-inner">
           <a className="logo" href={`${homePrefix}#top`} aria-label="Jumbo Travel home">
-            <img className="logo-color" src={LOGO} alt="Jumbo Travel" width={515} height={168} />
-            <img className="logo-white" src={WHITE_LOGO} alt="" aria-hidden="true" width={515} height={168} />
+            <BrandLogo />
           </a>
 
           <nav
