@@ -51,7 +51,8 @@
   max-width: 1580px;
   min-height: 58px;
   margin-inline: auto;
-  padding: 6px 8px 6px 26px;
+  padding: 6px 8px;
+  --nav-pill-height: 42px;
   gap: 16px;
   border-radius: 999px;
   color: #fff;
@@ -85,7 +86,11 @@
   border-radius: 999px;
   background: #fff;
 }
-.logo .brand-logo { width: min(100%, 148px); }
+.logo .brand-logo {
+  width: 100%;
+  height: var(--nav-pill-height);
+  object-fit: contain;
+}
 
 .navigation {
   display: flex;
@@ -122,7 +127,7 @@
   align-self: center;
   flex: none;
   gap: 8px;
-  min-height: 42px;
+  min-height: var(--nav-pill-height);
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
@@ -402,7 +407,6 @@
   }
 
   .header-inner {
-    padding-left: 20px;
     gap: 12px;
   }
 
@@ -428,7 +432,7 @@
   }
 
   .header-inner {
-    padding: 6px 8px 6px 18px;
+    --nav-pill-height: 38px;
     min-height: 54px;
   }
 
@@ -443,7 +447,6 @@
 
   .header-phone {
     margin-left: auto;
-    min-height: 38px;
     padding: 0 15px;
   }
 
@@ -547,7 +550,7 @@
   }
 
   .header-inner {
-    padding: 5px 6px 5px 16px;
+    padding: 5px 6px;
   }
 
   .jumbo-app:has(.hero-refresh) .header-inner {
@@ -557,8 +560,6 @@
   .logo {
     width: 132px;
   }
-
-  .logo .brand-logo { width: 128px; }
 
   .header-phone {
     display: none;
