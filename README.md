@@ -1,5 +1,9 @@
 # Jumbo Travel
 
+**Windows Server / IIS deployment** · [Download this branch as a ZIP](https://github.com/fudhail/Jumbo-Travel-Website/archive/refs/heads/windows-iis.zip) · [Installation and update guide for IT](deploy/iis/README.md)
+
+For the client server, follow the IIS guide first. The local development commands below use different settings.
+
 Jumbo Travel's public website and self-hosted staff content panel. Design 9 is the default (`/?hero=9`); Design 2 is the only alternate (`/?hero=2`).
 
 ## Local setup
