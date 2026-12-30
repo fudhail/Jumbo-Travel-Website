@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { aboutBrief, aboutSections, leisureBrands } from "../../data/aboutUs";
+import { aboutBrief, aboutSections, leisureBrands, offices } from "../../data/aboutUs";
 import { LEISURE_PRODUCTS } from "../../config/site";
 import { Arrow } from "../ui/Icon";
 
@@ -167,11 +167,33 @@ export function AboutUs() {
         <h2>Our Offices</h2>
         <AboutCopy title="Our Offices" />
         <div className="about-offices-grid">
-          {["Head Office", "Avenues Branch", "Khaitan Branch"].map(title => (
+          {offices.map(({ title, address, phones, whatsapp, fax, hours }) => (
             <article className="about-service-card about-office" key={title}>
               <div className="about-card-copy">
                 <h3>{title}</h3>
-                <AboutCopy title={title} />
+                <address>{address.join("\n")}</address>
+                <h4>Contact details</h4>
+                <dl className="office-contacts">
+                  <dt>Phone</dt>
+                  <dd>{phones.map(phone => <LinkedText key={phone} text={phone} />)}</dd>
+                  {whatsapp && <>
+                    <dt>WhatsApp</dt>
+                    <dd><a href={`https://wa.me/965${whatsapp}`}>+965 {whatsapp.slice(0, 4)}-{whatsapp.slice(4)}</a></dd>
+                  </>}
+                  <dt>Fax</dt>
+                  <dd>{fax.map(number => <span key={number}>{number}</span>)}</dd>
+                  <dt>Email</dt>
+                  <dd>
+                    <LinkedText text="holidays@jumbotravels.com" />
+                    <LinkedText text="info@jumbotravels.com" />
+                  </dd>
+                </dl>
+                <h4>Opening hours</h4>
+                <dl className="office-hours">
+                  {hours.map(({ days, time }) => (
+                    <div key={days}><dt>{days}</dt><dd>{time}</dd></div>
+                  ))}
+                </dl>
                 <a className="about-brand-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Jumbo Travel ${title} Kuwait`)}`} target="_blank" rel="noopener noreferrer">Get directions <Arrow /></a>
               </div>
             </article>

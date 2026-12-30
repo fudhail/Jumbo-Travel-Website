@@ -140,8 +140,47 @@
 .about-brand .about-card-copy { padding-top: 22px; }
 .about-brand-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 600; }
 .about-brand-link svg { width: 16px; flex-shrink: 0; }
-.about-offices-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.about-office .about-card-copy { padding: clamp(16px, 2.4vw, 24px); }
+.about-offices-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.about-office { display: flex; container-type: inline-size; }
+.about-office .about-card-copy {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 32px);
+  color: var(--brand-muted);
+  line-height: 1.55;
+}
+.about-office address { white-space: pre-line; font-style: normal; }
+.about-office h4 {
+  margin: 20px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--brand-border);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+.about-office dl, .about-office dd { margin: 0; }
+.about-office dt { font-weight: 500; }
+.office-contacts { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 12px 24px; }
+.office-contacts dd {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr));
+  justify-items: start;
+  gap: 5px 18px;
+  font-variant-numeric: tabular-nums;
+}
+.office-contacts dd:has(a[href^="mailto:"]) { display: flex; flex-wrap: wrap; }
+.office-contacts a { color: #a9ceff; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.office-contacts a:is(:hover, :focus-visible) { color: #fff; }
+.office-hours { display: grid; gap: 8px; padding-bottom: 20px; }
+.office-hours div { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.office-hours dd { color: var(--brand-text); font-variant-numeric: tabular-nums; }
+.about-office .about-brand-link { margin-top: auto; align-self: flex-start; }
+@container (max-width: 22rem) {
+  .office-contacts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .office-contacts dd:not(:last-child) { margin-bottom: 10px; }
+}
 .about-careers { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .about-careers > div { max-width: 850px; }
 .about-careers > a { flex-shrink: 0; }
@@ -343,7 +382,17 @@
 .enquiry-form .phone-country-options { max-height: min(200px, 32dvh); }
 .enquiry-form .phone-option-code { flex: none; }
 .jumbo-app .enquiry-form .field :is(input, textarea) { font-size: 16px; max-width: 100%; }
-.enquiry-form input[type="date"] { box-sizing: border-box; }
+.enquiry-form .field input[type="date"] {
+  box-sizing: border-box;
+  align-self: stretch;
+  width: auto;
+  min-inline-size: 0;
+  contain: inline-size;
+}
+.enquiry-form input[type="date"]::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: left;
+}
 @container enquiry (max-width: 520px) {
   .jumbo-app .enquiry-form .form-grid > .field:not(.party-field) { grid-column: 1 / -1; }
   .jumbo-app .enquiry-form .phone-country-menu { position: static; }
