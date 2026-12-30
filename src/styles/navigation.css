@@ -78,7 +78,7 @@
   border: 0;
 }
 
-.logo .brand-logo { width: min(100%, 135px); }
+.logo .brand-logo { height: auto; width: min(100%, 135px); }
 
 .navigation {
   display: flex;
@@ -551,7 +551,7 @@
     width: 132px;
   }
 
-  .logo .brand-logo { width: 116px; }
+  .logo .brand-logo { height: auto; width: 116px; }
 
   .header-phone {
     display: none;
