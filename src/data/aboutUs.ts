@@ -23,18 +23,6 @@ export const aboutSections = [
     ]
   },
   {
-    "title": "Head Office",
-    "paragraphs": [
-      "Opposite Municipal Park, Fahad Al-Salem Street\nKuwait City\nKuwait\nTel: 1801234 / +965 22284670\nWhatsApp: 98978079\nFax: +965 2241-4659 / +965 2242-7789\nE-mail: holidays@jumbotravels.com | info@jumbotravels.com\nSaturday: 9:00 to 18:00 hours\nSunday to Thursday: 9:00 to 20:00 hours"
-    ]
-  },
-  {
-    "title": "Khaitan Branch",
-    "paragraphs": [
-      "Faiza Center\nOpposite Gulf Mart and Wafi Complex\nKuwait\nTel: +965 2471-6461 / 62\nFax: +965 2471-6463\nE-mail: holidays@jumbotravels.com | info@jumbotravels.com\nSaturday to Thursday: 09:00 to 21:00 hours"
-    ]
-  },
-  {
     "title": "Burj Alshaya Branch",
     "paragraphs": [
       "Burj Alshaya – B1 – Next to Boots Pharmacy\nAl-Soor Street, Kuwait.\nTel: +965 22581608-09\nFax: +965 22242738\nE-mail: mytrip@jumbotravels.com\nSunday to Thursday: 08:00 to 17:00 hours"
@@ -163,3 +151,24 @@ export const leisureBrands = [
 ];
 
 export const aboutBrief = "Established in the early 1970s, Jumbo Travel helps travellers across Kuwait with personalised holidays, corporate travel and worldwide leisure experiences. Our experienced, IATA-certified team supports you with every detail of your journey.";
+
+export const offices = [
+  {
+    title: "Head Office",
+    address: ["Opposite Municipal Park, Fahad Al-Salem Street", "Kuwait City, Kuwait"],
+    phones: ["1801234", "+965 2228-4670"],
+    whatsapp: "98978079",
+    fax: ["+965 2241-4659", "+965 2242-7789"],
+    hours: [
+      { days: "Saturday", time: "09:00 \u2013 18:00" },
+      { days: "Sunday to Thursday", time: "09:00 \u2013 20:00" },
+    ],
+  },
+  {
+    title: "Khaitan Branch",
+    address: ["Faiza Center, opposite Gulf Mart and Wafi Complex", "Khaitan, Kuwait"],
+    phones: ["+965 2471-6461", "+965 2471-6462"],
+    fax: ["+965 2471-6463"],
+    hours: [{ days: "Saturday to Thursday", time: "09:00 \u2013 21:00" }],
+  },
+];

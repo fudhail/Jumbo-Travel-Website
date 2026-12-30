@@ -43,7 +43,7 @@
 .jumbo-app .enquiry-dialog .form-actions .button { min-height:44px; padding:11px 14px; font-size:12px; }
 .jumbo-app .enquiry-dialog .copy-button { min-height:32px; }
 .jumbo-app .enquiry-dialog .form-status { flex:none; max-height:72px; overflow:auto; margin:8px 0 0; line-height:1.5; }
-@media(min-width:701px) {
+@container enquiry (width > 520px) {
  .jumbo-app .enquiry-dialog .form-grid>.field.full:first-child,
  .jumbo-app .enquiry-dialog .form-grid>.field:has(input[type="date"]) { grid-column:auto; }
 }

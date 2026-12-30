@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Arrow } from "../ui/Icon";
 import { categories as defaultFilterList } from "../../data/packages";
 import { experienceSlug } from "../../data/experiences";
@@ -164,6 +164,44 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
   );
   const [carouselPosition, setCarouselPosition] = useState(0);
   const [paused, setPaused] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const main = hero?.parentElement;
+    if (!nine || !hero || !main) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let lastProgress = -1;
+
+    const update = () => {
+      frame = 0;
+      const viewport = Math.min(window.innerHeight, hero.offsetHeight);
+      const progress = reducedMotion.matches ? 1 : Math.max(0, Math.min(1,
+        1 - hero.getBoundingClientRect().bottom / Math.max(1, viewport),
+      ));
+      if (Math.abs(progress - lastProgress) < 0.001) return;
+      lastProgress = progress;
+      main.style.setProperty("--hero-exit-progress", String(progress));
+    };
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reducedMotion.addEventListener("change", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reducedMotion.removeEventListener("change", schedule);
+      window.cancelAnimationFrame(frame);
+      main.style.removeProperty("--hero-exit-progress");
+    };
+  }, [nine]);
   const activeIndex = carouselPosition < chapters.length ? carouselPosition : 0;
 
   useEffect(() => {
@@ -189,6 +227,7 @@ function CascadeHero({ categories = [], categoryImages = {}, packages = [], onSe
 
   return (
     <section
+      ref={heroRef}
       className={`hero hero-cascade${eight ? " hero-eight" : ""}${nine ? " hero-nine" : ""}`}
       id="top"
       aria-labelledby="hero-title"
