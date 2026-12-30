@@ -78,6 +78,7 @@
   border: 0;
 }
 
+.brand-logo { filter: brightness(0) invert(1); }
 .logo .brand-logo { height: auto; width: min(100%, 135px); }
 
 .navigation {
