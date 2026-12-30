@@ -4,7 +4,7 @@ export const PHONE = "+96598978079";
 export const INSTAGRAM = "https://www.instagram.com/jumbotravels/";
 
 export const LOGO =
-  "/brand/jumbo-travel-transparent.svg";
+  "/brand/jumbo-travel-dark-bg.png";
 
 export const WHITE_LOGO =
   "/brand/jumbo-travel-white.png";
