@@ -78,8 +78,14 @@
   border: 0;
 }
 
-.brand-logo { filter: brightness(0) invert(1); }
-.logo .brand-logo { height: auto; width: min(100%, 135px); }
+.brand-logo {
+  box-sizing: border-box;
+  height: auto;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #fff;
+}
+.logo .brand-logo { width: min(100%, 148px); }
 
 .navigation {
   display: flex;
@@ -552,7 +558,7 @@
     width: 132px;
   }
 
-  .logo .brand-logo { height: auto; width: 116px; }
+  .logo .brand-logo { width: 128px; }
 
   .header-phone {
     display: none;
